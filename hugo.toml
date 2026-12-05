@@ -51,7 +51,6 @@ defaultContentLanguage = "es"
   # Resuelve las imágenes "images/x.svg" desde assets/images
   BookPortableLinks = 'warning'
   BookDateFormat = '02/01/2006'
-  BookRepo = 'https://github.com/lorenalresusta/GBD'
 
 [languages.es.menus]
   [[languages.es.menus.after]]
