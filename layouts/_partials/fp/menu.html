@@ -26,7 +26,7 @@
     <ul class="fpr-lista">
       {{- range . }}
       {{- $otras := slice -}}{{- range .c.enlaces -}}{{- if and (ne .a $f.yo.id) (not (in $otras .a)) -}}{{- $otras = $otras | append .a -}}{{- end -}}{{- end }}
-      <li><a href="{{ $base }}{{ .e.ruta }}">{{ cond $val .c.nombre_val .c.nombre }}<small title="+{{ len $otras }} {{ $f.t.mas }}">+{{ len $otras }}</small></a></li>
+      <li><a href="{{ partial "fp/aqui.html" (dict "f" $f "ruta" .e.ruta) }}">{{ cond $val .c.nombre_val .c.nombre }}<small title="+{{ len $otras }} {{ $f.t.mas }}">+{{ len $otras }}</small></a></li>
       {{- end }}
     </ul>
     <p class="fpr-nada" hidden>{{ $f.t.nada }}</p>

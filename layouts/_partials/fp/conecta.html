@@ -30,7 +30,7 @@
         <ul>
           {{- range . }}{{ $a := index $urls .a }}{{ $txt := cond $val (.texto_val | default .texto) .texto }}
           {{- if eq .a $yo }}
-          <li class="fpr-aqui">{{ $f.t.aqui }}: <a href="{{ if $val }}{{ $f.yo.url }}{{ else }}{{ site.Home.RelPermalink }}{{ end }}{{ .ruta }}">{{ $txt }}</a></li>
+          <li class="fpr-aqui">{{ $f.t.aqui }}: <a href="{{ partial "fp/aqui.html" (dict "f" $f "ruta" .ruta) }}">{{ $txt }}</a></li>
           {{- else }}
           <li><a href="{{ $a.url }}{{ .ruta }}"><strong>{{ $a.corto }}</strong>{{ $txt }}</a></li>
           {{- end }}
