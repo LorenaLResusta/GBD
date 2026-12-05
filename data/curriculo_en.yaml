@@ -1,0 +1,69 @@
+# Learning outcomes and assessment criteria
+# Vocational module 0372. Database Management (1st year ASIR)
+# Source: Real Decreto 1629/2009, of 30 October (Spain). Unofficial English translation;
+# the Spanish text in curriculo.yaml is the legally binding one.
+RA1:
+  titulo: "Recognises the elements of databases, analysing their functions and assessing the usefulness of database management systems."
+  ce:
+    a: "The different logical storage systems and their functions have been analysed."
+    b: "The different types of databases have been identified according to the data model used."
+    c: "The different types of databases have been identified according to where the information is located."
+    d: "The usefulness of a database management system has been recognised."
+    e: "The function of each element of a database management system has been described."
+    f: "Database management systems have been classified."
+RA2:
+  titulo: "Designs normalised logical models by interpreting entity/relationship diagrams."
+  ce:
+    a: "The meaning of the symbols used in entity/relationship diagrams has been identified."
+    b: "Graphical tools have been used to represent the logical design."
+    c: "The tables of the logical design have been identified."
+    d: "The fields that make up the tables of the logical design have been identified."
+    e: "The relationships between the tables of the logical design have been identified."
+    f: "The key fields have been defined."
+    g: "The integrity rules have been applied."
+    h: "The normalisation rules have been applied up to a suitable level."
+    i: "The constraints that cannot be expressed in the logical design have been identified and documented."
+RA3:
+  titulo: "Carries out the physical design of databases using wizards, graphical tools and the data definition language."
+  ce:
+    a: "The physical storage structures have been defined."
+    b: "Tables have been created."
+    c: "Suitable data types have been chosen."
+    d: "The key fields have been defined in the tables."
+    e: "All the constraints in the logical design have been implemented."
+    f: "A set of test data has been used to verify that the implementation matches the model."
+    g: "Wizards and graphical tools have been used."
+    h: "The data definition language has been used."
+    i: "The data dictionary has been defined and documented."
+RA4:
+  titulo: "Queries the stored information using wizards, graphical tools and the data manipulation language."
+  ce:
+    a: "The tools and statements for running queries have been identified."
+    b: "Simple queries on a single table have been run."
+    c: "Queries that produce summary values have been run."
+    d: "Queries on the contents of several tables have been run using inner joins."
+    e: "Queries on the contents of several tables have been run using outer joins."
+    f: "Queries with subqueries have been run."
+    g: "The advantages and drawbacks of the different valid ways of running a given query have been assessed."
+RA5:
+  titulo: "Modifies the stored information using wizards, graphical tools and the data manipulation language."
+  ce:
+    a: "The tools and statements for modifying the contents of the database have been identified."
+    b: "Data has been inserted, deleted and updated in the tables."
+    c: "The information resulting from running a query has been stored in a table."
+    d: "Measures have been taken to keep the information whole and consistent."
+    e: "Scripts of statements have been designed to carry out complex tasks."
+    f: "How transactions work has been recognised."
+    g: "The changes made by a transaction have been partly or fully undone."
+    h: "The effects of the different record-locking policies have been identified."
+RA6:
+  titulo: "Carries out information assurance tasks, analysing them and applying safeguarding and transfer mechanisms."
+  ce:
+    a: "Graphical and command-line tools for managing backups have been identified."
+    b: "Backups have been made."
+    c: "Backups have been restored."
+    d: "The tools for importing and exporting data have been identified."
+    e: "Data has been exported to several formats."
+    f: "Data in different formats has been imported."
+    g: "The information given by error messages and log files has been interpreted correctly."
+    h: "Information has been transferred between database management systems."

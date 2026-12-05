@@ -737,7 +737,7 @@ Responde a las preguntas y pulsa **Corregir**. Cada respuesta incluye una explic
   explain: "La puesta a nulos conserva las filas hijas y deja su clave ajena vacía. Solo es posible si la columna admite nulos."
 - q: "¿Por qué conviene que las claves primarias sean **estables** (que no cambien)?"
   options: ["Porque no se pueden escribir dos veces", "Porque cambiar una clave referenciada obliga a actualizar todas las claves ajenas que la apuntan, y muchos gestores no lo propagan", "Porque las claves primarias no admiten texto", "Porque así se evitan los nulos"]
-  answer: 2
+  answer: 1
   explain: "Cambiar una clave primaria referenciada rompe la integridad referencial si el gestor no propaga el cambio. Por eso se prefieren claves **estables**, que no cambien nunca."
 - q: "La regla «un profesor no puede impartir más de 20 horas semanales» se debe..."
   options: ["Expresar con una regla de fila en la tabla IMPARTE", "Documentar como restricción no representable e implementar con programación en el servidor (Tema 5)", "Ignorar, ya que no forma parte del modelo", "Resolver con una clave ajena"]
