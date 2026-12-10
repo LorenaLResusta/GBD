@@ -30,6 +30,49 @@ bookToc: true
 
 Insertar, modificar y borrar datos con SQL y con la herramienta gráfica, comprobando en cada paso el efecto de las restricciones y la necesidad de confirmar los cambios.
 
+#### Paso a paso: las tres operaciones con un ejemplo
+
+{{% steps %}}
+
+1. **Mira cómo cambia la tabla con cada sentencia.** Tabla `ALUMNO` de partida (dos filas):
+
+    | id_alumno | nombre | telefono | cod_grupo |
+    |:-:|---|---|---|
+    | 1 | Adrián | 611000111 | 1DAM |
+    | 2 | Rubén | NULL | NULL |
+
+    | Sentencia | Qué cambia |
+    |---|---|
+    | `INSERT INTO alumno (nombre, telefono, cod_grupo) VALUES ('Marina', '622000222', '1DAM');` | Aparece la fila 3 (el `id` lo pone Oracle) |
+    | `UPDATE alumno SET cod_grupo = '1DAM' WHERE cod_grupo IS NULL;` | Rubén pasa a 1DAM |
+    | `DELETE FROM alumno WHERE id_alumno = 3;` | Desaparece Marina |
+
+2. **Comprueba antes de modificar.** Ejecuta primero un `SELECT` con el mismo `WHERE`: te dice cuántas filas vas a tocar.
+
+    ```sql
+    SELECT COUNT(*) FROM alumno WHERE cod_grupo IS NULL;   -- 1
+    UPDATE alumno SET cod_grupo = '1DAM' WHERE cod_grupo IS NULL;   -- 1 row updated
+    ```
+
+3. **Recuerda que nadie más ve tus cambios hasta el `COMMIT`:**
+
+    ```mermaid
+    sequenceDiagram
+      participant S1 as Tu sesión
+      participant BD as Base de datos
+      participant S2 as Otra sesión
+      S1->>BD: INSERT Marina
+      S2->>BD: SELECT … Marina
+      BD-->>S2: no aparece
+      S1->>BD: COMMIT
+      S2->>BD: SELECT … Marina
+      BD-->>S2: ahora sí aparece
+    ```
+
+4. **Lee el error cuando una restricción te frena** y relaciónalo con su regla (como en la práctica 3.1).
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -112,6 +155,46 @@ Insertar, modificar y borrar datos con SQL y con la herramienta gráfica, compro
 #### Objetivo
 
 Guardar en tablas el resultado de consultas: copias de seguridad rápidas, tablas de histórico y tablas de resumen.
+
+#### Paso a paso: copiar antes de tocar
+
+{{% steps %}}
+
+1. **Haz una copia con `CREATE TABLE … AS SELECT` (CTAS):**
+
+    ```sql
+    CREATE TABLE bak_matricula AS SELECT * FROM matricula;
+    SELECT COUNT(*) FROM bak_matricula;   -- mismas filas que matricula
+    ```
+
+    | Se copia | No se copia |
+    |---|---|
+    | Columnas, tipos y filas | Clave primaria, claves ajenas, `CHECK` e índices |
+    | Los `NOT NULL` | Los comentarios |
+
+2. **Carga una tabla con el resultado de una consulta (`INSERT … SELECT`).** Ejemplo: resumen por grupo.
+
+    ```sql
+    INSERT INTO resumen_grupo (cod_grupo, alumnos)
+    SELECT cod_grupo, COUNT(*) FROM alumno GROUP BY cod_grupo;
+    ```
+
+    | cod_grupo | alumnos |
+    |---|:-:|
+    | 1DAM | 12 |
+    | 1DAW | 10 |
+    | 2DAM | 8 |
+
+    {{< grafico tipo="barras" titulo="Contenido de resumen_grupo (ejemplo)" datos="1DAM=12;1DAW=10;2DAM=8" unidad="alumnos" >}}
+
+3. **Simula un desastre y recupera:**
+
+    ```mermaid
+    flowchart LR
+      A[CTAS: copia] --> B[DELETE sin WHERE + COMMIT] --> C[INSERT … SELECT desde la copia] --> D[Datos recuperados]
+    ```
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -238,6 +321,40 @@ Ejecuta las tareas **en orden** sobre los datos originales. Para cada una escrib
 
 {{< solucion id="tema5-001" title="Solución (M3, M5 y M10)" />}}
 
+#### Paso a paso: una modificación con subconsulta
+
+{{% steps %}}
+
+1. **Escribe primero la subconsulta y ejecútala sola.** Ejemplo: *subir medio punto a las matrículas de los alumnos de 1DAW*.
+
+    ```sql
+    SELECT id_alumno FROM alumno WHERE cod_grupo = '1DAW';   -- 10 alumnos
+    ```
+
+2. **Comprueba cuántas filas tocarás:**
+
+    ```sql
+    SELECT COUNT(*) FROM matricula
+    WHERE  id_alumno IN (SELECT id_alumno FROM alumno WHERE cod_grupo = '1DAW');   -- 40
+    ```
+
+3. **Ahora sí, modifica:**
+
+    ```sql
+    UPDATE matricula
+    SET    nota_final = LEAST(nota_final + 0.5, 10)
+    WHERE  id_alumno IN (SELECT id_alumno FROM alumno WHERE cod_grupo = '1DAW');
+    ```
+
+    | id_alumno | antes | después |
+    |:-:|:-:|:-:|
+    | 14 | 6,0 | 6,5 |
+    | 15 | 9,8 | 10,0 (tope) |
+
+4. **Repite el patrón con `DELETE`:** primero `SELECT COUNT(*)` con el mismo `WHERE`, luego el `DELETE`.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -272,6 +389,35 @@ INSERT INTO cuenta VALUES ('B', 'Viaje de fin de curso',   200);
 INSERT INTO cuenta VALUES ('C', 'Cantina',                 50);
 COMMIT;
 ```
+
+#### Paso a paso: seguir una transacción
+
+{{% steps %}}
+
+1. **Dibuja la línea de tiempo** de la transacción. Ejemplo:
+
+    ```mermaid
+    flowchart LR
+      I[INSERT A] --> S[SAVEPOINT p1] --> U[UPDATE B] --> R[ROLLBACK TO p1] --> C[COMMIT]
+    ```
+
+2. **Apunta qué queda después de cada paso:**
+
+    | Paso | Sentencia | ¿Queda A? | ¿Queda el cambio B? |
+    |:-:|---|:-:|:-:|
+    | 1 | `INSERT A` | Sí (pendiente) | — |
+    | 2 | `SAVEPOINT p1` | Sí | — |
+    | 3 | `UPDATE B` | Sí | Sí (pendiente) |
+    | 4 | `ROLLBACK TO p1` | Sí | **No** |
+    | 5 | `COMMIT` | **Sí, definitivo** | No |
+
+3. **Recuerda qué sentencias confirman solas:** cualquier sentencia DDL (`CREATE`, `ALTER`, `DROP`, `TRUNCATE`) hace un `COMMIT` automático **antes** de ejecutarse.
+
+4. **Antes de cada prueba del laboratorio, escribe tu predicción** en la tabla y después compruébala.
+
+{{% /steps %}}
+
+{{< tx-lab >}}
 
 #### Desarrollo
 
@@ -411,6 +557,38 @@ A los pocos segundos, Oracle detecta el ciclo y una de las sesiones (normalmente
 | 3 | `SELECT SUM(saldo) FROM cuenta;` → ¿mismo valor que en t1? | |
 | 4 | `COMMIT;` y repite la suma | |
 
+#### Paso a paso: dos ventanas, un dato
+
+{{% steps %}}
+
+1. **Coloca las dos sesiones una al lado de otra** (SQL Developer con *Nueva sesión* y SQLcl, por ejemplo). Llámalas A y B.
+
+2. **Sigue el guion en orden** y escribe lo que ves en cada momento:
+
+    | Tiempo | Sesión A | Sesión B | Qué pasa |
+    |:-:|---|---|---|
+    | t1 | `UPDATE alumno SET telefono = '1' WHERE id_alumno = 1;` | | A bloquea la fila 1 |
+    | t2 | | `SELECT telefono FROM alumno WHERE id_alumno = 1;` | B ve el valor **antiguo** (no espera) |
+    | t3 | | `UPDATE alumno SET telefono = '2' WHERE id_alumno = 1;` | B **se queda esperando** |
+    | t4 | `COMMIT;` | | B se desbloquea y hace su cambio |
+
+3. **Mira el bloqueo desde fuera** mientras B espera:
+
+    ```mermaid
+    sequenceDiagram
+      participant A as Sesión A
+      participant F as Fila 1
+      participant B as Sesión B
+      A->>F: UPDATE (bloquea)
+      B->>F: UPDATE (espera…)
+      A->>F: COMMIT (libera)
+      F-->>B: continúa
+    ```
+
+4. **Provoca un interbloqueo** cruzando dos filas: A bloquea la 1 y luego pide la 2; B bloquea la 2 y luego pide la 1. Oracle detecta el ciclo y devuelve `ORA-00060` a una de las dos.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -447,6 +625,42 @@ El profesor de Bases de datos de DAM entrega las notas finales en un CSV. Alguna
 4. Para el NIA 10452001, que no tiene matrícula de 2025-26, el `MERGE` no debe hacer nada: escribe una consulta que lo detecte como **incidencia**.
 5. Ejecuta el `MERGE` dos veces. ¿Cuántas filas se fusionan cada vez?
 
+#### Paso a paso: qué hace un MERGE
+
+{{% steps %}}
+
+1. **Piensa en dos listas:** la de destino (`MATRICULA`) y la de origen (el CSV). Para cada fila del origen, `MERGE` decide:
+
+    ```mermaid
+    flowchart TD
+      O[Fila del CSV] --> Q{¿Existe en MATRICULA?}
+      Q -->|Sí| U[WHEN MATCHED: UPDATE]
+      Q -->|No| I[WHEN NOT MATCHED: INSERT o nada]
+    ```
+
+2. **Mira un ejemplo pequeño:**
+
+    | nia (CSV) | nota CSV | nota actual | Acción |
+    |---|:-:|:-:|---|
+    | 10451001 | 7 | 5 | Actualiza a 7 |
+    | 10451002 | 6 | 6 | Nada (igual) si filtras con `WHERE` |
+    | 10452001 | 8 | — | Sin matrícula: incidencia |
+
+3. **Escribe el esqueleto** y rellénalo:
+
+    ```sql
+    MERGE INTO matricula m
+    USING (SELECT … FROM carga_notas_0484 c JOIN alumno a ON a.nia = c.nia) o
+    ON (m.id_alumno = o.id_alumno AND m.id_modulo = o.id_modulo AND m.curso = '2025-26')
+    WHEN MATCHED THEN
+      UPDATE SET m.nota_final = o.nota
+      WHERE  DECODE(m.nota_final, o.nota, 0, 1) = 1;
+    ```
+
+4. **Ejecútalo dos veces:** la segunda vez debe decir `0 rows merged`. Eso demuestra que el proceso se puede repetir sin estropear nada.
+
+{{% /steps %}}
+
 #### Comprobación
 
 - [ ] La primera ejecución fusiona **3** filas (la de 10450111 ya tenía un 8) y la segunda, **0**.
@@ -478,7 +692,38 @@ WHEN MATCHED THEN UPDATE SET m.nota_final = o.nota
 1. **Alta de alumnado nuevo.** Escribe un guion `alta_nuevo_alumnado.sql` que dé de alta a **diez** alumnos nuevos de primero con sus matrículas, en una sola transacción.
 2. **Baja lógica.** Añade a `ALUMNO` una columna `fecha_baja` y escribe el guion que da de baja a un alumno **sin borrar** su expediente.
 3. **Política de concurrencia.** En `08-transacciones.md`, decide y justifica la estrategia de bloqueo (pesimista u optimista) para tres operaciones de la aplicación: poner notas, matricular y registrar faltas.
-4. **Integridad.** Revisa tu catálogo de restricciones (Tema 2-Tema 3): ¿alguna puede implementarse con una restricción diferida o con un guion transaccional? Documenta las que quedan sin implementar (RA2.i).
+4. **Integridad.** Revisa tu catálogo de restricciones (temas 2 y 3): ¿alguna puede implementarse con una restricción diferida o con un guion transaccional? Documenta las que quedan sin implementar (RA2.i).
+
+#### Paso a paso: estructura de un guion transaccional
+
+{{% steps %}}
+
+1. **Usa siempre esta estructura:**
+
+    ```mermaid
+    flowchart TD
+      A[Cabecera y SPOOL] --> B[Comprobaciones previas con SELECT]
+      B --> C[INSERT / UPDATE]
+      C --> D[Comprobaciones posteriores]
+      D --> E{¿Todo correcto?}
+      E -->|Sí| F[COMMIT]
+      E -->|No| G[ROLLBACK]
+    ```
+
+2. **Escribe las comprobaciones como consultas que deben dar un número concreto:**
+
+    | Comprobación | Consulta | Esperado |
+    |---|---|:-:|
+    | Alumnos nuevos | `SELECT COUNT(*) FROM alumno WHERE fecha_alta = DATE '2026-09-10'` | 10 |
+    | Matrículas nuevas | `SELECT COUNT(*) FROM matricula WHERE fecha_matricula = DATE '2026-09-10'` | 50 |
+
+3. **Para la baja lógica,** no borres: marca la fecha.
+
+    ```sql
+    UPDATE alumno SET fecha_baja = SYSDATE WHERE nia = '10451001';
+    ```
+
+{{% /steps %}}
 
 #### Comprobación
 

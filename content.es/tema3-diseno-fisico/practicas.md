@@ -43,6 +43,53 @@ Una tienda online necesita guardar sus **clientes** y sus **pedidos**. Un client
 
 {{< diagrama src="chen-cliente-pedido.svg" caption="Diagrama de Chen de la relación 1:N entre CLIENTE y PEDIDO" >}}
 
+#### Paso a paso: antes de empezar
+
+{{% steps %}}
+
+1. **Mira el orden en que hay que crear y borrar las tablas.** La tabla padre (la que es referenciada) va primero al crear y última al borrar:
+
+    ```mermaid
+    flowchart LR
+      subgraph Crear
+        C1[CLIENTE] --> C2[PEDIDO]
+      end
+      subgraph Borrar
+        B1[PEDIDO] --> B2[CLIENTE]
+      end
+    ```
+
+2. **Lee una tabla creada como si fuera una ficha.** Ejemplo de `DESC cliente`:
+
+    | Name | Null? | Type |
+    |---|---|---|
+    | ID_CLIENTE | NOT NULL | NUMBER(6) |
+    | NOMBRE | NOT NULL | VARCHAR2(80) |
+    | EMAIL | | VARCHAR2(120) |
+
+    `NOT NULL` aparece en la clave primaria y en las columnas obligatorias.
+
+3. **Relaciona cada error con su restricción** antes de ejecutar el paso 6. Ejemplo resuelto:
+
+    ```sql
+    INSERT INTO pedido (id_pedido, id_cliente, importe, estado)
+    VALUES (900, 1, -5, 'NUEVO');
+    ```
+
+    ```text
+    ORA-02290: check constraint (PRACTICAS.CK_PEDIDO_IMPORTE) violated
+    ```
+
+    | Qué intentaba | Qué regla rompe | Restricción |
+    |---|---|---|
+    | Importe negativo | El importe es mayor que 0 | `CK_PEDIDO_IMPORTE` |
+
+4. **Agrupa los errores por familia.** Al terminar tendrás algo así:
+
+    {{< grafico tipo="barras" titulo="Errores provocados en la práctica, por familia" datos="Clave repetida (ORA-00001)=2;Nulo prohibido (ORA-01400)=1;CHECK (ORA-02290)=2;Clave ajena (ORA-02291/02292/02449)=3" unidad="errores" >}}
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -326,6 +373,53 @@ CREATE TABLE administrativo (
 > [!TIP]
 > **Truco profesional para garantizar una jerarquía disyunta solo con restricciones.** El discriminador `tipo` se repite en cada subclase con un `CHECK` de valor fijo, y la clave ajena es compuesta (id, tipo). Así, un empleado de tipo `'ADM'` no puede aparecer en `PROGRAMADOR`: la clave ajena (id, 'PRO') no encontraría su fila. Lo que **no** garantiza es que la jerarquía sea **total** (que todo empleado esté en alguna subclase).
 
+#### Paso a paso: un ejemplo resuelto
+
+Pasamos al DDL de Oracle la tabla `COPIA` de la ludoteca (prácticas 2.1 y 2.15): COPIA(<u>*cod_juego*, num_copia</u>, estado).
+
+{{% steps %}}
+
+1. **Elige el tipo de cada columna** mirando qué guarda:
+
+    | Columna | Qué guarda | Tipo Oracle |
+    |---|---|---|
+    | cod_juego | Código de hasta 10 letras | `VARCHAR2(10)` |
+    | num_copia | Número pequeño (1, 2, 3…) | `NUMBER(3)` |
+    | estado | Una de tres palabras | `VARCHAR2(10)` + `CHECK` |
+
+2. **Escribe la tabla con las restricciones con nombre:**
+
+    ```sql
+    CREATE TABLE copia (
+      cod_juego  VARCHAR2(10) NOT NULL,
+      num_copia  NUMBER(3)    NOT NULL,
+      estado     VARCHAR2(10) DEFAULT 'NUEVA' NOT NULL,
+      CONSTRAINT pk_copia        PRIMARY KEY (cod_juego, num_copia),
+      CONSTRAINT fk_copia_juego  FOREIGN KEY (cod_juego) REFERENCES juego (cod_juego),
+      CONSTRAINT ck_copia_estado CHECK (estado IN ('NUEVA', 'USADA', 'DETERIORADA')),
+      CONSTRAINT ck_copia_num    CHECK (num_copia > 0)
+    );
+    ```
+
+3. **Comprueba cada línea con el diagrama:**
+
+    | En el diagrama | En el DDL |
+    |---|---|
+    | Entidad débil de JUEGO | PK compuesta + FK a JUEGO |
+    | Discriminador `num_copia` | Segunda columna de la PK |
+    | Atributo `estado` | Columna con `DEFAULT` y `CHECK` |
+
+4. **Traduce los tipos de otros gestores** cuando copies un ejemplo de Internet:
+
+    | MySQL / SQL estándar | Oracle |
+    |---|---|
+    | `INT`, `DECIMAL(8,2)` | `NUMBER(10)`, `NUMBER(8,2)` |
+    | `VARCHAR(50)` | `VARCHAR2(50)` |
+    | `BOOLEAN` | `BOOLEAN` (desde 23ai) o `CHAR(1)` + `CHECK` |
+    | `AUTO_INCREMENT` | `GENERATED AS IDENTITY` |
+
+{{% /steps %}}
+
 #### Comprobación
 
 Prueba la jerarquía:
@@ -356,6 +450,46 @@ Construir un script de creación profesional (relanzable, ordenado y comentado) 
 Implementamos el esquema relacional de la biblioteca de la [práctica 2.15](/tema2-diseno-logico/relacional-practicas#práctica-215--biblioteca-del-er-a-las-tablas).
 
 {{< diagrama src="chen-biblioteca.svg" caption="Diagrama de Chen de la biblioteca" >}}
+
+#### Paso a paso: la estructura de un script relanzable
+
+{{% steps %}}
+
+1. **Mira el esqueleto completo** del script. Cada bloque tiene una función:
+
+    ```mermaid
+    flowchart TD
+      A[Cabecera: autor, fecha, qué hace] --> B[SPOOL y SET ECHO ON]
+      B --> C[Limpieza: DROP en orden inverso]
+      C --> D[Tablas sin dependencias]
+      D --> E[Tablas dependientes]
+      E --> F[COMMENT ON]
+      F --> G[SPOOL OFF]
+    ```
+
+2. **Escribe la limpieza para que no falle la primera vez.** Desde Oracle 23ai existe `IF EXISTS`:
+
+    ```sql
+    DROP TABLE IF EXISTS prestamo PURGE;
+    DROP TABLE IF EXISTS ejemplar PURGE;
+    DROP TABLE IF EXISTS libro    PURGE;
+    ```
+
+3. **Ejecuta el script dos veces seguidas.** Si la segunda vez no da ningún error, es relanzable. ✓
+
+4. **Escribe cada prueba con su resultado esperado.** Ejemplo de tres filas de la batería:
+
+    | # | Sentencia | Resultado esperado | Resultado obtenido |
+    |:-:|---|---|---|
+    | 1 | Insertar un libro correcto | `1 row inserted` | |
+    | 2 | Insertar un préstamo con fecha límite anterior a la salida | `ORA-02290` (CK) | |
+    | 3 | Borrar un libro con ejemplares | `ORA-02292` (FK) | |
+
+5. **Cuenta cuántas pruebas pasan.** El objetivo es que el gráfico tenga una sola barra llena:
+
+    {{< grafico tipo="barras" titulo="Resultado de la batería (ejemplo)" datos="Pasan=14;Fallan=0" unidad="pruebas" >}}
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -521,6 +655,42 @@ Para cada caso: decide tablas, tipos, claves primarias y ajenas, restricciones y
 
 **6. Personal de un centro.** Todo miembro del personal es profesor o técnico, nunca ambos. Un profesor tiene especialidad; un técnico, área de soporte. Usa la técnica del caso D de la práctica 3.2.
 
+#### Paso a paso: el método para cada caso
+
+{{% steps %}}
+
+1. **Lee la regla y decide qué restricción la implementa.** Ejemplo resuelto: *«Un empleado no puede cobrar más de 5000 € y su fecha de baja, si existe, es posterior a la de alta.»*
+
+    | Parte de la regla | Restricción |
+    |---|---|
+    | No más de 5000 € | `CHECK (sueldo <= 5000)` |
+    | Fecha de baja posterior a la de alta | `CHECK (fecha_baja > fecha_alta)` |
+    | «si existe» | No hace falta nada: un `CHECK` acepta los `NULL` |
+
+2. **Escribe el DDL:**
+
+    ```sql
+    CREATE TABLE empleado (
+      id_empleado NUMBER(6)    CONSTRAINT pk_empleado PRIMARY KEY,
+      sueldo      NUMBER(7,2)  NOT NULL CONSTRAINT ck_emp_sueldo CHECK (sueldo <= 5000),
+      fecha_alta  DATE         NOT NULL,
+      fecha_baja  DATE,
+      CONSTRAINT ck_emp_fechas CHECK (fecha_baja > fecha_alta)
+    );
+    ```
+
+3. **Prueba con una fila buena y una mala** de cada regla:
+
+    | Fila | ¿Debe entrar? | ¿Entra? |
+    |---|:-:|:-:|
+    | sueldo 1800, sin baja | Sí | ✓ |
+    | sueldo 6000 | No | ✗ `CK_EMP_SUELDO` |
+    | baja anterior al alta | No | ✗ `CK_EMP_FECHAS` |
+
+4. **Repite los tres pasos con los seis casos** del enunciado.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -569,6 +739,44 @@ Para cada cambio, escribe la sentencia y comprueba el resultado con `DESC` o con
 > [!WARNING]
 > - `ORA-01758: table must be empty to add mandatory (NOT NULL) column` si añades una columna `NOT NULL` sin `DEFAULT` a una tabla con filas.
 > - `ORA-01441: cannot decrease column length because some value is too big` si reduces un `VARCHAR2` por debajo del valor más largo guardado.
+#### Paso a paso: un cambio de cada tipo
+
+{{% steps %}}
+
+1. **Mira la tabla antes y después de cada `ALTER`.** Ejemplo con una tabla `producto`:
+
+    | Cambio | Sentencia | Columnas después |
+    |---|---|---|
+    | Inicio | — | id, nombre |
+    | Añadir | `ALTER TABLE producto ADD (precio NUMBER(8,2));` | id, nombre, precio |
+    | Modificar | `ALTER TABLE producto MODIFY (nombre VARCHAR2(150));` | id, nombre (más largo), precio |
+    | Renombrar | `ALTER TABLE producto RENAME COLUMN precio TO pvp;` | id, nombre, pvp |
+    | Borrar | `ALTER TABLE producto DROP COLUMN pvp;` | id, nombre |
+
+2. **Añadir una columna obligatoria a una tabla con filas** necesita un valor para las que ya existen:
+
+    ```sql
+    ALTER TABLE producto ADD (activo CHAR(1) DEFAULT 'S' NOT NULL);
+    ```
+
+3. **Cambiar un `CHECK` son dos pasos:** se borra y se vuelve a crear.
+
+    ```sql
+    ALTER TABLE pedido DROP CONSTRAINT ck_pedido_estado;
+    ALTER TABLE pedido ADD CONSTRAINT ck_pedido_estado
+      CHECK (estado IN ('NUEVO', 'ENVIADO', 'ENTREGADO', 'DEVUELTO'));
+    ```
+
+4. **Recupera una tabla borrada** desde la papelera:
+
+    ```mermaid
+    flowchart LR
+      A[DROP TABLE pedido] --> B[(Papelera)] -->|FLASHBACK TABLE pedido TO BEFORE DROP| C[Tabla recuperada]
+      A2[DROP TABLE pedido PURGE] --> X[Borrada para siempre]
+    ```
+
+{{% /steps %}}
+
 
 ---
 
@@ -583,6 +791,44 @@ Revisar las estructuras de acceso del esquema de referencia de EduGest y crear u
 #### Requisitos
 
 Carga el esquema de referencia: ejecuta [los scripts del proyecto](/guia/proyecto-edugest#4-scripts-descargables) 00, 01 y 02.
+
+#### Paso a paso: por qué ayuda un índice
+
+{{% steps %}}
+
+1. **Imagina la búsqueda sin índice.** Para encontrar a «García» en una tabla de 10 000 alumnos guardada en 250 bloques, Oracle tiene que leer **todos** los bloques. Con un índice, lee unos pocos:
+
+    {{< grafico tipo="barras" titulo="Bloques leídos para buscar un apellido (modelo simplificado)" datos="Sin índice=250;Con índice=4" unidad="bloques" log="true" >}}
+
+2. **Crea el índice y compruébalo en el diccionario:**
+
+    ```sql
+    CREATE INDEX ix_alumno_apellidos ON alumno (apellido1, apellido2);
+
+    SELECT index_name, column_name, column_position
+    FROM   user_ind_columns
+    WHERE  table_name = 'ALUMNO';
+    ```
+
+    | INDEX_NAME | COLUMN_NAME | COLUMN_POSITION |
+    |---|---|:-:|
+    | PK_ALUMNO | ID_ALUMNO | 1 |
+    | IX_ALUMNO_APELLIDOS | APELLIDO1 | 1 |
+    | IX_ALUMNO_APELLIDOS | APELLIDO2 | 2 |
+
+3. **Crea una secuencia y pide números:**
+
+    ```sql
+    CREATE SEQUENCE seq_certificado START WITH 1000 INCREMENT BY 1;
+
+    SELECT seq_certificado.NEXTVAL FROM dual;   -- 1000
+    SELECT seq_certificado.NEXTVAL FROM dual;   -- 1001
+    SELECT seq_certificado.CURRVAL FROM dual;   -- 1001 (no avanza)
+    ```
+
+4. **Recuerda cuándo no conviene un índice:** tablas muy pequeñas, columnas con pocos valores distintos (como `S`/`N`) y tablas que cambian mucho más de lo que se consultan.
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -669,6 +915,33 @@ ALTER TABLE socio ADD COLUMN email VARCHAR2(100);
 {{% details title="Pista: categorías de errores que debes encontrar" %}}
 Sintaxis de otro SGBD (2), orden de creación (1), coma olvidada (1), `CHECK` no permitido en Oracle (1), precisión numérica insuficiente (1), tipo inadecuado para un identificador de persona (1), atributo derivado (1), clave primaria incorrecta (1), restricciones sin nombre (todas).
 {{% /details %}}
+#### Paso a paso: cómo depurar sin perderse
+
+{{% steps %}}
+
+1. **Ejecuta el script con `SET ECHO ON` y `SPOOL`** para ver qué sentencia provoca cada error.
+
+2. **Arregla solo el primer error y vuelve a ejecutar.** Muchos errores son consecuencia del primero (si no se crea una tabla, fallan todas las que la referencian).
+
+    ```mermaid
+    flowchart LR
+      A[Ejecutar] --> B{¿Errores?}
+      B -->|Sí| C[Leer el primero] --> D[Corregir] --> A
+      B -->|No| E[Hecho]
+    ```
+
+3. **Lleva un registro de errores.** Ejemplo de las primeras filas:
+
+    | Línea | Error | Causa | Corrección |
+    |:-:|---|---|---|
+    | 12 | `ORA-00907: missing right parenthesis` | Falta un paréntesis en el `CHECK` | Cerrar el paréntesis |
+    | 20 | `ORA-00942: table or view does not exist` | La tabla padre se crea después | Cambiar el orden |
+    | 31 | `ORA-02270: no matching unique or primary key` | La FK apunta a una columna que no es clave | Apuntar a la PK |
+
+4. **Busca también los errores que no dan error:** un tipo mal elegido (`NUMBER(2)` para un precio) o un `CHECK` que permite valores imposibles.
+
+{{% /steps %}}
+
 
 ---
 
@@ -680,9 +953,39 @@ Sintaxis de otro SGBD (2), orden de creación (1), coma olvidada (1), `CHECK` no
 
 1. **Tu script de esquema.** Implementa en Oracle **tu** modelo relacional normalizado (EduGest-2) en un script relanzable, con todas las restricciones con nombre, índices sobre las claves ajenas y comentarios en las tablas.
 2. **Comparación.** Ejecuta tu script en un usuario `EDUGEST_MIO` y el de referencia en `EDUGEST`. Usa el diccionario (`USER_TAB_COLUMNS`, `USER_CONSTRAINTS`) para listar las diferencias y justifica las tuyas en `05-implementacion.md`.
-3. **Restricciones implementables con DDL.** De tu catálogo de restricciones (Tema 2-Tema 2), implementa todas las que se puedan expresar con `CHECK` o índices únicos basados en función. Documenta las que no se pueden plasmar con DDL (RA2.i).
+3. **Restricciones implementables con DDL.** De tu catálogo de restricciones (tema 2), implementa todas las que se puedan expresar con `CHECK` o índices únicos basados en función. Documenta las que no se pueden plasmar con DDL (RA2.i).
 4. **Índices y secuencias.** Entrega `04_indices_secuencias.sql` (práctica 3.6).
 5. **Diagrama.** Genera con SQL Developer Data Modeler el diagrama relacional del esquema `EDUGEST` por ingeniería inversa e inclúyelo en la documentación.
+
+#### Paso a paso: cómo comparar tu esquema con el de referencia
+
+{{% steps %}}
+
+1. **Carga cada script en su usuario:** el tuyo en `EDUGEST_MIO` y el de referencia en `EDUGEST`.
+2. **Lista las columnas de los dos esquemas** con la misma consulta:
+
+    ```sql
+    SELECT table_name, column_name, data_type, nullable
+    FROM   all_tab_columns
+    WHERE  owner = 'EDUGEST_MIO'
+    ORDER  BY table_name, column_id;
+    ```
+
+3. **Pon las diferencias en una tabla** y justifica cada una:
+
+    | Tabla | En mi esquema | En el de referencia | Justificación |
+    |---|---|---|---|
+    | ALUMNO | `email VARCHAR2(100)` | `email VARCHAR2(120)` | Mi longitud se queda corta para algunos correos |
+
+4. **Cuenta las restricciones de cada tipo** para ver si te falta alguna:
+
+    ```sql
+    SELECT constraint_type, COUNT(*)
+    FROM   user_constraints
+    GROUP  BY constraint_type;
+    ```
+
+{{% /steps %}}
 
 #### Comprobación
 

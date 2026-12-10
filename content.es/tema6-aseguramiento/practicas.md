@@ -30,6 +30,48 @@ bookToc: true
 
 Hacer una copia lógica del esquema `EDUGEST`, sacarla del contenedor y restaurarla en un esquema de pruebas, comprobando que no se ha perdido nada.
 
+#### Paso a paso: el viaje de una copia
+
+{{% steps %}}
+
+1. **Mira el camino completo** que sigue la copia desde la base de datos hasta tu equipo y de vuelta:
+
+    ```mermaid
+    flowchart LR
+      BD[(Esquema EDUGEST)] -->|expdp| DMP[edugest.dmp en el contenedor]
+      DMP -->|docker cp| PC[Tu equipo]
+      DMP -->|impdp + remap_schema| COPIA[(Esquema EDUGEST_COPIA)]
+    ```
+
+2. **Exporta y lee el final del log.** Debe terminar sin errores:
+
+    ```text
+    Master table "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
+    Dump file set for SYSTEM.SYS_EXPORT_SCHEMA_01 is:
+      /opt/oracle/admin/FREE/dpdump/…/edugest.dmp
+    Job "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed
+    ```
+
+3. **Compara las filas** del original y de la copia tabla a tabla:
+
+    | Tabla | EDUGEST | EDUGEST_COPIA | ¿Coincide? |
+    |---|---:|---:|:-:|
+    | ALUMNO | 60 | 60 | ✓ |
+    | MATRICULA | 240 | 240 | ✓ |
+    | FALTA_ASISTENCIA | 120 | 120 | ✓ |
+
+    {{< grafico tipo="barras" titulo="Filas por tabla en la copia restaurada (ejemplo)" datos="ALUMNO=60;MATRICULA=240;FALTA_ASISTENCIA=120;MODULO=36" unidad="filas" >}}
+
+4. **Distingue los dos tipos de copia:**
+
+    | | Copia lógica (Data Pump) | Copia física (RMAN) |
+    |---|---|---|
+    | Qué guarda | Objetos y filas | Ficheros de la base de datos |
+    | Sirve para | Mover un esquema, recuperar una tabla | Recuperar toda la base de datos |
+    | Se puede restaurar en otro usuario | Sí (`remap_schema`) | No |
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -119,6 +161,43 @@ Repite la exportación con `content=metadata_only` y con `tables=ALUMNO query=AL
 #### Objetivo
 
 Exportar el mismo resultado a distintos formatos con herramientas de línea de comandos y con el asistente gráfico.
+
+#### Paso a paso: el mismo dato en tres formatos
+
+{{% steps %}}
+
+1. **Mira cómo queda una misma fila** en cada formato. Fila de ejemplo: grupo `1DAW`, nombre `1º DAW, tarde`, tutor sin asignar.
+
+    | Formato | Cómo se ve |
+    |---|---|
+    | CSV | `"1DAW","1º DAW, tarde",` |
+    | JSON | `{"cod_grupo":"1DAW","nombre":"1º DAW, tarde","id_tutor":null}` |
+    | SQL | `INSERT INTO grupo VALUES ('1DAW','1º DAW, tarde',NULL);` |
+
+2. **Fíjate en los dos casos difíciles:**
+
+    | Caso | CSV | JSON | SQL |
+    |---|---|---|---|
+    | Texto con coma | Necesita comillas | Sin problema | Sin problema |
+    | Valor nulo | Campo vacío | `null` | `NULL` |
+
+3. **Cambia el formato en SQLcl** con una sola orden antes de la consulta:
+
+    ```sql
+    SET SQLFORMAT CSV
+    SELECT * FROM grupo;
+    SET SQLFORMAT JSON
+    SELECT * FROM grupo;
+    SET SQLFORMAT INSERT
+    SELECT * FROM grupo;
+    SET SQLFORMAT DEFAULT
+    ```
+
+4. **Compara el tamaño de los ficheros** que obtengas:
+
+    {{< grafico tipo="barras" titulo="Tamaño del mismo listado en cada formato (ejemplo)" datos="CSV=2.1;JSON=5.8;SQL=6.4" unidad="KB" nota="El CSV es el más pequeño porque no repite los nombres de las columnas." >}}
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -216,6 +295,53 @@ nia,nombre,apellidos,cod_grupo
 Necesitas `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TABLE`, `FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'`, `TRAILING NULLCOLS` y la lista de columnas entre paréntesis. Consulta el ejemplo de la teoría §5.3.
 {{% /details %}}
 
+#### Paso a paso: cómo trabaja SQL*Loader
+
+{{% steps %}}
+
+1. **Mira los ficheros que entran y salen:**
+
+    ```mermaid
+    flowchart LR
+      CSV[alumnos.csv] --> L{{sqlldr}}
+      CTL[carga_alumnos.ctl] --> L
+      L --> T[(Tabla ALUMNO)]
+      L --> LOG[carga.log: resumen]
+      L --> BAD[carga.bad: filas rechazadas]
+    ```
+
+2. **Escribe el fichero de control con este esqueleto:**
+
+    ```text
+    OPTIONS (SKIP=1)
+    LOAD DATA
+    CHARACTERSET UTF8
+    INFILE 'alumnos.csv'
+    APPEND INTO TABLE alumno
+    FIELDS TERMINATED BY ';' OPTIONALLY ENCLOSED BY '"'
+    (nia, nombre, apellidos, fecha_nacimiento DATE "YYYY-MM-DD", email)
+    ```
+
+3. **Lee el resumen del `.log`:**
+
+    ```text
+      18 Rows successfully loaded.
+       2 Rows not loaded due to data errors.
+    ```
+
+    {{< grafico tipo="barras" titulo="Resultado de la carga (ejemplo)" datos="Cargadas=18;Rechazadas=2" unidad="filas" >}}
+
+4. **Busca la causa de cada rechazo** en el `.log` y apúntala:
+
+    | Línea del CSV | Error | Causa | Corrección en el CSV |
+    |:-:|---|---|---|
+    | 7 | ORA-01840 | Fecha `2008-13-02` (mes 13) | `2008-02-13` |
+    | 15 | ORA-00001 | NIA repetido | Poner el NIA correcto |
+
+5. **Vuelve a cargar solo las filas corregidas** (el `.bad` ya contiene solo esas filas).
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -240,6 +366,40 @@ Necesitas `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TABL
 #### Objetivo
 
 Transferir información entre dos sistemas gestores distintos y comprobar que no se pierde ni se deforma.
+
+#### Paso a paso: mover datos entre gestores
+
+{{% steps %}}
+
+1. **Mira el recorrido:**
+
+    ```mermaid
+    flowchart LR
+      O[(Oracle: ALUMNO)] -->|SQLcl SET SQLFORMAT CSV| C[alumno.csv]
+      C -->|psql \copy| P[(PostgreSQL: alumno)]
+    ```
+
+2. **Traduce los tipos** antes de crear la tabla de destino:
+
+    | Oracle | PostgreSQL |
+    |---|---|
+    | `VARCHAR2(80)` | `VARCHAR(80)` |
+    | `NUMBER(6)` | `INTEGER` |
+    | `NUMBER(4,2)` | `NUMERIC(4,2)` |
+    | `DATE` | `DATE` (o `TIMESTAMP` si guarda la hora) |
+    | `CHAR(1)` con `'S'`/`'N'` | `BOOLEAN` o `CHAR(1)` |
+
+3. **Exporta las fechas en ISO** (`YYYY-MM-DD`): es el formato que entienden todos los gestores.
+
+4. **Verifica con las mismas consultas en los dos lados:**
+
+    | Comprobación | Oracle | PostgreSQL |
+    |---|:-:|:-:|
+    | `SELECT COUNT(*) FROM alumno` | 60 | 60 |
+    | `SELECT MIN(fecha_nacimiento) FROM alumno` | 2001-03-14 | 2001-03-14 |
+    | `SELECT COUNT(*) FROM alumno WHERE email IS NULL` | 4 | 4 |
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -326,6 +486,39 @@ El instituto te pide que protejas EduGest. Tienes que entregar:
 `grep -q "successfully completed" edugest_exp.log || echo "ERROR: la copia ha fallado"`.
 {{% /details %}}
 
+#### Paso a paso: un plan de copias sencillo
+
+{{% steps %}}
+
+1. **Aprende la regla 3-2-1:** 3 copias de los datos, en 2 soportes distintos y 1 fuera del centro.
+
+    ```mermaid
+    flowchart LR
+      BD[(Datos originales)] --> C1[Copia 1: disco del servidor]
+      BD --> C2[Copia 2: NAS del centro]
+      BD --> C3[Copia 3: nube o fuera del edificio]
+    ```
+
+2. **Rellena el plan en una tabla.** Ejemplo:
+
+    | Qué | Tipo | Cuándo | Dónde | Cuánto se guarda |
+    |---|---|---|---|---|
+    | Esquema EDUGEST | Data Pump completo | Cada noche (02:00) | NAS + nube | 30 días |
+    | Esquema EDUGEST | Data Pump completo | Cada domingo | Disco externo | 12 semanas |
+
+3. **Calcula el RPO y el RTO:**
+
+    | Concepto | Pregunta | Ejemplo |
+    |---|---|---|
+    | RPO | ¿Cuántos datos puedo perder como máximo? | 24 horas (una copia al día) |
+    | RTO | ¿Cuánto tardo en volver a funcionar? | 1 hora |
+
+4. **Haz el simulacro y cronometra cada paso:**
+
+    {{< grafico tipo="barras" titulo="Tiempo de cada paso del simulacro (ejemplo)" datos="Detectar el problema=5;Localizar la copia=3;impdp=4;Comprobar recuentos=3" unidad="minutos" >}}
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -347,6 +540,21 @@ El instituto te pide que protejas EduGest. Tienes que entregar:
 3. **Guion de importación** de un fichero de alumnado nuevo con control de rechazados y un informe de la carga.
 4. **Transferencia** del alumnado de EduGest a PostgreSQL con verificación de recuentos.
 5. **Tabla de errores** con al menos cinco mensajes que hayas obtenido, su causa y su solución.
+
+#### Paso a paso: organizar la entrega
+
+| Apartado | Fichero | Cómo compruebas que funciona |
+|---|---|---|
+| Copia y restauración | `docs/10-copias.md` | Restaurar en `EDUGEST_COPIA` y comparar recuentos |
+| Exportación | `export_grupo.sql` | Abrir el CSV y el JSON y contar filas |
+| Importación | `carga_alumnos.ctl` | Leer el `.log`: filas cargadas y rechazadas |
+| Transferencia | `oracle_a_postgres.sh` | Mismo `COUNT(*)` en los dos gestores |
+| Tabla de errores | `docs/10-copias.md` | Cinco errores reales con causa y solución |
+
+```mermaid
+flowchart LR
+  A[Copia] --> B[Exportar] --> C[Importar] --> D[Transferir] --> E[Documentar errores]
+```
 
 #### Comprobación
 

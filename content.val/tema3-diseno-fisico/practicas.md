@@ -680,7 +680,7 @@ Sintaxi d'un altre SGBD (2), ordre de creació (1), coma oblidada (1), `CHECK` n
 
 1. **El teu script d'esquema.** Implementa en Oracle **el teu** model relacional normalitzat (EduGest-2) en un script relanzable, amb totes les restriccions amb nom, índexs sobre les claus alienes i comentaris en les taules.
 2. **Comparació.** Executa el teu script en un usuari `EDUGEST_MIO` i el de referència en `EDUGEST`. Usa el diccionari (`USER_TAB_COLUMNS`, `USER_CONSTRAINTS`) per a llistar les diferències i justifica les teues en `05-implementacion.md`.
-3. **Restriccions implementables amb DDL.** Del teu catàleg de restriccions (Tema 2-Tema 2), implementa totes les que es puguen expressar amb `CHECK` o índexs únics basats en funció. Documenta les que no es poden plasmar amb DDL (RA2.i).
+3. **Restriccions implementables amb DDL.** Del teu catàleg de restriccions (tema 2), implementa totes les que es puguen expressar amb `CHECK` o índexs únics basats en funció. Documenta les que no es poden plasmar amb DDL (RA2.i).
 4. **Índexs i seqüències.** Lliura `04_indices_secuencias.sql` (pràctica 3.6).
 5. **Diagrama.** Genera amb SQL Developer Data Modeler el diagrama relacional de l'esquema `EDUGEST` per enginyeria inversa i inclou-lo en la documentació.
 

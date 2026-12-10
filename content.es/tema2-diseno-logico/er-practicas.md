@@ -62,6 +62,50 @@ La biblioteca de un barrio quiere dejar el cuaderno y pasar a una base de datos.
 >
 > Los vecinos se hacen socios con su DNI, su nombre y un teléfono, y les doy un número de carné. Cuando alguien se lleva una copia a casa, anoto el día que se la lleva, hasta cuándo puede tenerla y el día en que la devuelve de verdad. Hay libros que llevan meses prestados y otros que nunca han salido. A algunos socios los tengo que llamar muchas veces.»
 
+#### Paso a paso: un ejemplo resuelto
+
+Primero mira cómo se aplican los cinco pasos a un caso muy parecido, la **ludoteca** del barrio:
+
+> «Prestamos juegos de mesa. De cada juego apuntamos un código, el título, la editorial y el año. Un juego puede tener varios diseñadores y un diseñador varios juegos. De cada juego tenemos varias copias numeradas (1, 2, 3…) con su estado. Los socios tienen carné, DNI, nombre y teléfono. Anotamos cuándo se lleva cada copia, la fecha límite y cuándo la devuelve.»
+
+{{% steps %}}
+
+1. **Entidades.** Subraya los sustantivos y quédate con los que tienen datos propios:
+
+    | Sustantivo | ¿Tiene datos propios? | Decisión |
+    |---|---|---|
+    | juego | código, título, editorial, año | Entidad `JUEGO` |
+    | diseñador | nombre, país | Entidad `DISENADOR` |
+    | copia | número, estado | Entidad `COPIA` |
+    | socio | carné, DNI, nombre, teléfono | Entidad `SOCIO` |
+    | préstamo | fechas, pero relaciona socio y copia | **Relación** `presta` |
+
+2. **Identificadores.** Busca el dato que distingue a cada una:
+
+    | Entidad | Identificador | Clave alternativa | Observación |
+    |---|---|---|---|
+    | JUEGO | `cod_juego` | — | |
+    | SOCIO | `num_carne` | `dni` | El DNI también es único |
+    | COPIA | `num_copia` **+ juego** | — | El 1 se repite en cada juego → entidad **débil** |
+
+3. **Relaciones y cardinalidades.** Haz siempre las dos preguntas, una en cada sentido:
+
+    | Relación | Pregunta 1 | Pregunta 2 | Tipo |
+    |---|---|---|---|
+    | disena | Un juego, ¿cuántos diseñadores? → (1,N) | Un diseñador, ¿cuántos juegos? → (1,N) | N:M |
+    | tiene | Un juego, ¿cuántas copias? → (1,N) | Una copia, ¿de cuántos juegos? → (1,1) | 1:N |
+    | presta | Un socio, ¿cuántas copias? → (0,N) | Una copia, ¿cuántos socios? → (0,N) | N:M |
+
+4. **Atributos de las relaciones.** Las fechas no son del socio ni de la copia: son del **préstamo**. Como un socio puede llevarse la misma copia otro día, `fecha_salida` ayuda a distinguir cada préstamo.
+
+5. **Dibuja el diagrama.** Este es el resultado en notación de Chen:
+
+    {{< figura src="pasos/chen-ludoteca.svg" alt="Diagrama de Chen de la ludoteca: JUEGO, DISENADOR, COPIA (débil) y SOCIO" caption="Ejemplo resuelto: la ludoteca en notación de Chen." >}}
+
+{{% /steps %}}
+
+Ahora aplica los mismos cinco pasos a la **biblioteca**: verás que la estructura es casi igual (libro ↔ juego, ejemplar ↔ copia, autor ↔ diseñador).
+
 #### Desarrollo
 
 Sigue los cinco pasos y responde a las preguntas antes de abrir las respuestas.
@@ -117,6 +161,47 @@ La biblioteca quiere gestionar **reservas**: un socio puede reservar un **libro*
 #### Objetivo
 
 Determinar las cardinalidades mínima y máxima de una relación a partir de frases del lenguaje natural, y al revés.
+
+#### Paso a paso: cómo leer una frase
+
+{{% steps %}}
+
+1. **Separa la frase en dos sentidos.** Ejemplo: *«Todo alumno está matriculado en un único grupo; un grupo puede estar vacío al principio de curso.»*
+
+    | Sentido | Pregunta | Mínimo | Máximo | Resultado |
+    |---|---|:-:|:-:|---|
+    | Alumno → Grupo | Un alumno, ¿en cuántos grupos? | 1 («todo») | 1 («único») | (1,1) |
+    | Grupo → Alumno | Un grupo, ¿cuántos alumnos? | 0 («puede estar vacío») | N | (0,N) |
+
+2. **Traduce las palabras clave a números.** Esta tabla te sirve para casi todas las frases:
+
+    | Si la frase dice… | Pon |
+    |---|---|
+    | «todo», «siempre», «al menos uno», «obligatorio» | mínimo **1** |
+    | «puede», «a veces», «todavía no», «opcional» | mínimo **0** |
+    | «un único», «solo uno», «como máximo uno» | máximo **1** |
+    | «varios», «muchos», «uno o más» | máximo **N** |
+
+3. **Mira los dos máximos para saber el tipo:**
+
+    | Máximo en un sentido | Máximo en el otro | Tipo |
+    |:-:|:-:|:-:|
+    | 1 | 1 | 1:1 |
+    | 1 | N | 1:N |
+    | N | N | N:M |
+
+4. **Dibújalo y léelo en voz alta.** El ejemplo del paso 1 queda así:
+
+    ```mermaid
+    erDiagram
+        GRUPO ||--o{ ALUMNO : "tiene"
+    ```
+
+    Léelo así: «un grupo tiene **cero o muchos** alumnos; un alumno está en **uno y solo un** grupo».
+
+5. **Para la segunda parte, haz el camino al revés:** mira el símbolo junto a cada entidad (`||` = uno y solo uno, `o{` = cero o muchos, `|{` = uno o muchos, `o|` = cero o uno) y escribe la frase.
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -196,6 +281,54 @@ Las dos relacionan `CLIENTE` y `PELICULA`, pero la visualización puede repetirs
 #### Ampliación
 
 Añade **series**, compuestas por temporadas (1, 2, 3...) y episodios numerados dentro de cada temporada. ¿Cuántas entidades débiles aparecen? ¿De quién depende cada una?
+#### Paso a paso: un ejemplo resuelto
+
+Este ejemplo es parecido a *Cinefilia* pero con **música**: usuarios que escuchan canciones (una canción se puede escuchar muchas veces) y que pueden valorarla una sola vez.
+
+{{% steps %}}
+
+1. **Haz la lista de entidades y de hechos.** Separa lo que «es» de lo que «pasa»:
+
+    | Es (entidad) | Pasa (relación) | ¿Se repite para la misma pareja? |
+    |---|---|---|
+    | USUARIO, CANCION, ARTISTA, GENERO | escucha (usuario–canción) | Sí: varias escuchas |
+    | | valora (usuario–canción) | No: una sola vez |
+    | | interpreta (artista–canción) | No |
+
+2. **Decide los atributos especiales.** Mira la forma de cada dato:
+
+    | Dato | Tipo de atributo | Cómo se dibuja |
+    |---|---|---|
+    | dirección (calle, cp, ciudad) | Compuesto | Óvalo con sub-óvalos |
+    | email | Identificador | Subrayado |
+    | fecha_hora de la escucha | Distingue cada escucha | Subrayado en la relación |
+    | estrellas | Atributo de la relación `valora` | Óvalo junto al rombo |
+
+3. **Separa lo que se repite de lo que no.** Por eso hay **dos relaciones** entre USUARIO y CANCION y no una sola:
+
+    | Usuario | Canción | Escucha (fecha_hora) | Valoración |
+    |---|---|---|:-:|
+    | ana@mail.com | «Mediterráneo» | 01/03 10:00 | ★★★★ |
+    | ana@mail.com | «Mediterráneo» | 05/03 18:30 | (la misma) |
+    | ana@mail.com | «Mediterráneo» | 09/03 08:15 | (la misma) |
+
+4. **Dibuja el diagrama:**
+
+    {{< figura src="pasos/chen-musica.svg" alt="Diagrama de Chen del ejemplo de música" caption="Ejemplo resuelto: escucha (repetible) y valora (única) son relaciones distintas." >}}
+
+5. **Escribe el diccionario de datos.** Ejemplo de las primeras filas:
+
+    | Elemento | Atributo | Descripción | Tipo conceptual | Obligatorio |
+    |---|---|---|---|:-:|
+    | USUARIO | email | Correo de acceso, único | Texto | Sí |
+    | USUARIO | direccion | Calle, código postal y ciudad | Compuesto | Sí |
+    | escucha | segundo_final | Segundo en que paró | Número | No |
+    | valora | estrellas | De 1 a 5 | Número | Sí |
+
+6. **Anota lo que el dibujo no puede decir:** «las estrellas van de 1 a 5», «segundo_final no puede superar la duración de la canción».
+
+{{% /steps %}}
+
 
 ---
 
@@ -242,6 +375,42 @@ Una clínica veterinaria de tamaño medio estrena sistema de gestión. La gerent
 #### Ampliación
 
 ¿Cómo cambiaría el modelo si un empleado pudiera ser a la vez auxiliar y administrativo? ¿Y si se quisiera guardar el **historial de puestos** de cada empleado con sus fechas?
+#### Paso a paso: un ejemplo resuelto con una jerarquía
+
+Ejemplo: un **taller** guarda los vehículos de sus clientes. De todos sabe matrícula, marca y modelo; de los coches, el número de puertas; de las motos, la cilindrada. También repara furgonetas, de las que no guarda nada especial.
+
+{{% steps %}}
+
+1. **Busca la superclase y las subclases.** La pregunta es: «¿todos comparten unos datos y algunos tienen datos propios?»
+
+    | Nivel | Entidad | Atributos |
+    |---|---|---|
+    | Superclase | VEHICULO | matrícula, marca, modelo |
+    | Subclase | COCHE | puertas |
+    | Subclase | MOTO | cilindrada |
+
+2. **Clasifica la jerarquía con dos preguntas:**
+
+    | Pregunta | Respuesta en el texto | Resultado |
+    |---|---|---|
+    | ¿Todo vehículo es coche o moto? | No: también hay furgonetas | **Parcial** |
+    | ¿Un vehículo puede ser coche y moto a la vez? | No | **Disjunta** (d) |
+
+3. **Dibújala.** La línea sencilla hacia el círculo indica que es parcial; la `d`, que es disjunta:
+
+    {{< figura src="pasos/chen-taller.svg" alt="Jerarquía VEHICULO con COCHE y MOTO, parcial y disjunta" caption="Ejemplo resuelto: jerarquía parcial y disjunta." >}}
+
+4. **Comprueba que no repites atributos.** La matrícula está solo en VEHICULO; COCHE y MOTO la heredan.
+
+5. **Usa esta tabla para tus jerarquías de la clínica:**
+
+    | Jerarquía | ¿Total o parcial? | Frase que lo justifica | ¿Disjunta o solapada? | Frase que lo justifica |
+    |---|---|---|---|---|
+    | Empleados | | | | |
+    | Mascotas | | | | |
+
+{{% /steps %}}
+
 
 ---
 
@@ -264,6 +433,40 @@ Identificadores inestables, atributos derivados, atributos multivaluados escondi
 {{% /details %}}
 
 {{< solucion id="tema2-006" title="Solución" />}}
+#### Paso a paso: cómo revisar un diagrama
+
+Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no se te escapa nada.
+
+{{% steps %}}
+
+1. **Repasa cada entidad con cinco preguntas:**
+
+    | Pregunta | Si la respuesta es «no»… |
+    |---|---|
+    | ¿Tiene un identificador que no cambia con el tiempo? | Busca otro (no uses el nombre ni el teléfono) |
+    | ¿Todos sus atributos dependen solo de ella? | Mueve el atributo a la entidad o relación correcta |
+    | ¿Algún atributo guarda varios valores («yoga, pilates»)? | Es multivaluado o debe ser una entidad |
+    | ¿Algún atributo se puede calcular? | Es derivado: márcalo o quítalo |
+    | ¿Algún atributo es en realidad un concepto con datos propios? | Conviértelo en entidad |
+
+2. **Mira un ejemplo de error y de corrección.** En un diseño de una tienda aparece esto:
+
+    | Elemento | Problema | Consecuencia | Corrección |
+    |---|---|---|---|
+    | `CLIENTE.edad` | Derivado y cambia cada año | Dato desactualizado | Guardar `fecha_nacimiento` |
+    | `PEDIDO.productos` (texto) | Multivaluado escondido | No se puede contar ni sumar | Relación N:M PEDIDO–PRODUCTO |
+    | `PRODUCTO.nombre_proveedor` | Atributo en la entidad equivocada | Proveedor repetido en cada producto | Entidad PROVEEDOR |
+
+3. **Repasa cada relación:** ¿une las entidades correctas?, ¿sus cardinalidades cumplen el enunciado?, ¿hay otra relación que diga lo mismo (redundante)?
+
+4. **Cuenta los errores por tipo** para tu informe. Ejemplo de resultado:
+
+    {{< grafico tipo="barras" titulo="Errores encontrados en una revisión (ejemplo)" datos="Identificador=1;Derivado=1;Multivaluado=1;Mal colocado=2;Falta entidad=2;Redundante=1" unidad="errores" >}}
+
+5. **Dibuja el diagrama corregido** y comprueba que el enunciado del gimnasio se puede leer en él frase a frase.
+
+{{% /steps %}}
+
 
 ---
 
@@ -297,6 +500,37 @@ Identificadores inestables, atributos derivados, atributos multivaluados escondi
 {{% /details %}}
 
 {{< solucion id="tema2-007" title="Solución" />}}
+#### Paso a paso: ternaria o agregación
+
+{{% steps %}}
+
+1. **Calcula la cardinalidad de una ternaria fijando dos entidades.** Ejemplo de una academia: *profesor imparte asignatura en un aula*.
+
+    | Fijo… | Pregunta | Resultado |
+    |---|---|---|
+    | profesor + asignatura | ¿En cuántas aulas? | N (varias aulas) |
+    | profesor + aula | ¿Cuántas asignaturas? | N |
+    | asignatura + aula | ¿Cuántos profesores? | 1 (solo uno) |
+
+2. **Mira el dibujo de las dos opciones:**
+
+    {{< figura src="aggregation-ternary.svg" alt="Comparación entre una relación ternaria y una agregación" caption="Ternaria (izquierda) frente a agregación (derecha)." >}}
+
+3. **Usa la agregación cuando un hecho depende de otro hecho.** En el ejemplo de la academia, la *evaluación* solo existe si antes hay una pareja profesor–asignatura. Prueba con datos:
+
+    | Alumno | Profesor | Asignatura | Fecha examen | Nota |
+    |---|---|---|---|:-:|
+    | Ana | Pérez | BD | 10/01 | 4 |
+    | Ana | Pérez | BD | 20/02 | 7 |
+
+    La misma pareja aparece dos veces: la **fecha** es la que distingue cada intento.
+
+4. **Comprueba qué se pierde con tres binarias.** Con *profesor–asignatura*, *profesor–aula* y *asignatura–aula* sabes que Pérez da BD y que Pérez usa el aula 2, pero **no** sabes si da BD **en** el aula 2.
+
+5. **Aplica lo mismo a la autoescuela:** alumno + profesor + vehículo (clase) y examen sobre la pareja alumno–profesor.
+
+{{% /steps %}}
+
 
 
 ---
@@ -354,6 +588,40 @@ Una cooperativa de aceite quiere registrar la trazabilidad de su producción. Es
 {{< solucion id="tema2-008" title="Preguntas al cliente y decisiones asociadas" />}}
 
 {{< solucion id="tema2-009" title="Solución de referencia" />}}
+#### Paso a paso: cómo analizar una entrevista
+
+{{% steps %}}
+
+1. **Clasifica cada frase del cliente.** Usa cuatro etiquetas. Ejemplo con frases de una panadería:
+
+    | Frase | Etiqueta | Qué haces |
+    |---|---|---|
+    | «Cada pan tiene un código y un precio» | Requisito | Lo modelas |
+    | «La facturación la llevamos con otro programa» | Fuera de alcance | Lo descartas |
+    | «Casi siempre usamos una harina, pero a veces dos» | Ambigua | Preguntas o pones un supuesto |
+    | «Cada hornada es de un solo panadero… bueno, a veces de dos» | Contradicción | Preguntas al cliente |
+
+2. **Convierte cada duda en una pregunta y en una decisión:**
+
+    | Pregunta al cliente | Si dice «sí» | Si dice «no» |
+    |---|---|---|
+    | ¿Una hornada puede llevar varias harinas? | Relación N:M hornada–harina | Relación 1:N |
+
+3. **Dibuja la cadena de trazabilidad** como una línea de relaciones. Ejemplo de la panadería:
+
+    ```mermaid
+    flowchart LR
+      BOLSA[Bolsa vendida] -->|sale de| HORNADA
+      HORNADA -->|usa| SACO[Saco de harina]
+      SACO -->|lo sirve| PROV[Proveedor]
+    ```
+
+4. **Marca dónde se pierde precisión.** Si varios sacos se mezclan en una hornada, desde una bolsa solo puedes decir «viene de alguno de estos sacos».
+
+5. **Aplica los cuatro pasos a la almazara:** botella → depósito → lote → albarán → finca.
+
+{{% /steps %}}
+
 
 
 ---
@@ -401,6 +669,48 @@ Un diseño que solo guarda «lo que es verdad ahora» olvida lo que ya pasó. Un
 {{% /details %}}
 
 {{< solucion id="tema2-010" title="Solución y criterios" />}}
+#### Paso a paso: cómo guardar el pasado
+
+{{% steps %}}
+
+1. **Busca las frases con tiempo.** Pistas: «cada año», «en cada momento», «el que había ese día», «cuántos había en marzo».
+
+2. **Elige una de las tres soluciones para cada frase:**
+
+    | Situación | Solución | Ejemplo |
+    |---|---|---|
+    | Una relación cambia con el tiempo | Fechas en la relación | Coche–sucursal con `fecha_desde`, `fecha_hasta` |
+    | Un atributo cambia con el tiempo | Entidad histórica (débil) | PRECIO con `fecha_inicio` |
+    | Un documento debe recordar el valor de ese día | Copiar el valor | Precio guardado en el contrato |
+
+3. **Mira el ejemplo del precio de un producto:**
+
+    {{< figura src="pasos/chen-alquiler.svg" alt="Entidad débil PRECIO dependiente de PRODUCTO con fecha_inicio" caption="Ejemplo resuelto: historial de precios con una entidad débil." >}}
+
+    | cod_producto | fecha_inicio | fecha_fin | importe |
+    |---|---|---|---:|
+    | P1 | 01/01/2024 | 31/12/2024 | 40 € |
+    | P1 | 01/01/2025 | 31/12/2025 | 45 € |
+    | P1 | 01/01/2026 | — | 48 € |
+
+    {{< grafico tipo="lineas" titulo="Precio de P1 a lo largo del tiempo" datos="2024=40;2025=45;2026=48" unidad="€" >}}
+
+4. **Revisa la cardinalidad.** Hoy un coche está en **una** sucursal (1:N), pero a lo largo del tiempo pasa por **varias**: la relación es N:M con fechas.
+
+5. **Escribe la restricción que el dibujo no recoge:** «los periodos de un mismo producto no se solapan». Una línea de tiempo ayuda a verlo:
+
+    ```mermaid
+    gantt
+      dateFormat YYYY-MM-DD
+      title Precios de P1: periodos sin solapamiento
+      section P1
+      40 €  :2024-01-01, 2024-12-31
+      45 €  :2025-01-01, 2025-12-31
+      48 €  :2026-01-01, 2026-12-31
+    ```
+
+{{% /steps %}}
+
 
 
 ---
@@ -465,6 +775,45 @@ Base imponible: 267,60 € · IVA 10 % sobre 23,40 €: 2,34 € · IVA 21 % sob
 {{% /details %}}
 
 {{< solucion id="tema2-011" title="Solución y criterios" />}}
+#### Paso a paso: del documento al modelo con un ticket de supermercado
+
+{{% steps %}}
+
+1. **Mira el documento y rodea los bloques.** Ejemplo:
+
+    | | |
+    |---|---|
+    | **Supermercado Sol** · Tienda 012 · Av. del Mar, 5 | **Ticket 0045871** · 03/10/2026 18:22 |
+
+    | Cód. | Producto | Uds. | Precio | Importe |
+    |---|---|---:|---:|---:|
+    | 501 | Leche 1 l | 6 | 0,95 | 5,70 |
+    | 733 | Pan de molde | 1 | 1,80 | 1,80 |
+    | **Total** | | | | **7,50** |
+
+    Bloques: **cabecera** (tienda y ticket) y **líneas** (se repiten).
+
+2. **Clasifica cada dato:**
+
+    | Dato | Tipo | Motivo |
+    |---|---|---|
+    | cod_tienda, dirección | Básico | Datos de TIENDA |
+    | num_ticket, fecha_hora | Básico | Datos de TICKET |
+    | descripción | Básico | Dato de PRODUCTO |
+    | precio en la línea | **Copia** | El precio del producto puede cambiar mañana |
+    | importe | **Derivado** | unidades × precio |
+    | total | **Derivado** | Suma de importes |
+
+3. **Convierte el grupo repetido en una relación N:M** con atributos (unidades, precio de venta):
+
+    {{< figura src="pasos/chen-ticket.svg" alt="Modelo de Chen del ticket: TIENDA, TICKET y PRODUCTO con la relación linea" caption="Ejemplo resuelto: los atributos derivados se dibujan con línea discontinua." >}}
+
+4. **Apunta las preguntas que deja abiertas el documento.** Ejemplo: «¿un ticket puede tener dos líneas del mismo producto?», «¿qué pasa con las devoluciones?».
+
+5. **Haz lo mismo con el albarán y la hoja de ruta.** Pista: busca qué entidades aparecen en los dos documentos.
+
+{{% /steps %}}
+
 
 
 ---
@@ -512,6 +861,32 @@ Un club de pádel ha recibido dos propuestas de modelo y no sabe cuál elegir. E
 {{% /details %}}
 
 {{< solucion id="tema2-012" title="Solución y criterios" />}}
+#### Paso a paso: comparar dos diseños con casos de prueba
+
+{{% steps %}}
+
+1. **Escribe casos de prueba con datos concretos**, no frases generales. Ejemplo con una academia que compara dos diseños:
+
+    | # | Caso de prueba | Diseño A | Diseño B |
+    |:-:|---|:-:|:-:|
+    | 1 | Un alumno se apunta a dos cursos | ✓ | ✓ |
+    | 2 | Un curso sin alumnos todavía | ✓ | ✗ |
+    | 3 | Un alumno repite el mismo curso otro año | ✗ | ✓ |
+    | 4 | Un curso con dos profesores | ✗ | ✓ |
+    | 5 | Saber quién pagó cada matrícula | ~ | ✓ |
+
+    ✓ lo representa · ~ con dificultad · ✗ no puede.
+
+2. **Cuenta los resultados:**
+
+    {{< grafico tipo="barras" titulo="Casos que soporta cada diseño (ejemplo)" datos="Diseño A=2;Diseño B=4" unidad="casos" nota="El caso 5 de A (con dificultad) no cuenta como superado." >}}
+
+3. **Para cada ✗ del ganador, escribe la corrección.** En el ejemplo, B falla el caso 2: cambia la cardinalidad mínima de curso a 0.
+
+4. **Ahora haz tu tabla para el club de pádel** con al menos ocho casos: partido de dos jugadores, invitado que se hace socio, uno paga por todos…
+
+{{% /steps %}}
+
 
 
 ---
@@ -579,6 +954,39 @@ Una asociación cultural organiza varios festivales al año y lleva su programac
 La asociación quiere una **lista de espera de voluntarios** por edición y que un voluntario pueda recomendar a otro. ¿Es una relación reflexiva? ¿Qué cardinalidad tiene y qué restricción necesitas para evitar que alguien se recomiende a sí mismo?
 
 {{< solucion id="tema2-013" title="Solución de referencia" />}}
+#### Paso a paso: cómo atacar un documento de requisitos largo
+
+{{% steps %}}
+
+1. **Lee el texto una vez sin dibujar.** En la segunda lectura, marca con colores: entidades, relaciones, atributos y frases que **no** son del sistema.
+
+2. **Rellena el registro de decisiones** a medida que avanzas. Así empieza para este festival:
+
+    | # | Frase del texto | Decisión | Tipo |
+    |:-:|---|---|---|
+    | 1 | «Cada edición tiene un año y un cartel» | EDICION débil de FESTIVAL (año) | Entidad débil |
+    | 2 | «Los escenarios se numeran dentro de cada edición» | ESCENARIO débil de EDICION | Entidad débil |
+    | 3 | «La venta de entradas la hace una empresa externa» | Fuera del sistema | Descarte |
+
+3. **Calcula la ternaria con la tabla de «fijo dos»:**
+
+    | Fijo… | Pregunta | Máximo |
+    |---|---|:-:|
+    | artista + escenario | ¿Cuántas franjas? | |
+    | artista + franja | ¿Cuántos escenarios? | |
+    | escenario + franja | ¿Cuántos artistas? | |
+
+4. **Marca los tipos de atributo** en una lista: compuestos, multivaluados, derivados.
+
+5. **Termina con las restricciones y las preguntas al cliente**, una por fila.
+
+    ```mermaid
+    flowchart LR
+      A[Leer] --> B[Marcar] --> C[Registro de decisiones] --> D[Diagrama] --> E[Restricciones y preguntas]
+    ```
+
+{{% /steps %}}
+
 
 
 ---
@@ -646,6 +1054,34 @@ Una editorial independiente publica novela, poesía y cómic, traduce obras de o
 Algunas obras tienen **coautoría**. ¿Cambia algo en el modelo? Añade ahora que los derechos de una persona sobre una obra pasan a sus herederos al fallecer: ¿qué relación necesitas y qué problema aparece con las fechas?
 
 {{< solucion id="tema2-014" title="Solución de referencia" />}}
+#### Paso a paso: obra, edición y relaciones reflexivas
+
+{{% steps %}}
+
+1. **Distingue la idea del objeto.** Ejemplo con música: la *canción* «Mediterráneo» es una cosa; cada *grabación* (en estudio, en directo) es otra, con su fecha y su sello. En la editorial: **obra** ↔ idea, **edición** ↔ objeto publicado.
+
+2. **Dibuja la reflexiva con sus roles.** Ejemplo: una obra **traduce** a otra.
+
+    | Obra | Rol | Obra relacionada |
+    |---|---|---|
+    | «Cien años de soledad» (es) | original | — |
+    | «One Hundred Years of Solitude» (en) | traducción de | «Cien años de soledad» |
+
+    Cardinalidad: una traducción es de **una** obra original (1,1); una obra puede tener **0 o muchas** traducciones (0,N).
+
+3. **Compara ternaria y binaria** para la participación (persona, obra, función):
+
+    | Opción | Ventaja | Inconveniente |
+    |---|---|---|
+    | Ternaria persona–obra–función | Una persona puede tener varias funciones en una obra | Diagrama más difícil de leer |
+    | Binaria con `funcion` como atributo | Sencilla | Solo una función por persona y obra |
+
+4. **Usa la agregación para el contrato:** el contrato no une a una persona con una obra cualquiera, sino una **participación** que ya existe.
+
+5. **Escribe las restricciones y los derivados** en dos listas separadas.
+
+{{% /steps %}}
+
 
 
 ---
@@ -716,6 +1152,40 @@ Un taller de mantenimiento aeronáutico trabaja bajo una normativa estricta: **c
 La autoridad aeronáutica exige que cada **certificación de orden** quede firmada por un técnico de categoría C, con la fecha y un número de certificado único. Modela la certificación y decide si es una entidad, una relación con atributos o una agregación. Después añade la posibilidad de que una certificación sea **anulada** y sustituida por otra.
 
 {{< solucion id="tema2-015" title="Solución de referencia" />}}
+#### Paso a paso: entidades débiles en cadena
+
+{{% steps %}}
+
+1. **Escribe el identificador completo de cada entidad débil** con una tabla. Ejemplo de un hospital:
+
+    | Entidad | Identificador propio | Identificador completo |
+    |---|---|---|
+    | PLANTA | num_planta | edificio + num_planta |
+    | HABITACION | num_hab | edificio + num_planta + num_hab |
+
+    ```mermaid
+    flowchart LR
+      EDIFICIO -->|tiene| PLANTA -->|tiene| HABITACION
+    ```
+
+2. **En el taller**, la cadena es orden → tarea. Pregúntate: «¿el número de tarea se repite en otra orden?». Si sí, la tarea es débil.
+
+3. **Comprueba si basta una binaria.** Ejemplo: un técnico está habilitado para un modelo **en una categoría**. Con datos:
+
+    | Técnico | Modelo | Categoría |
+    |---|---|---|
+    | López | A320 | B1 |
+    | López | A320 | C |
+    | López | ATR72 | B1 |
+
+    La pareja López–A320 aparece dos veces: hace falta la tercera entidad (categoría).
+
+4. **Busca el atributo que permite repetir una pareja** en los historiales (normalmente una fecha).
+
+5. **Recorre el camino de cada consulta** sobre el diagrama, por ejemplo: aeronave → orden → tarea → técnico.
+
+{{% /steps %}}
+
 
 
 ---
@@ -787,6 +1257,32 @@ Un administrador de fincas gestiona decenas de comunidades de propietarios con h
 Una comunidad puede tener **subcomunidades** (por ejemplo, un garaje común a varios portales con sus propias cuotas). Decide si se modela como una reflexiva de `COMUNIDAD` o como una entidad nueva, y explica qué ocurre con los coeficientes.
 
 {{< solucion id="tema2-016" title="Solución de referencia" />}}
+#### Paso a paso: propiedad con historial y delegación de voto
+
+{{% steps %}}
+
+1. **Dibuja la cadena de débiles** comunidad → portal → inmueble y escribe sus identificadores completos (igual que en el ejemplo del hospital de la práctica anterior).
+
+2. **Modela la propiedad con fechas y porcentaje.** Prueba con datos para ver qué forma el identificador:
+
+    | Inmueble | Propietario | Porcentaje | Desde | Hasta |
+    |---|---|---:|---|---|
+    | 1.º A | Ana | 100 % | 2015 | 2022 |
+    | 1.º A | Ana | 50 % | 2022 | — |
+    | 1.º A | Luis | 50 % | 2022 | — |
+
+    Ana aparece dos veces con el mismo inmueble: la fecha **desde** forma parte del identificador.
+
+    {{< grafico tipo="barras" titulo="Reparto actual del 1.º A" datos="Ana=50;Luis=50" unidad="%" >}}
+
+3. **Calcula la ternaria de la delegación** (quien delega, representante, junta) fijando dos y preguntando por la tercera.
+
+4. **Pregúntate dónde va cada dato.** El coeficiente es del inmueble, no del voto: si cambiara, todos los votos antiguos cambiarían de valor.
+
+5. **Separa las restricciones** en dos columnas: legales (las impone la ley) y de negocio (costumbre del administrador).
+
+{{% /steps %}}
+
 
 
 ---
@@ -828,6 +1324,33 @@ Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enuncia
 
 > [!IMPORTANT]
 > No consultes todavía la solución de referencia del proyecto. Tu diseño se revisará en clase y lo usarás en el tema 2. Las diferencias con la referencia se discutirán en el tema 2.
+#### Paso a paso: cómo organizar la entrega
+
+{{% steps %}}
+
+1. **Empieza por un núcleo pequeño** y haz que funcione antes de añadir más:
+
+    ```mermaid
+    erDiagram
+        CICLO ||--|{ MODULO : "incluye"
+        ALUMNO }o--o{ MODULO : "se matricula"
+        PROFESOR ||--o{ MODULO : "imparte"
+    ```
+
+2. **Añade el resto de la entrevista en vueltas.** Cada vuelta, una frase más del texto: faltas, notas, tutorías…
+
+3. **Escribe el diccionario de datos** a la vez que el diagrama. Primera fila de ejemplo:
+
+    | Entidad | Atributo | Descripción | Dominio | Oblig. | Id. |
+    |---|---|---|---|:-:|:-:|
+    | ALUMNO | nia | Número de identificación del alumno | Texto de 8 cifras | Sí | Sí |
+
+4. **Lleva las preguntas para jefatura en una tabla** con la decisión que depende de cada una.
+
+5. **Revisa con la lista de la práctica 2.5** antes de entregar.
+
+{{% /steps %}}
+
 
 ---
 
@@ -857,6 +1380,28 @@ Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enuncia
 > [!NOTE]
 > Los atributos se escriben en `snake_case` para que sirvan de nombres de columna en la [Tema 2](/tema2-diseno-logico/relacional-teoria). El subrayado continuo marca el identificador, el discontinuo el discriminador de una entidad débil (o el atributo que permite repetir la misma combinación de entidades en una relación, como la fecha de una multa) y el de puntos una clave alternativa. Los óvalos dobles son multivaluados, los discontinuos derivados y los que cuelgan de otro óvalo, compuestos. Algunos ejercicios añaden una **E** junto a la entidad que depende en existencia (conserva su propio identificador).
 
+
+---
+
+### Paso a paso: cómo resolver cualquier ejercicio del banco
+
+Usa siempre el mismo orden. Es el mismo método de la práctica 2.1:
+
+```mermaid
+flowchart LR
+  A[1. Subrayar sustantivos y verbos] --> B[2. Entidades e identificadores]
+  B --> C[3. Relaciones: dos preguntas por pareja]
+  C --> D[4. Atributos de entidades y relaciones]
+  D --> E[5. Dibujar y releer el enunciado]
+```
+
+| Paso | Pregunta que te haces | Error típico que evitas |
+|---|---|---|
+| 1 | ¿Qué cosas tienen datos propios? | Convertir en entidad algo que solo relaciona otras dos |
+| 2 | ¿Qué dato distingue a cada una? ¿Se repite de unas a otras? | Olvidar marcar una entidad débil |
+| 3 | Un A, ¿con cuántos B? Un B, ¿con cuántos A? | Hacer solo una de las dos preguntas |
+| 4 | ¿De quién es este dato: de una entidad o de un hecho? | Poner una fecha de préstamo en el socio |
+| 5 | ¿Puedo leer cada frase del enunciado en el dibujo? | Dejar requisitos sin representar |
 
 ---
 

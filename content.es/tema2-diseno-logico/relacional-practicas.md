@@ -45,6 +45,57 @@ Partimos del diagrama de la biblioteca municipal de la [práctica 2.1](/tema2-di
 
 {{< diagrama src="chen-biblioteca.svg" caption="Diagrama de Chen de la biblioteca: autores, libros y ejemplares" >}}
 
+#### Paso a paso: un ejemplo resuelto
+
+Transformamos la **ludoteca** de la práctica 2.1. Así verás cada regla aplicada a algo que ya conoces.
+
+{{< figura src="pasos/chen-ludoteca.svg" alt="Diagrama de Chen de la ludoteca" caption="Punto de partida: el E/R de la ludoteca." >}}
+
+{{% steps %}}
+
+1. **Cada entidad fuerte da una tabla** y su identificador es la clave primaria (subrayada):
+
+    | Entidad | Tabla |
+    |---|---|
+    | JUEGO | JUEGO(<u>cod_juego</u>, titulo, editorial, anio) |
+    | DISENADOR | DISENADOR(<u>cod_disenador</u>, nombre, pais) |
+    | SOCIO | SOCIO(<u>num_carne</u>, dni, nombre, telefono) · UK(dni) |
+
+2. **La entidad débil se lleva la clave de su propietaria:**
+
+    COPIA(<u>*cod_juego*, num_copia</u>, estado) · FK(cod_juego) → JUEGO
+
+3. **La N:M se convierte en una tabla nueva** con las dos claves:
+
+    DISENA(<u>*cod_juego*, *cod_disenador*</u>)
+
+4. **La N:M repetible añade la fecha a la clave:**
+
+    PRESTAMO(<u>*num_carne*, *cod_juego*, *num_copia*, fecha_salida</u>, fecha_limite, fecha_devol)
+    · FK(cod_juego, num_copia) → COPIA · FK(num_carne) → SOCIO
+
+    | num_carne | cod_juego | num_copia | fecha_salida | fecha_devol |
+    |---|---|:-:|---|---|
+    | 7 | CATAN | 1 | 02/03 | 09/03 |
+    | 7 | CATAN | 1 | 20/04 | NULL |
+
+    El socio 7 se ha llevado **la misma copia dos veces**: sin la fecha en la clave, la segunda fila sería imposible.
+
+5. **Comprueba las claves ajenas compuestas.** `(cod_juego, num_copia)` apunta a COPIA **junta**, nunca cada columna por separado.
+
+6. **Dibuja el diagrama relacional:**
+
+    ```mermaid
+    erDiagram
+        JUEGO ||--|{ COPIA : "tiene"
+        JUEGO ||--|{ DISENA : ""
+        DISENADOR ||--|{ DISENA : ""
+        COPIA ||--o{ PRESTAMO : ""
+        SOCIO ||--o{ PRESTAMO : ""
+    ```
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -157,6 +208,36 @@ Para cada escenario, indica si la operación **se ejecuta o se rechaza** y, si s
 
 > [!CAUTION]
 > El borrado en cascada es cómodo, pero convierte un error humano (borrar el grupo equivocado) en una pérdida masiva de datos. Úsalo solo cuando las filas hijas no tengan sentido sin la fila padre **y** no tengan valor por sí mismas.
+#### Paso a paso: cómo predecir una operación
+
+{{% steps %}}
+
+1. **Localiza la clave ajena afectada.** Si borras una fila de GRUPO, mira qué tablas apuntan a GRUPO (aquí, ALUMNO).
+
+2. **Mira su política y aplica la regla:**
+
+    | Política | Qué pasa con las filas hijas al borrar el padre |
+    |---|---|
+    | `NO ACTION` / `RESTRICT` | El borrado **falla** si hay hijas |
+    | `ON DELETE CASCADE` | Las hijas **se borran** también |
+    | `ON DELETE SET NULL` | La clave ajena de las hijas pasa a **NULL** |
+
+3. **Sigue la cadena.** Un borrado en cascada puede provocar otro. Ejemplo con `ALUMNO → GRUPO ON DELETE CASCADE` y `MATRICULA → ALUMNO ON DELETE CASCADE`:
+
+    ```mermaid
+    flowchart LR
+      G["DELETE grupo 1DAM"] --> A["Se borran Adrián y Rubén (ALUMNO)"]
+      A --> M["Se borran las matrículas 10001 y 10002"]
+    ```
+
+4. **Cuenta las filas que cambian** para comprobar tu respuesta:
+
+    {{< grafico tipo="barras" titulo="Filas borradas al eliminar el grupo 1DAM (con cascada en las dos claves)" datos="GRUPO=1;ALUMNO=2;MATRICULA=2" unidad="filas" >}}
+
+5. **Haz lo mismo con cada operación del enunciado** y escribe el resultado en una tabla: operación, ¿funciona?, filas afectadas.
+
+{{% /steps %}}
+
 
 ---
 
@@ -189,6 +270,45 @@ Para cada opción, escribe el esquema relacional y responde:
 | ¿Qué pasa con la relación «un veterinario realiza consultas»? | | | |
 
 Termina recomendando una opción para la clínica.
+
+#### Paso a paso: las tres opciones con un ejemplo
+
+Partimos de la jerarquía del **taller**: VEHICULO (matrícula, marca, modelo) con COCHE (puertas) y MOTO (cilindrada).
+
+{{< figura src="pasos/chen-taller.svg" alt="Jerarquía de vehículos" caption="La jerarquía de partida." >}}
+
+{{% steps %}}
+
+1. **Opción 1: una sola tabla con discriminador.**
+
+    | matricula | marca | modelo | tipo | puertas | cilindrada |
+    |---|---|---|---|:-:|:-:|
+    | 1234-ABC | Seat | Ibiza | COCHE | 5 | NULL |
+    | 5678-DEF | Honda | CBR | MOTO | NULL | 600 |
+    | 9012-GHI | Ford | Transit | NULL | NULL | NULL |
+
+2. **Opción 2: una tabla para la superclase y una por subclase.**
+
+    VEHICULO(<u>matricula</u>, marca, modelo) · COCHE(<u>*matricula*</u>, puertas) · MOTO(<u>*matricula*</u>, cilindrada)
+
+3. **Opción 3: solo tablas para las subclases.**
+
+    COCHE(<u>matricula</u>, marca, modelo, puertas) · MOTO(<u>matricula</u>, marca, modelo, cilindrada)
+
+    ¡Cuidado! La furgoneta (ni coche ni moto) **no cabe** en ninguna tabla: esta opción no sirve si la jerarquía es parcial.
+
+4. **Compara las tres opciones:**
+
+    | Criterio | Opción 1 | Opción 2 | Opción 3 |
+    |---|:-:|:-:|:-:|
+    | Número de tablas | 1 | 3 | 2 |
+    | Columnas con muchos NULL | Sí | No | No |
+    | Sirve para jerarquía parcial | Sí | Sí | **No** |
+    | Consultas sin JOIN | Sí | No | Sí |
+
+5. **Elige y justifica** con una característica del caso (cuántos atributos propios tiene cada subclase, si es total o parcial…).
+
+{{% /steps %}}
 
 #### Comprobación
 
@@ -238,6 +358,35 @@ INSCRIPCION(id_torneo*, id_jugador1*, id_jugador2*, categoria)
 {{% details title="Pista para el punto 4" %}}
 Con `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` como clave, las filas (T1, 5, 8) y (T1, 8, 5) son distintas para el SGBD pero representan la misma pareja. Una regla de fila («`id_jugador1` menor que `id_jugador2`») obliga a guardar siempre la pareja en el mismo orden. ¿Qué impide que un jugador se inscriba con él mismo?
 {{% /details %}}
+#### Paso a paso: del esquema al E/R
+
+{{% steps %}}
+
+1. **Clasifica cada tabla** por su clave primaria. Ejemplo con un esquema pequeño:
+
+    | Tabla | Clave primaria | ¿Qué es en el E/R? |
+    |---|---|---|
+    | CLIENTE(<u>id_cliente</u>, nombre) | Propia | Entidad fuerte |
+    | PEDIDO(<u>id_pedido</u>, fecha, *id_cliente*) | Propia | Entidad fuerte + relación 1:N con CLIENTE |
+    | LINEA(<u>*id_pedido*, num_linea</u>, cantidad) | Clave ajena + número | Entidad **débil** de PEDIDO |
+    | SUMINISTRA(<u>*id_prov*, *id_producto*</u>) | Solo claves ajenas | Relación **N:M** |
+
+2. **Una clave ajena dentro de una tabla fuerte** es una relación 1:N. Si apunta a la misma tabla, es **reflexiva** (por ejemplo, `EMPLEADO.id_jefe → EMPLEADO`).
+
+3. **Dibuja lo que has deducido:**
+
+    ```mermaid
+    erDiagram
+        CLIENTE ||--o{ PEDIDO : "hace"
+        PEDIDO ||--|{ LINEA : "tiene"
+    ```
+
+4. **Busca problemas con datos de prueba.** Ejemplo: en PAREJA(<u>id_jugador1, id_jugador2</u>), las filas (5, 8) y (8, 5) son la **misma** pareja pero la clave lo permite. Solución: regla de fila `id_jugador1 < id_jugador2`.
+
+5. **Escribe las restricciones** que resuelven cada problema.
+
+{{% /steps %}}
+
 
 ---
 
@@ -272,6 +421,35 @@ Clasifica cada regla en una de estas categorías: **PK / clave alternativa**, **
 7. El importe es el precio por noche multiplicado por el número de noches.
 8. Toda reserva corresponde a un cliente existente.
 
+#### Paso a paso: cómo clasificar una restricción
+
+{{% steps %}}
+
+1. **Pregúntate a cuántas filas mira la regla.** Es la clave para saber cómo se implementa:
+
+    ```mermaid
+    flowchart TD
+      A{¿La regla mira…?} -->|una columna de una fila| B[CHECK de columna / dominio]
+      A -->|varias columnas de una fila| C[CHECK de fila]
+      A -->|que no se repita un valor| D[PRIMARY KEY o UNIQUE]
+      A -->|una fila de otra tabla| E[FOREIGN KEY]
+      A -->|varias filas o un cálculo| F[No representable: se documenta]
+    ```
+
+2. **Mira ejemplos resueltos** de otro dominio (una academia):
+
+    | Regla | Tipo | Implementación |
+    |---|---|---|
+    | El código del curso no se repite | Unicidad | `PRIMARY KEY` |
+    | La nota está entre 0 y 10 | Dominio | `CHECK (nota BETWEEN 0 AND 10)` |
+    | La fecha de fin es posterior a la de inicio | Fila | `CHECK (fecha_fin > fecha_inicio)` |
+    | Toda matrícula es de un alumno existente | Referencial | `FOREIGN KEY` |
+    | Un aula no tiene dos cursos a la misma hora | Varias filas | Documentar (o guion de comprobación) |
+
+3. **Aplica el árbol a las ocho reglas del hotel** y rellena la misma tabla.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -295,6 +473,25 @@ Transforma **tu** modelo E/R de EduGest (práctica EduGest-2) en un modelo relac
 3. Política de borrado de cada clave ajena, justificada.
 4. Diagrama relacional hecho con una herramienta gráfica.
 5. Catálogo de restricciones no representables (como mínimo las cinco del enunciado del proyecto).
+
+#### Paso a paso: cómo organizar la transformación de EduGest
+
+{{% steps %}}
+
+1. **Parte de tu diagrama E/R** y numera cada entidad y cada relación.
+2. **Construye la tabla de trazabilidad mientras transformas**, no al final:
+
+    | Elemento del E/R | Regla aplicada | Resultado |
+    |---|---|---|
+    | Entidad ALUMNO | Entidad fuerte → tabla | ALUMNO(<u>id_alumno</u>, nia, nombre…) |
+    | Relación pertenece (ALUMNO N:1 GRUPO) | 1:N → FK en el lado N | ALUMNO.cod_grupo → GRUPO |
+    | Relación se matricula (N:M) | N:M → tabla nueva | MATRICULA(…) |
+
+3. **Decide la política de borrado de cada clave ajena** con una pregunta: «si borro el padre, ¿las hijas tienen sentido solas?». Si no → `CASCADE`; si son históricas → `NO ACTION`; si pueden quedar sueltas → `SET NULL`.
+4. **Dibuja el diagrama relacional** con la herramienta y compáralo con el esquema escrito.
+5. **Termina con el catálogo de restricciones** no representables.
+
+{{% /steps %}}
 
 #### Comprobación
 
@@ -373,6 +570,38 @@ Hacer el camino inverso: a partir de unas tablas con sus restricciones, **deduci
 
 Antes de transformar diagramas conviene saber «leer» un esquema. Cada restricción (PK, UK, FK, VNN) responde a una pregunta sobre la relación: ¿puede repetirse?, ¿puede faltar?
 
+#### Paso a paso: leer un esquema y deducir las cardinalidades
+
+{{% steps %}}
+
+1. **Mira la clave primaria de la tabla intermedia.** Ejemplo: MATRICULA(<u>*id_alumno*, *cod_asig*</u>).
+
+    | Si la PK es… | Entonces… |
+    |---|---|
+    | (id_alumno, cod_asig) | Un alumno, muchas asignaturas y al revés: **N:M** |
+    | solo id_alumno | Cada alumno, una sola asignatura: **1:N** |
+
+2. **Mira si la clave ajena admite nulos** (VNN o no):
+
+    | Columna | ¿Admite NULL? | Mínimo |
+    |---|:-:|:-:|
+    | ALUMNO.cod_grupo con VNN | No | 1 (obligatorio) |
+    | ALUMNO.cod_grupo sin VNN | Sí | 0 (opcional) |
+
+3. **Comprueba con datos inventados.** Escribe dos o tres filas y pregúntate si serían válidas:
+
+    | id_alumno | cod_asig |
+    |---|---|
+    | 1 | BD |
+    | 1 | SO |
+    | 2 | BD |
+
+    Si el esquema las admite, un alumno puede tener varias asignaturas y una asignatura varios alumnos.
+
+4. **Recuerda lo que el esquema no dice:** con claves no se puede obligar a que un alumno tenga **al menos una** matrícula.
+
+{{% /steps %}}
+
 #### Desarrollo
 
 El juego consiste en responder a cuatro preguntas usando la tabla de la notación (duplicados y nulos). Primero, un caso abstracto:
@@ -422,6 +651,25 @@ Ahora, la relación entre alumnos y asignaturas («los alumnos se matriculan de 
 Escribe el esquema que corresponde a «un alumno se matricula de **una o varias** asignaturas y una asignatura tiene **como máximo 30** alumnos». ¿Qué parte puedes expresar con PK, UK, FK y VNN y qué parte queda como pérdida semántica?
 
 ---
+
+### Paso a paso: orden de trabajo para todas las tareas
+
+{{% steps %}}
+
+1. **Haz una tabla por entidad** (fuertes primero, débiles después con la clave de su propietaria).
+2. **Recorre las relaciones 1:N:** la clave del lado 1 pasa como clave ajena al lado N. Si el mínimo del lado 1 es 1, la clave ajena lleva **VNN**.
+3. **Recorre las N:M:** cada una crea una tabla con las dos claves. Si la relación se repite, añade la fecha a la clave.
+4. **Recorre las 1:1:** la clave ajena va al lado con mínimo 1 (o al que tenga menos nulos) y lleva **UK**.
+5. **Escribe las pérdidas semánticas** en una lista final.
+
+| Relación en el E/R | ¿Tabla nueva? | Dónde va la clave ajena |
+|---|:-:|---|
+| 1:N | No | En la tabla del lado N |
+| N:M | Sí | En la tabla nueva (las dos) |
+| 1:1 | No | En un lado, con UNIQUE |
+| N:M repetible | Sí | En la tabla nueva + fecha en la PK |
+
+{{% /steps %}}
 
 ### Tarea 1 · Naviera: capitanes, contenedores, puertos y barcos
 

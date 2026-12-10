@@ -478,7 +478,7 @@ WHEN MATCHED THEN UPDATE SET m.nota_final = o.nota
 1. **Alta d'alumnat nou.** Escriu un guió `alta_nuevo_alumnado.sql` que done d'alta **deu** alumnes nous de primer amb les seues matrícules, en una sola transacció.
 2. **Baixa lògica.** Afig a `ALUMNO` una columna `fecha_baja` i escriu el guió que dona de baixa un alumne **sense esborrar** el seu expedient.
 3. **Política de concurrència.** En `08-transacciones.md`, decidix i justifica l'estratègia de bloqueig (pessimista o optimista) per a tres operacions de l'aplicació: posar notes, matricular i registrar faltes.
-4. **Integritat.** Revisa el teu catàleg de restriccions (Tema 2-Tema 3): alguna pot implementar-se amb una restricció diferida o amb un guió transaccional? Documenta les que queden sense implementar (RA2.i).
+4. **Integritat.** Revisa el teu catàleg de restriccions (temes 2 i 3): alguna pot implementar-se amb una restricció diferida o amb un guió transaccional? Documenta les que queden sense implementar (RA2.i).
 
 #### Comprovació
 

@@ -55,6 +55,74 @@ Analiza la hoja y responde de forma razonada:
 5. ¿Qué ocurre si la secretaria y un profesor abren y guardan el fichero a la vez?
 6. Redacta un párrafo dirigido a la dirección de la academia que justifique el uso de un SGBD. Usa al menos cinco de las funciones de un SGBD que aparecen en la teoría.
 
+#### Paso a paso: un ejemplo resuelto
+
+Antes de analizar la hoja de Lingua, mira cómo se analiza otra parecida. El gimnasio **FitVida** apunta en una hoja las clases a las que se inscribe cada socio:
+
+| fila | socio | telefono | clase | monitor | tlf_monitor | cuota |
+|---|---|---|---|---|---|---|
+| 1 | Marta Sanz | 600111222 | Pilates | Iván Ros | 677000111 | 30 € |
+| 2 | Marta Sanz | 600111999 | Spinning | Lucía Paz | 677000222 | 25 € |
+| 3 | Pedro Gil | 600333444 | Pilates | Ivan Ros | 677000111 | 35 € |
+| 4 | Sara Vidal | 600555666 | Pilates | Iván Ros | 677000111 | 30 € |
+
+{{% steps %}}
+
+1. **Busca un hecho con dos valores distintos.** Un socio solo tiene un teléfono y una clase tiene una sola cuota. Marca lo que no cuadra:
+
+    | Fila | Columna | Problema | Tipo |
+    |---|---|---|---|
+    | 2 | telefono | Marta tiene `600111999` y en la fila 1 `600111222` | Inconsistencia |
+    | 3 | monitor | «Ivan» sin tilde: ¿es otra persona? | Inconsistencia |
+    | 3 | cuota | Pilates cuesta 35 € y en las demás filas 30 € | Inconsistencia |
+
+2. **Cuenta cuántas veces se repite cada dato.** Cada repetición es una copia que hay que mantener igual que las demás:
+
+    | Dato | Veces que aparece | Copias que sobran |
+    |---|:-:|:-:|
+    | Teléfono del monitor de Pilates | 3 | 2 |
+    | Cuota de Pilates | 3 | 2 |
+    | Datos de Marta Sanz | 2 | 1 |
+
+    {{< grafico tipo="barras" titulo="Copias de cada dato en la hoja de FitVida" datos="Tlf. monitor Pilates=3;Cuota Pilates=3;Datos de Marta=2;Tlf. monitor Spinning=1" unidad="copias" nota="Cuantas más copias, más fácil es que alguna quede desactualizada." >}}
+
+3. **Imagina tres operaciones y mira qué falla.** Así se encuentran las anomalías:
+
+    | Operación | ¿Qué pasa en la hoja? | Anomalía |
+    |---|---|---|
+    | Abrir la clase de *Yoga* sin socios todavía | No hay fila donde ponerla: cada fila necesita un socio | Inserción |
+    | Iván Ros cambia de teléfono | Hay que tocar 3 filas; si se olvida una, quedan dos teléfonos | Modificación |
+    | Pedro Gil se da de baja (fila 3) | Solo pierdes a Pedro… pero si fuera el único de su clase, perderías también la clase y su cuota | Borrado |
+
+4. **Relaciona cada problema con una función del SGBD:**
+
+    | Problema en la hoja | Función del SGBD que lo resuelve |
+    |---|---|
+    | Datos repetidos y distintos | Diseño integrado: cada dato se guarda una sola vez |
+    | Cuota escrita «35 €» o «35» | Integridad: tipos de datos y restricciones |
+    | Dos personas guardan el fichero a la vez | Control de concurrencia |
+    | Copia en el portátil de un monitor | Acceso compartido y centralizado |
+    | Se borra el fichero por error | Copias de seguridad y recuperación |
+
+5. **Dibuja la diferencia** entre trabajar con ficheros y trabajar con un SGBD:
+
+    ```mermaid
+    flowchart LR
+      subgraph Ficheros["Sin SGBD"]
+        S1[Secretaría] --> F1[(hoja_socios.xlsx)]
+        M1[Monitor] --> F2[(copia_portatil.xlsx)]
+      end
+      subgraph Con["Con SGBD"]
+        S2[Secretaría] --> G{{SGBD}}
+        M2[Monitor] --> G
+        G --> BD[(Base de datos única)]
+      end
+    ```
+
+{{% /steps %}}
+
+Ahora repite los mismos cinco pasos con la hoja de **Lingua**.
+
 #### Desarrollo
 
 {{% steps %}}
@@ -117,6 +185,73 @@ Te incorporas al departamento de sistemas de EduGest. Antes de empezar a desarro
 - Docker Desktop (Windows/macOS) o Docker Engine (Linux) funcionando.
 - 8 GB de RAM y 15 GB libres en disco.
 - La guía de [instalación del entorno](/guia/entorno).
+
+#### Paso a paso: qué vas a ver dentro de Oracle
+
+Antes de escribir consultas, ten a mano este mapa. Cada consulta de la práctica mira una de sus piezas:
+
+```mermaid
+flowchart TB
+  U[Tú: SQL Developer / SQLcl] -->|sesión| I
+  subgraph I["Instancia FREE (memoria y procesos)"]
+    SGA[SGA: memoria compartida]
+    P[Procesos: PMON · SMON · DBW0 · LGWR · CKPT]
+  end
+  I -->|lee y escribe bloques| D
+  subgraph D["Base de datos FREEPDB1 (ficheros en disco)"]
+    DF[(Ficheros de datos .dbf)]
+    DIC[(Diccionario de datos)]
+  end
+```
+
+| Paso | Consulta | Qué pieza del mapa miras | Ejemplo de resultado |
+|:-:|---|---|---|
+| 3 | `v$version`, `v$instance` | La instancia | `FREE · OPEN · 23.26.0.0.0` |
+| 3 | `v$pdbs` | Las bases de datos conectables | `FREEPDB1 · READ WRITE` |
+| 4 | `v$bgprocess` | Los procesos | `PMON`, `SMON`, `DBW0`, `LGWR`, `CKPT`… |
+| 5 | `v$parameter` | La memoria y el bloque | `db_block_size = 8192` |
+| 6 | `dba_data_files` | Los ficheros de datos | `/opt/oracle/oradata/FREE/FREEPDB1/system01.dbf` |
+| 7 | `dictionary` | El diccionario de datos | Más de 3000 vistas |
+| 8 | `v$session` | Las sesiones abiertas | Tu sesión y la de SQL Developer |
+
+{{% steps %}}
+
+1. **Ejecuta una consulta y lee el resultado con calma.** Ejemplo con el paso 5:
+
+    ```sql
+    SELECT name, value
+    FROM   v$parameter
+    WHERE  name IN ('db_block_size', 'processes');
+    ```
+
+    | NAME | VALUE |
+    |---|---|
+    | db_block_size | 8192 |
+    | processes | 320 |
+
+    Interprétalo con tus palabras: «Oracle lee y escribe el disco en bloques de 8 KB».
+
+2. **Apunta cada resultado en tu ficha técnica.** Usa una tabla como esta:
+
+    | Dato | Valor en mi equipo |
+    |---|---|
+    | Versión | |
+    | Nombre de la instancia | |
+    | PDB y modo de apertura | |
+    | Tamaño de bloque | |
+    | Número de ficheros de datos | |
+
+3. **Compara el tamaño de los ficheros.** Al ejecutar el paso 6 obtendrás algo parecido a esto (los valores cambian de un equipo a otro):
+
+    {{< grafico tipo="barras" horizontal="true" titulo="Tamaño de los tablespaces de FREEPDB1 (ejemplo)" datos="SYSTEM=290;SYSAUX=350;UNDOTBS1=100;USERS=5" unidad="MB" nota="Valores de ejemplo: compara con los de tu equipo." >}}
+
+4. **Haz la prueba de las dos sesiones.** Abre otra conexión y repite la consulta de `v$session`:
+
+    | Antes | Después |
+    |---|---|
+    | 1 sesión de `SYSTEM` | 2 sesiones de `SYSTEM` con distinto `PROGRAM` |
+
+{{% /steps %}}
 
 #### Desarrollo
 
@@ -273,6 +408,51 @@ Para cada caso:
 
 Termina con una tabla resumen y una conclusión: ¿existe un SGBD que sea el mejor para todo?
 
+#### Paso a paso: un caso resuelto
+
+Así se resuelve un caso parecido, **E. Biblioteca municipal**: préstamos de libros a 4000 socios, tres bibliotecarias a la vez en el mostrador y una web de consulta del catálogo.
+
+{{% steps %}}
+
+1. **Subraya las palabras clave del enunciado.** «tres bibliotecarias a la vez» → multiusuario; «préstamos» → datos que no pueden quedar a medias; «catálogo» → datos estructurados.
+
+2. **Clasifica la necesidad** con los cuatro criterios de la teoría:
+
+    | Criterio | Valor para la biblioteca |
+    |---|---|
+    | Modelo de datos | Relacional (socios, libros y préstamos con estructura fija) |
+    | Número de usuarios | Multiusuario |
+    | Ubicación | Centralizada (un servidor del ayuntamiento) |
+    | Propósito | OLTP: muchas operaciones cortas (prestar, devolver) |
+
+3. **Elige dos candidatos y compáralos:**
+
+    | | PostgreSQL | MySQL |
+    |---|---|---|
+    | Modelo | Relacional | Relacional |
+    | Licencia | Libre (PostgreSQL License) | Libre (GPL) y comercial |
+    | Despliegue | Local o nube | Local o nube |
+    | Transacciones ACID | Sí | Sí (motor InnoDB) |
+
+4. **Sigue este árbol para comprobar tu elección:**
+
+    ```mermaid
+    flowchart TD
+      A{¿Un solo usuario y sin red?} -->|Sí| E[Embebido: SQLite]
+      A -->|No| B{¿Datos con estructura fija y transacciones?}
+      B -->|Sí| R[Relacional: Oracle, PostgreSQL, MySQL]
+      B -->|No| C{¿Qué importa más?}
+      C -->|Relaciones entre elementos| G[Grafos]
+      C -->|Medidas en el tiempo| T[Series temporales]
+      C -->|Documentos variables| D[Documental]
+    ```
+
+5. **Escribe la recomendación en tres frases:** qué eliges, por qué (una característica del caso) y qué pierdes con la otra opción.
+
+    > Recomiendo **PostgreSQL** porque varias bibliotecarias registran préstamos a la vez y necesitan transacciones ACID. Es libre, así que el ayuntamiento no paga licencias. Con MySQL tendríamos lo mismo, pero el equipo ya conoce PostgreSQL.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -314,6 +494,43 @@ Lee el [enunciado de EduGest](/guia/proyecto-edugest) y redacta `01-analisis.md`
 2. **Usuarios del sistema.** Identifica los perfiles (secretaría, profesorado, tutoría, jefatura, alumnado, administrador de la base de datos) y qué necesita hacer cada uno. Relaciónalos con los perfiles de usuario de un SGBD.
 3. **Solución propuesta.** Tipo de SGBD (modelo, ubicación, licencia) y justificación. Explica por qué usaremos Oracle para la parte relacional.
 4. **Glosario.** Diez términos del tema con tu propia definición.
+
+#### Paso a paso: cómo redactar el análisis
+
+{{% steps %}}
+
+1. **Empieza por los problemas, con ejemplos reales.** Una tabla ayuda a no quedarse en lo genérico:
+
+    | Problema | Ejemplo en el centro | Consecuencia |
+    |---|---|---|
+    | Datos repetidos | El correo de cada alumno está en la hoja de matrícula y en la de faltas | Si cambia, una de las dos queda mal |
+    | Ficheros sueltos | Cada profesor tiene su hoja de faltas | Tutoría no ve las faltas de su grupo |
+    | Sin control de acceso | La hoja se envía por correo | Cualquiera ve datos personales |
+
+2. **Dibuja quién usa el sistema** y qué hace cada perfil:
+
+    ```mermaid
+    flowchart LR
+      SEC[Secretaría] -->|matricula| BD[(EduGest)]
+      PROF[Profesorado] -->|pone faltas y notas| BD
+      TUT[Tutoría] -->|consulta su grupo| BD
+      ALU[Alumnado] -->|consulta sus notas| BD
+      DBA[Administrador BD] -->|copias y usuarios| BD
+    ```
+
+3. **Relaciona cada perfil con los usuarios de un SGBD:**
+
+    | Perfil de EduGest | Tipo de usuario del SGBD | Dos operaciones |
+    |---|---|---|
+    | Secretaría | Usuario final | Dar de alta alumnos, matricular |
+    | Profesorado | Usuario final | Poner faltas, poner notas |
+    | Administrador | Administrador (DBA) | Hacer copias, crear usuarios |
+
+4. **Justifica el SGBD con una característica del caso**, no con una preferencia: «varios perfiles trabajan a la vez sobre los mismos datos → necesitamos un SGBD relacional multiusuario con transacciones».
+
+5. **Termina con el glosario** en una tabla de dos columnas (término y tu definición).
+
+{{% /steps %}}
 
 #### Comprobación
 

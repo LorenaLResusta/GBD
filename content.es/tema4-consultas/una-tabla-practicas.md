@@ -35,6 +35,45 @@ bookToc: true
 
 Conocer las herramientas de consulta (hoja de trabajo, generador de consultas, pestaña de datos) y escribir las primeras consultas sobre una tabla.
 
+#### Paso a paso: anatomía de una consulta
+
+{{% steps %}}
+
+1. **Lee la consulta en el orden en que la ejecuta Oracle**, no en el que se escribe:
+
+    ```mermaid
+    flowchart LR
+      F["1. FROM: ¿de qué tabla?"] --> W["2. WHERE: ¿qué filas?"] --> S["3. SELECT: ¿qué columnas?"] --> O["4. ORDER BY: ¿en qué orden?"]
+    ```
+
+2. **Mira un ejemplo con una tabla pequeña.** Tabla `MODULO` (solo algunas filas):
+
+    | id_modulo | nombre | cod_ciclo | horas |
+    |:-:|---|---|:-:|
+    | 1 | Sistemas informáticos | DAW | 160 |
+    | 2 | Bases de datos | DAW | 160 |
+    | 3 | Programación | DAM | 256 |
+    | 4 | Lenguajes de marcas | DAW | 96 |
+
+    ```sql
+    SELECT nombre, horas
+    FROM   modulo
+    WHERE  cod_ciclo = 'DAW'
+    ORDER  BY horas DESC;
+    ```
+
+    | nombre | horas |
+    |---|:-:|
+    | Sistemas informáticos | 160 |
+    | Bases de datos | 160 |
+    | Lenguajes de marcas | 96 |
+
+3. **Haz lo mismo con el filtro de SQL Developer** (paso 1 de la práctica) y comprueba que salen las mismas filas.
+
+4. **Fíjate en el contador de filas** al pie del resultado: es la forma más rápida de saber si la consulta está bien.
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -159,6 +198,42 @@ Secretaría necesita respuestas rápidas a preguntas del día a día. Escribe un
 
 {{< solucion id="tema4-016" title="Solución C4" />}}
 
+#### Paso a paso: de la pregunta a la consulta
+
+{{% steps %}}
+
+1. **Traduce la pregunta de secretaría por partes.** Ejemplo: *«Nombre y correo de los alumnos de Elche, ordenados por apellidos.»*
+
+    | Parte de la pregunta | Cláusula |
+    |---|---|
+    | «Nombre y correo» | `SELECT nombre, apellidos, email` |
+    | «de los alumnos» | `FROM alumno` |
+    | «de Elche» | `WHERE localidad = 'Elche'` |
+    | «ordenados por apellidos» | `ORDER BY apellidos` |
+
+2. **Escribe la consulta y ejecútala:**
+
+    ```sql
+    SELECT nombre, apellidos, email
+    FROM   alumno
+    WHERE  localidad = 'Elche'
+    ORDER  BY apellidos;
+    ```
+
+3. **Usa el operador adecuado para cada tipo de filtro:**
+
+    | Quiero… | Operador | Ejemplo |
+    |---|---|---|
+    | Un valor exacto | `=` | `cod_grupo = '1DAW'` |
+    | Uno de varios valores | `IN` | `cod_grupo IN ('1DAW', '2DAW')` |
+    | Un intervalo | `BETWEEN` | `fecha_nac BETWEEN DATE '2006-01-01' AND DATE '2006-12-31'` |
+    | Un texto que empieza por… | `LIKE` | `apellidos LIKE 'Gar%'` |
+    | Valores vacíos | `IS NULL` | `email IS NULL` |
+
+4. **Comprueba el resultado con dos filas a mano:** busca en la tabla un alumno que **debe** salir y otro que **no**.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -187,6 +262,42 @@ Escribe B5 de dos formas distintas (con `UPPER` y con `LOWER`) y comprueba que d
 #### Objetivo
 
 Comprender la lógica de tres valores **prediciendo** el resultado de consultas con `NULL` antes de ejecutarlas.
+
+#### Paso a paso: la lógica de tres valores
+
+{{% steps %}}
+
+1. **Recuerda que `NULL` no es un valor:** es «no se sabe». Cualquier comparación con `NULL` da **desconocido**, y `WHERE` solo deja pasar las filas con **verdadero**.
+
+    | Comparación | Resultado |
+    |---|---|
+    | `5 = 5` | Verdadero |
+    | `5 = NULL` | **Desconocido** |
+    | `NULL = NULL` | **Desconocido** |
+    | `NULL IS NULL` | Verdadero |
+
+2. **Mira el ejemplo con cuatro alumnos:**
+
+    | id | cod_grupo |
+    |:-:|---|
+    | 1 | 1DAM |
+    | 2 | 1DAW |
+    | 3 | NULL |
+    | 4 | 2DAM |
+
+    | Condición | ¿Qué filas pasan? | Número |
+    |---|---|:-:|
+    | `cod_grupo <> '1DAM'` | 2, 4 (¡la 3 no!) | 2 |
+    | `cod_grupo <> '1DAM' OR cod_grupo IS NULL` | 2, 3, 4 | 3 |
+    | `cod_grupo NOT IN ('1DAM', NULL)` | ninguna | 0 |
+
+    {{< grafico tipo="barras" titulo="Filas que devuelve cada condición (ejemplo de 4 alumnos)" datos="<> '1DAM'=2;<> '1DAM' OR IS NULL=3;NOT IN ('1DAM', NULL)=0" unidad="filas" >}}
+
+3. **Antes de ejecutar cada consulta del laboratorio, apuesta**: escribe cuántas filas crees que saldrán. Después ejecútala y compara.
+
+{{% /steps %}}
+
+{{< null-logic >}}
 
 #### Desarrollo
 
@@ -248,6 +359,50 @@ Usar las funciones de fila de Oracle para transformar y presentar los datos.
 
 {{< solucion id="tema4-023" title="Solución F6" />}}
 
+#### Paso a paso: funciones con un ejemplo de cada tipo
+
+{{% steps %}}
+
+1. **Prueba cada función con `DUAL`** antes de usarla en la tabla:
+
+    | Tipo | Ejemplo | Resultado |
+    |---|---|---|
+    | Texto | `UPPER('ana')` | `ANA` |
+    | Texto | `SUBSTR('Bases de datos', 1, 5)` | `Bases` |
+    | Número | `ROUND(7.456, 1)` | `7.5` |
+    | Fecha | `EXTRACT(YEAR FROM DATE '2026-09-15')` | `2026` |
+    | Conversión | `TO_CHAR(DATE '2026-09-15', 'DD/MM/YYYY')` | `15/09/2026` |
+    | Nulos | `NVL(NULL, 0)` | `0` |
+
+2. **Combina funciones de dentro hacia fuera.** Ejemplo: iniciales en mayúsculas.
+
+    ```sql
+    SELECT UPPER(SUBSTR(nombre, 1, 1)) || '. ' || apellidos AS alumno
+    FROM   alumno
+    FETCH FIRST 3 ROWS ONLY;
+    ```
+
+    | ALUMNO |
+    |---|
+    | A. García López |
+    | R. Martín Soler |
+    | C. Pérez Gil |
+
+3. **Usa `CASE` para poner una etiqueta según el valor:**
+
+    ```sql
+    SELECT nota_final,
+           CASE WHEN nota_final >= 9 THEN 'Sobresaliente'
+                WHEN nota_final >= 5 THEN 'Aprobado'
+                WHEN nota_final IS NULL THEN 'Sin calificar'
+                ELSE 'Suspenso' END AS calificacion
+    FROM   matricula;
+    ```
+
+4. **Pon siempre un alias** a las columnas calculadas para que el informe se entienda.
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -292,6 +447,38 @@ Debes encontrar **2** profesores con la letra incorrecta. ¿Valdría esta consul
 {{% details title="Pista para el apartado 5" %}}
 `TO_CHAR(fecha, 'D')` depende del territorio de la sesión (en unos países la semana empieza en domingo y en otros en lunes). Es más fiable `TO_CHAR(fecha, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') IN ('SAT', 'SUN')`.
 {{% /details %}}
+#### Paso a paso: buscar datos incorrectos
+
+{{% steps %}}
+
+1. **Escribe la regla y busca lo contrario.** Para validar, no se buscan las filas buenas, sino las que **incumplen** la regla:
+
+    | Regla | Consulta que busca los errores |
+    |---|---|
+    | El NIA tiene 8 dígitos | `WHERE NOT REGEXP_LIKE(nia, '^[0-9]{8}$')` |
+    | El correo termina en `@alu.edugest.es` | `WHERE email NOT LIKE '%@alu.edugest.es'` |
+    | No hay faltas en fin de semana | `WHERE TO_CHAR(fecha, 'DY', 'NLS_DATE_LANGUAGE=SPANISH') IN ('SÁB', 'DOM')` |
+
+2. **Calcula la letra del DNI paso a paso** con el ejemplo 12345678:
+
+    | Paso | Cálculo | Resultado |
+    |---|---|---|
+    | 1 | `MOD(12345678, 23)` | 14 |
+    | 2 | Posición 14 + 1 = 15 en `'TRWAGMYFPDXBNJZSQVHLCKE'` | `Z` |
+    | 3 | DNI completo | 12345678Z |
+
+    ```sql
+    SELECT SUBSTR('TRWAGMYFPDXBNJZSQVHLCKE', MOD(12345678, 23) + 1, 1) AS letra FROM dual;
+    ```
+
+3. **Resume los problemas encontrados** en un gráfico para el informe:
+
+    {{< grafico tipo="barras" horizontal="true" titulo="Problemas encontrados por regla (ejemplo)" datos="Letra del DNI=2;Correo=3;NIA=1;Edad=1;Faltas en fin de semana=0" unidad="filas" >}}
+
+4. **Propón una restricción para cada problema** (tema 3), por ejemplo un `CHECK` con `REGEXP_LIKE`.
+
+{{% /steps %}}
+
 
 ---
 
@@ -308,6 +495,27 @@ Entrevista (o imagina) a tres perfiles de EduGest: secretaría, tutoría y jefat
 3. Estar ordenada cuando devuelva un listado.
 
 Incluye también una consulta creada con el **generador de consultas** de SQL Developer y explica qué ha generado.
+
+#### Paso a paso: formato de cada consulta
+
+Cada consulta del proyecto lleva un comentario con tres datos. Ejemplo:
+
+```sql
+-- Perfil:   Secretaría
+-- Pregunta: ¿Qué alumnos de 1DAW no tienen correo?
+-- Filas:    3
+SELECT nia, apellidos, nombre
+FROM   alumno
+WHERE  cod_grupo = '1DAW'
+AND    email IS NULL
+ORDER  BY apellidos, nombre;
+```
+
+| Perfil | Pregunta | Técnica usada |
+|---|---|---|
+| Secretaría | Alumnos sin correo | `IS NULL` |
+| Tutoría | Alumnos que cumplen 18 este curso | Función de fecha |
+| Jefatura | Los 5 módulos con más horas | `FETCH FIRST` |
 
 #### Comprobación
 

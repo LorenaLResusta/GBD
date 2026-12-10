@@ -46,6 +46,56 @@ Reglas del negocio (confirmadas con el taller):
 - `precio_actual` es el precio de catálogo del servicio; `precio_aplicado` es el que se cobró en esa factura (puede haber descuento).
 - En una factura, cada servicio aparece en una sola línea y lo realiza un mecánico. Cada mecánico tiene una especialidad.
 
+#### Paso a paso: un ejemplo resuelto
+
+Antes de normalizar las facturas del taller, sigue este ejemplo con los **pedidos de una papelería**:
+
+| num_pedido | fecha | cod_cliente | nombre_cliente | cod_prod | descripcion | precio | cantidad |
+|---|---|---|---|---|---|---:|:-:|
+| 1 | 01/10 | C1 | Ana | P1 | Cuaderno | 2,00 | 3 |
+| 1 | 01/10 | C1 | Ana | P2 | Bolígrafo | 0,50 | 10 |
+| 2 | 02/10 | C2 | Luis | P1 | Cuaderno | 2,00 | 1 |
+
+{{% steps %}}
+
+1. **Escribe las dependencias funcionales** («si conozco X, conozco Y»):
+
+    | Dependencia | Se lee |
+    |---|---|
+    | num_pedido → fecha, cod_cliente | Del número de pedido sale su fecha y su cliente |
+    | cod_cliente → nombre_cliente | Del cliente sale su nombre |
+    | cod_prod → descripcion, precio | Del producto sale su descripción y su precio |
+    | num_pedido, cod_prod → cantidad | La cantidad depende del pedido **y** del producto |
+
+2. **Busca la clave:** (num_pedido, cod_prod). Con esas dos columnas se deducen todas las demás.
+
+3. **1FN:** todos los valores son simples (no hay listas en una celda). ✓
+
+4. **2FN: quita lo que depende solo de una parte de la clave.**
+
+    | Tabla | Por qué |
+    |---|---|
+    | PEDIDO(<u>num_pedido</u>, fecha, cod_cliente, nombre_cliente) | Depende solo de num_pedido |
+    | PRODUCTO(<u>cod_prod</u>, descripcion, precio) | Depende solo de cod_prod |
+    | LINEA(<u>*num_pedido*, *cod_prod*</u>, cantidad) | Depende de la clave entera |
+
+5. **3FN: quita lo que depende de algo que no es clave** (transitivas). En PEDIDO, `nombre_cliente` depende de `cod_cliente`:
+
+    CLIENTE(<u>cod_cliente</u>, nombre_cliente) · PEDIDO(<u>num_pedido</u>, fecha, *cod_cliente*)
+
+6. **Mira el resultado y cuenta las repeticiones que has eliminado:**
+
+    ```mermaid
+    erDiagram
+        CLIENTE ||--o{ PEDIDO : ""
+        PEDIDO ||--|{ LINEA : ""
+        PRODUCTO ||--o{ LINEA : ""
+    ```
+
+    {{< grafico tipo="barras" titulo="Veces que se guarda «Cuaderno, 2,00 €»" datos="Tabla original=2;Después de normalizar=1" unidad="veces" >}}
+
+{{% /steps %}}
+
 #### Desarrollo
 
 {{% steps %}}
@@ -118,6 +168,32 @@ Para cada relación, calcula las claves candidatas indicando los cierres que has
 | d | CURSO(cod_curso, aula, hora, profesor) | cod_curso → profesor; aula, hora → cod_curso; profesor, hora → aula |
 
 {{< solucion id="tema2-063" title="Soluciones" />}}
+#### Paso a paso: calcular un cierre
+
+Ejemplo: R(A, B, C, D, E) con A → B, B → C, CD → E. Calculamos {A, D}⁺.
+
+{{% steps %}}
+
+1. **Empieza con los atributos de partida:** {A, D}.
+
+2. **Recorre las dependencias una y otra vez** y añade la parte derecha si tienes toda la parte izquierda:
+
+    | Vuelta | Dependencia usada | ¿Tengo la izquierda? | Cierre |
+    |:-:|---|:-:|---|
+    | 0 | — | — | {A, D} |
+    | 1 | A → B | ✓ | {A, B, D} |
+    | 1 | B → C | ✓ | {A, B, C, D} |
+    | 1 | CD → E | ✓ | {A, B, C, D, E} |
+    | 2 | (ninguna añade nada) | — | **{A, B, C, D, E}** |
+
+3. **Si el cierre contiene todos los atributos, es superclave.** {A, D}⁺ los tiene todos.
+
+4. **Comprueba si es mínima** quitando un atributo: {A}⁺ = {A, B, C} (falta D y E) y {D}⁺ = {D}. Ninguna basta sola: **{A, D} es clave candidata**.
+
+5. **Truco para empezar:** los atributos que **nunca** aparecen a la derecha de una dependencia están en todas las claves (aquí, A y D).
+
+{{% /steps %}}
+
 
 ---
 
@@ -135,6 +211,29 @@ Indica la forma normal más alta de cada relación (la clave primaria está subr
 4. VUELO(<u>num_vuelo, fecha</u>, avion, plazas_avion, piloto), con `avion → plazas_avion`.
 5. PRODUCTO(<u>id_producto</u>, nombre, precio, iva), donde todos dependen solo de `id_producto`.
 6. NOTA(<u>id_alumno, id_modulo, evaluacion</u>, nota, nombre_modulo).
+
+#### Paso a paso: decidir la forma normal
+
+Sigue este árbol con cada relación. Para en la primera pregunta que conteste «no».
+
+```mermaid
+flowchart TD
+  A{¿Todos los valores son atómicos?} -->|No| N0[No está en 1FN]
+  A -->|Sí| B{¿Algún atributo no clave depende de una parte de una clave?}
+  B -->|Sí| N1[1FN]
+  B -->|No| C{¿Algún atributo no clave depende de otro no clave?}
+  C -->|Sí| N2[2FN]
+  C -->|No| D{¿Toda dependencia tiene una superclave a la izquierda?}
+  D -->|No| N3[3FN]
+  D -->|Sí| N4[FNBC]
+```
+
+| Ejemplo | Clave | Dependencia que molesta | Forma normal |
+|---|---|---|---|
+| R(A, B, C) con AB → C, B → C | AB | B → C (parcial) | 1FN |
+| R(A, B, C) con A → B, B → C | A | B → C (transitiva) | 2FN |
+| R(A, B, C) con AB → C, C → B | AB y AC | C → B (C no es superclave) | 3FN |
+| R(A, B) con A → B | A | ninguna | FNBC |
 
 #### Comprobación
 
@@ -176,6 +275,37 @@ Una reserva puede incluir varias habitaciones, cada una con sus propios extras. 
 5. Decide qué hacer con `importe_extras`: ¿es un atributo derivado? ¿Debe guardarse?
 6. Escribe al menos dos restricciones que no queden recogidas (por ejemplo, que una habitación no tenga dos reservas solapadas).
 
+#### Paso a paso: plantilla del informe
+
+Usa estas tablas en tu informe del hotel rural. Están rellenas con el ejemplo de la papelería de la práctica 2.21.
+
+{{% steps %}}
+
+1. **Tabla de dependencias:**
+
+    | # | Dependencia | Regla del negocio que la justifica |
+    |:-:|---|---|
+    | 1 | cod_cliente → nombre_cliente | Cada cliente tiene un nombre |
+
+2. **Tabla de pasos:**
+
+    | Paso | Problema encontrado | Tablas resultantes |
+    |---|---|---|
+    | 1FN | — | — |
+    | 2FN | descripcion depende solo de cod_prod | PRODUCTO, LINEA |
+    | 3FN | nombre_cliente depende de cod_cliente | CLIENTE |
+
+3. **Comprobación de que no se pierde información:** cada tabla nueva comparte una columna con otra y esa columna es clave en una de las dos.
+
+4. **Esquema final** con claves primarias y ajenas, y un diagrama:
+
+    ```mermaid
+    flowchart LR
+      T[Tabla original] -->|2FN| A[3 tablas] -->|3FN| B[4 tablas]
+    ```
+
+{{% /steps %}}
+
 #### Comprobación
 
 {{% comprobacion %}}
@@ -207,6 +337,37 @@ CLASE(alumno, sede, profesor) con `alumno, sede → profesor` y `profesor → se
 {{% details title="Pista" %}}
 Las claves son (alumno, sede) y (alumno, profesor). La descomposición en FNBC es PROFESOR_SEDE(<u>profesor</u>, sede) y ALUMNO_PROFESOR(<u>alumno, profesor</u>). Prueba a asignar al mismo alumno dos profesores de la misma sede.
 {{% /details %}}
+#### Paso a paso: el ejemplo clásico de FNBC
+
+CLASE(alumno, asignatura, profesor) con dos reglas: cada profesor da **una** asignatura (profesor → asignatura) y un alumno tiene **un** profesor por asignatura (alumno, asignatura → profesor).
+
+{{% steps %}}
+
+1. **Busca las claves:** (alumno, asignatura) y (alumno, profesor).
+
+2. **Comprueba 3FN:** asignatura es **parte de una clave**, así que profesor → asignatura no rompe la 3FN. ✓ Está en 3FN.
+
+3. **Comprueba FNBC:** profesor **no** es superclave y determina algo. ✗ No está en FNBC.
+
+    | alumno | asignatura | profesor |
+    |---|---|---|
+    | Ana | BD | Pérez |
+    | Luis | BD | Pérez |
+    | Ana | SO | Gil |
+
+    «Pérez da BD» se repite en dos filas.
+
+4. **Descompón:** IMPARTE(<u>profesor</u>, asignatura) y CLASE(<u>alumno, *profesor*</u>).
+
+5. **Mira qué se pierde:** la regla «un alumno tiene un solo profesor por asignatura» ya no está dentro de una sola tabla. Hay que comprobarla con una consulta o documentarla.
+
+    | Opción | Redundancia | Regla garantizada por la clave |
+    |---|:-:|:-:|
+    | Quedarse en 3FN | Sí | Sí |
+    | Pasar a FNBC | No | No |
+
+{{% /steps %}}
+
 
 ---
 
@@ -222,6 +383,28 @@ Para cada propuesta de un compañero, decide si la aceptas, la rechazas o la ace
 2. «Añadamos `num_alumnos` a la tabla GRUPO, porque el panel de jefatura lo consulta cada vez que se abre».
 3. «En la tabla de pedidos de la tienda online guardemos la dirección de envío completa, aunque ya esté en CLIENTE».
 4. «Para el cuadro de mando de la dirección, creemos una tabla con una fila por ciclo, curso y año con la nota media y el número de aprobados, que se recalcula cada noche».
+
+#### Paso a paso: decidir con números
+
+{{% steps %}}
+
+1. **Escribe la consulta que más se repite** y cuenta cuántos JOIN necesita. Ejemplo: «listado de pedidos con el nombre del cliente», 5000 veces al día, 1 JOIN.
+
+2. **Escribe cuántas veces cambia el dato** que copiarías. Ejemplo: el nombre del cliente cambia 2 veces al año.
+
+3. **Compara en una tabla:**
+
+    | | Normalizado | Desnormalizado (nombre copiado en PEDIDO) |
+    |---|---|---|
+    | JOIN en la consulta | 1 | 0 |
+    | Filas que hay que cambiar si cambia el nombre | 1 | Todos los pedidos del cliente |
+    | Riesgo de datos distintos | No | Sí |
+
+    {{< grafico tipo="barras" titulo="Lecturas frente a cambios en un año (ejemplo)" datos="Lecturas del listado=1825000;Cambios de nombre=2" unidad="operaciones" log="true" nota="Muchas lecturas y casi ningún cambio: aquí la desnormalización podría compensar." >}}
+
+4. **Decide y escribe cómo evitarás el riesgo** (por ejemplo, un guion que actualice las copias).
+
+{{% /steps %}}
 
 #### Comprobación
 
@@ -243,6 +426,23 @@ Para cada propuesta de un compañero, decide si la aceptas, la rechazas o la ace
 2. **Verificación de tu esquema.** Para cada tabla de tu modelo relacional (EduGest-2), escribe sus dependencias funcionales y justifica que está en 3FN (o en FNBC).
 3. **Comparación con la solución de referencia.** Ya puedes consultar el [modelo de referencia](/guia/proyecto-edugest#3-modelo-de-referencia). Escribe una tabla con las diferencias y, para cada una, si tu decisión era también válida o si la corriges.
 4. **Catálogo de restricciones actualizado** con las que hayan aparecido al normalizar.
+
+#### Paso a paso: cómo revisar EduGest
+
+{{% steps %}}
+
+1. **Toma tu esquema relacional** y revisa las tablas una a una.
+2. **Para cada tabla escribe sus dependencias** y su clave en una fila:
+
+    | Tabla | Clave | Dependencias | Forma normal |
+    |---|---|---|---|
+    | ALUMNO | id_alumno | id_alumno → nia, nombre, cod_grupo | FNBC |
+
+3. **Usa el árbol de la práctica 2.23** para decidir la forma normal.
+4. **Si alguna no está en 3FN, descomponla** y anota el cambio en el informe.
+5. **Si decides dejar algo desnormalizado**, justifícalo con números como en la práctica 2.26.
+
+{{% /steps %}}
 
 #### Comprobación
 
