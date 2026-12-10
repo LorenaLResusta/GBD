@@ -35,6 +35,45 @@ bookToc: true
 
 Conéixer les eines de consulta (full de treball, generador de consultes, pestanya de dades) i escriure les primeres consultes sobre una taula.
 
+#### Pas a pas: anatomia d'una consulta
+
+{{% steps %}}
+
+1. **Llig la consulta en l'ordre en què l'executa Oracle**, no en el que s'escriu:
+
+    ```mermaid
+    flowchart LR
+      F["1. FROM: de quina taula?"] --> W["2. WHERE: quines files?"] --> S["3. SELECT: quines columnes?"] --> O["4. ORDER BY: en quin ordre?"]
+    ```
+
+2. **Mira un exemple amb una taula xicoteta.** Taula `MODULO` (només algunes files):
+
+    | id_modulo | nombre | cod_ciclo | horas |
+    |:-:|---|---|:-:|
+    | 1 | Sistemes informàtics | DAW | 160 |
+    | 2 | Bases de dades | DAW | 160 |
+    | 3 | Programació | DAM | 256 |
+    | 4 | Llenguatges de marques | DAW | 96 |
+
+    ```sql
+    SELECT nombre, horas
+    FROM   modulo
+    WHERE  cod_ciclo = 'DAW'
+    ORDER  BY horas DESC;
+    ```
+
+    | nombre | horas |
+    |---|:-:|
+    | Sistemes informàtics | 160 |
+    | Bases de dades | 160 |
+    | Llenguatges de marques | 96 |
+
+3. **Fes el mateix amb el filtre de SQL Developer** (pas 1 de la pràctica) i comprova que ixen les mateixes files.
+
+4. **Fixa't en el comptador de files** al peu del resultat: és la manera més ràpida de saber si la consulta està bé.
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -159,6 +198,42 @@ Secretaria necessita respostes ràpides a preguntes del dia a dia. Escriu una co
 
 {{< solucion id="tema4-016" title="Solució C4" />}}
 
+#### Pas a pas: de la pregunta a la consulta
+
+{{% steps %}}
+
+1. **Traduïx la pregunta de secretaria per parts.** Exemple: *«Nom i correu dels alumnes d'Elx, ordenats per cognoms.»*
+
+    | Part de la pregunta | Clàusula |
+    |---|---|
+    | «Nom i correu» | `SELECT nombre, apellidos, email` |
+    | «dels alumnes» | `FROM alumno` |
+    | «d'Elx» | `WHERE localidad = 'Elche'` |
+    | «ordenats per cognoms» | `ORDER BY apellidos` |
+
+2. **Escriu la consulta i executa-la:**
+
+    ```sql
+    SELECT nombre, apellidos, email
+    FROM   alumno
+    WHERE  localidad = 'Elche'
+    ORDER  BY apellidos;
+    ```
+
+3. **Usa l'operador adequat per a cada tipus de filtre:**
+
+    | Vull… | Operador | Exemple |
+    |---|---|---|
+    | Un valor exacte | `=` | `cod_grupo = '1DAW'` |
+    | Un de diversos valors | `IN` | `cod_grupo IN ('1DAW', '2DAW')` |
+    | Un interval | `BETWEEN` | `fecha_nac BETWEEN DATE '2006-01-01' AND DATE '2006-12-31'` |
+    | Un text que comença per… | `LIKE` | `apellidos LIKE 'Gar%'` |
+    | Valors buits | `IS NULL` | `email IS NULL` |
+
+4. **Comprova el resultat amb dues files a mà:** busca en la taula un alumne que **ha** d'eixir i un altre que **no**.
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -187,6 +262,42 @@ Escriu B5 de dues formes distintes (amb `UPPER` i amb `LOWER`) i comprova que do
 #### Objectiu
 
 Comprendre la lògica de tres valors **predient** el resultat de consultes amb `NULL` abans d'executar-les.
+
+#### Pas a pas: la lògica de tres valors
+
+{{% steps %}}
+
+1. **Recorda que `NULL` no és un valor:** és «no se sap». Qualsevol comparació amb `NULL` dona **desconegut**, i `WHERE` només deixa passar les files amb **vertader**.
+
+    | Comparació | Resultat |
+    |---|---|
+    | `5 = 5` | Vertader |
+    | `5 = NULL` | **Desconegut** |
+    | `NULL = NULL` | **Desconegut** |
+    | `NULL IS NULL` | Vertader |
+
+2. **Mira l'exemple amb quatre alumnes:**
+
+    | id | cod_grupo |
+    |:-:|---|
+    | 1 | 1DAM |
+    | 2 | 1DAW |
+    | 3 | NULL |
+    | 4 | 2DAM |
+
+    | Condició | Quines files passen? | Nombre |
+    |---|---|:-:|
+    | `cod_grupo <> '1DAM'` | 2, 4 (la 3 no!) | 2 |
+    | `cod_grupo <> '1DAM' OR cod_grupo IS NULL` | 2, 3, 4 | 3 |
+    | `cod_grupo NOT IN ('1DAM', NULL)` | cap | 0 |
+
+    {{< grafico tipo="barras" titulo="Files que retorna cada condició (exemple de 4 alumnes)" datos="<> '1DAM'=2;<> '1DAM' OR IS NULL=3;NOT IN ('1DAM', NULL)=0" unidad="files" >}}
+
+3. **Abans d'executar cada consulta del laboratori, aposta**: escriu quantes files creus que eixiran. Després executa-la i compara.
+
+{{% /steps %}}
+
+{{< null-logic >}}
 
 #### Desenvolupament
 
@@ -248,6 +359,50 @@ Usar les funcions de fila d'Oracle per a transformar i presentar les dades.
 
 {{< solucion id="tema4-023" title="Solució F6" />}}
 
+#### Pas a pas: funcions amb un exemple de cada tipus
+
+{{% steps %}}
+
+1. **Prova cada funció amb `DUAL`** abans d'usar-la en la taula:
+
+    | Tipus | Exemple | Resultat |
+    |---|---|---|
+    | Text | `UPPER('ana')` | `ANA` |
+    | Text | `SUBSTR('Bases de dades', 1, 5)` | `Bases` |
+    | Número | `ROUND(7.456, 1)` | `7.5` |
+    | Data | `EXTRACT(YEAR FROM DATE '2026-09-15')` | `2026` |
+    | Conversió | `TO_CHAR(DATE '2026-09-15', 'DD/MM/YYYY')` | `15/09/2026` |
+    | Nuls | `NVL(NULL, 0)` | `0` |
+
+2. **Combina funcions de dins cap a fora.** Exemple: inicials en majúscules.
+
+    ```sql
+    SELECT UPPER(SUBSTR(nombre, 1, 1)) || '. ' || apellidos AS alumno
+    FROM   alumno
+    FETCH FIRST 3 ROWS ONLY;
+    ```
+
+    | ALUMNO |
+    |---|
+    | A. García López |
+    | R. Martín Soler |
+    | C. Pérez Gil |
+
+3. **Usa `CASE` per a posar una etiqueta segons el valor:**
+
+    ```sql
+    SELECT nota_final,
+           CASE WHEN nota_final >= 9 THEN 'Excel·lent'
+                WHEN nota_final >= 5 THEN 'Aprovat'
+                WHEN nota_final IS NULL THEN 'Sense qualificar'
+                ELSE 'Suspés' END AS qualificacio
+    FROM   matricula;
+    ```
+
+4. **Posa sempre un àlies** a les columnes calculades perquè l'informe s'entenga.
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -292,6 +447,38 @@ Has de trobar **2** professors amb la lletra incorrecta. Valdria esta consulta p
 {{% details title="Pista per a l'apartat 5" %}}
 `TO_CHAR(fecha, 'D')` depén del territori de la sessió (en uns països la setmana comença en diumenge i en altres en dilluns). És més fiable `TO_CHAR(fecha, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') IN ('SAT', 'SUN')`.
 {{% /details %}}
+#### Pas a pas: buscar dades incorrectes
+
+{{% steps %}}
+
+1. **Escriu la regla i busca el contrari.** Per a validar, no es busquen les files bones, sinó les que **incomplixen** la regla:
+
+    | Regla | Consulta que busca els errors |
+    |---|---|
+    | El NIA té 8 dígits | `WHERE NOT REGEXP_LIKE(nia, '^[0-9]{8}$')` |
+    | El correu acaba en `@alu.edugest.es` | `WHERE email NOT LIKE '%@alu.edugest.es'` |
+    | No hi ha faltes en cap de setmana | `WHERE TO_CHAR(fecha, 'DY', 'NLS_DATE_LANGUAGE=SPANISH') IN ('SÁB', 'DOM')` |
+
+2. **Calcula la lletra del DNI pas a pas** amb l'exemple 12345678:
+
+    | Pas | Càlcul | Resultat |
+    |---|---|---|
+    | 1 | `MOD(12345678, 23)` | 14 |
+    | 2 | Posició 14 + 1 = 15 en `'TRWAGMYFPDXBNJZSQVHLCKE'` | `Z` |
+    | 3 | DNI complet | 12345678Z |
+
+    ```sql
+    SELECT SUBSTR('TRWAGMYFPDXBNJZSQVHLCKE', MOD(12345678, 23) + 1, 1) AS letra FROM dual;
+    ```
+
+3. **Resumix els problemes trobats** en un gràfic per a l'informe:
+
+    {{< grafico tipo="barras" horizontal="true" titulo="Problemes trobats per regla (exemple)" datos="Lletra del DNI=2;Correu=3;NIA=1;Edat=1;Faltes en cap de setmana=0" unidad="files" >}}
+
+4. **Proposa una restricció per a cada problema** (tema 3), per exemple un `CHECK` amb `REGEXP_LIKE`.
+
+{{% /steps %}}
+
 
 ---
 
@@ -308,6 +495,27 @@ Entrevista (o imagina) tres perfils d'EduGest: secretaria, tutoria i direcció d
 3. Estar ordenada quan torne un llistat.
 
 Inclou també una consulta creada amb el **generador de consultes** de SQL Developer i explica què ha generat.
+
+#### Pas a pas: format de cada consulta
+
+Cada consulta del projecte porta un comentari amb tres dades. Exemple:
+
+```sql
+-- Perfil:   Secretaria
+-- Pregunta: Quins alumnes de 1DAW no tenen correu?
+-- Files:    3
+SELECT nia, apellidos, nombre
+FROM   alumno
+WHERE  cod_grupo = '1DAW'
+AND    email IS NULL
+ORDER  BY apellidos, nombre;
+```
+
+| Perfil | Pregunta | Tècnica usada |
+|---|---|---|
+| Secretaria | Alumnes sense correu | `IS NULL` |
+| Tutoria | Alumnes que complixen 18 anys este curs | Funció de data |
+| Prefectura | Els 5 mòduls amb més hores | `FETCH FIRST` |
 
 #### Comprovació
 

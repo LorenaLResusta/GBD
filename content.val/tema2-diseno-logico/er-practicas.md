@@ -62,6 +62,50 @@ La biblioteca d'un barri vol deixar el quadern i passar a una base de dades. El 
 >
 > Els veïns es fan socis amb el seu DNI, el seu nom i un telèfon, i els done un número de carnet. Quan algú s'emporta una còpia a casa, anote el dia que se l'emporta, fins quan pot tindre-la i el dia en què la torna de veritat. Hi ha llibres que porten mesos prestats i altres que mai no han eixit. A alguns socis els he de cridar moltes vegades.»
 
+#### Pas a pas: un exemple resolt
+
+Primer mira com s'apliquen els cinc passos a un cas molt paregut, la **ludoteca** del barri:
+
+> «Prestem jocs de taula. De cada joc apuntem un codi, el títol, l'editorial i l'any. Un joc pot tindre diversos dissenyadors i un dissenyador diversos jocs. De cada joc tenim diverses còpies numerades (1, 2, 3…) amb el seu estat. Els socis tenen carnet, DNI, nom i telèfon. Anotem quan s'emporta cada còpia, la data límit i quan la torna.»
+
+{{% steps %}}
+
+1. **Entitats.** Subratlla els substantius i queda't amb els que tenen dades pròpies:
+
+    | Substantiu | Té dades pròpies? | Decisió |
+    |---|---|---|
+    | joc | codi, títol, editorial, any | Entitat `JUEGO` |
+    | dissenyador | nom, país | Entitat `DISENADOR` |
+    | còpia | número, estat | Entitat `COPIA` |
+    | soci | carnet, DNI, nom, telèfon | Entitat `SOCIO` |
+    | préstec | dates, però relaciona soci i còpia | **Relació** `presta` |
+
+2. **Identificadors.** Busca la dada que distingix cadascuna:
+
+    | Entitat | Identificador | Clau alternativa | Observació |
+    |---|---|---|---|
+    | JUEGO | `cod_juego` | — | |
+    | SOCIO | `num_carne` | `dni` | El DNI també és únic |
+    | COPIA | `num_copia` **+ joc** | — | L'1 es repetix en cada joc → entitat **feble** |
+
+3. **Relacions i cardinalitats.** Fes sempre les dues preguntes, una en cada sentit:
+
+    | Relació | Pregunta 1 | Pregunta 2 | Tipus |
+    |---|---|---|---|
+    | disena | Un joc, quants dissenyadors? → (1,N) | Un dissenyador, quants jocs? → (1,N) | N:M |
+    | tiene | Un joc, quantes còpies? → (1,N) | Una còpia, de quants jocs? → (1,1) | 1:N |
+    | presta | Un soci, quantes còpies? → (0,N) | Una còpia, quants socis? → (0,N) | N:M |
+
+4. **Atributs de les relacions.** Les dates no són del soci ni de la còpia: són del **préstec**. Com que un soci pot emportar-se la mateixa còpia un altre dia, `fecha_salida` ajuda a distingir cada préstec.
+
+5. **Dibuixa el diagrama.** Este és el resultat en notació de Chen:
+
+    {{< figura src="pasos/chen-ludoteca.svg" alt="Diagrama de Chen de la ludoteca: JUEGO, DISENADOR, COPIA (feble) i SOCIO" caption="Exemple resolt: la ludoteca en notació de Chen." >}}
+
+{{% /steps %}}
+
+Ara aplica els mateixos cinc passos a la **biblioteca**: veuràs que l'estructura és quasi igual (llibre ↔ joc, exemplar ↔ còpia, autor ↔ dissenyador).
+
 #### Desenvolupament
 
 Seguix els cinc passos i respon a les preguntes abans d'obrir les respostes.
@@ -117,6 +161,47 @@ La biblioteca vol gestionar **reserves**: un soci pot reservar un **llibre** (no
 #### Objectiu
 
 Determinar les cardinalitats mínima i màxima d'una relació a partir de frases del llenguatge natural, i a l'inrevés.
+
+#### Pas a pas: com llegir una frase
+
+{{% steps %}}
+
+1. **Separa la frase en dos sentits.** Exemple: *«Tot alumne està matriculat en un únic grup; un grup pot estar buit al principi de curs.»*
+
+    | Sentit | Pregunta | Mínim | Màxim | Resultat |
+    |---|---|:-:|:-:|---|
+    | Alumne → Grup | Un alumne, en quants grups? | 1 («tot») | 1 («únic») | (1,1) |
+    | Grup → Alumne | Un grup, quants alumnes? | 0 («pot estar buit») | N | (0,N) |
+
+2. **Traduïx les paraules clau a números.** Esta taula et servix per a quasi totes les frases:
+
+    | Si la frase diu… | Posa |
+    |---|---|
+    | «tot», «sempre», «almenys un», «obligatori» | mínim **1** |
+    | «pot», «a vegades», «encara no», «opcional» | mínim **0** |
+    | «un únic», «només un», «com a màxim un» | màxim **1** |
+    | «diversos», «molts», «un o més» | màxim **N** |
+
+3. **Mira els dos màxims per a saber el tipus:**
+
+    | Màxim en un sentit | Màxim en l'altre | Tipus |
+    |:-:|:-:|:-:|
+    | 1 | 1 | 1:1 |
+    | 1 | N | 1:N |
+    | N | N | N:M |
+
+4. **Dibuixa-ho i llig-ho en veu alta.** L'exemple del pas 1 queda així:
+
+    ```mermaid
+    erDiagram
+        GRUPO ||--o{ ALUMNO : "tiene"
+    ```
+
+    Llig-ho així: «un grup té **zero o molts** alumnes; un alumne està en **un i només un** grup».
+
+5. **Per a la segona part, fes el camí al revés:** mira el símbol al costat de cada entitat (`||` = un i només un, `o{` = zero o molts, `|{` = un o molts, `o|` = zero o un) i escriu la frase.
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -196,6 +281,54 @@ Les dos relacionen `CLIENTE` i `PELICULA`, però la visualització pot repetir-s
 #### Ampliació
 
 Afig **sèries**, compostes per temporades (1, 2, 3...) i episodis numerats dins de cada temporada. Quantes entitats febles apareixen? De qui depén cadascuna?
+#### Pas a pas: un exemple resolt
+
+Este exemple és paregut a *Cinefilia* però amb **música**: usuaris que escolten cançons (una cançó es pot escoltar moltes vegades) i que poden valorar-la una sola vegada.
+
+{{% steps %}}
+
+1. **Fes la llista d'entitats i de fets.** Separa el que «és» del que «passa»:
+
+    | És (entitat) | Passa (relació) | Es repetix per a la mateixa parella? |
+    |---|---|---|
+    | USUARIO, CANCION, ARTISTA, GENERO | escucha (usuari–cançó) | Sí: diverses escoltes |
+    | | valora (usuari–cançó) | No: una sola vegada |
+    | | interpreta (artista–cançó) | No |
+
+2. **Decidix els atributs especials.** Mira la forma de cada dada:
+
+    | Dada | Tipus d'atribut | Com es dibuixa |
+    |---|---|---|
+    | adreça (carrer, cp, ciutat) | Compost | Oval amb sub-ovals |
+    | email | Identificador | Subratllat |
+    | fecha_hora de l'escolta | Distingix cada escolta | Subratllat en la relació |
+    | estrellas | Atribut de la relació `valora` | Oval al costat del rombe |
+
+3. **Separa el que es repetix del que no.** Per això hi ha **dues relacions** entre USUARIO i CANCION i no una sola:
+
+    | Usuari | Cançó | Escolta (fecha_hora) | Valoració |
+    |---|---|---|:-:|
+    | ana@mail.com | «Mediterráneo» | 01/03 10:00 | ★★★★ |
+    | ana@mail.com | «Mediterráneo» | 05/03 18:30 | (la mateixa) |
+    | ana@mail.com | «Mediterráneo» | 09/03 08:15 | (la mateixa) |
+
+4. **Dibuixa el diagrama:**
+
+    {{< figura src="pasos/chen-musica.svg" alt="Diagrama de Chen de l'exemple de música" caption="Exemple resolt: escucha (repetible) i valora (única) són relacions distintes." >}}
+
+5. **Escriu el diccionari de dades.** Exemple de les primeres files:
+
+    | Element | Atribut | Descripció | Tipus conceptual | Obligatori |
+    |---|---|---|---|:-:|
+    | USUARIO | email | Correu d'accés, únic | Text | Sí |
+    | USUARIO | direccion | Carrer, codi postal i ciutat | Compost | Sí |
+    | escucha | segundo_final | Segon en què va parar | Número | No |
+    | valora | estrellas | De 1 a 5 | Número | Sí |
+
+6. **Anota el que el dibuix no pot dir:** «les estreles van d'1 a 5», «segundo_final no pot superar la duració de la cançó».
+
+{{% /steps %}}
+
 
 ---
 
@@ -242,6 +375,42 @@ Una clínica veterinària de grandària mitjana estrena sistema de gestió. La g
 #### Ampliació
 
 Com canviaria el model si un empleat poguera ser alhora auxiliar i administratiu? I si es volguera guardar l'**historial de llocs** de cada empleat amb les seues dates?
+#### Pas a pas: un exemple resolt amb una jerarquia
+
+Exemple: un **taller** guarda els vehicles dels seus clients. De tots sap matrícula, marca i model; dels cotxes, el nombre de portes; de les motos, la cilindrada. També repara furgonetes, de les quals no guarda res especial.
+
+{{% steps %}}
+
+1. **Busca la superclasse i les subclasses.** La pregunta és: «tots compartixen unes dades i alguns tenen dades pròpies?»
+
+    | Nivell | Entitat | Atributs |
+    |---|---|---|
+    | Superclasse | VEHICULO | matrícula, marca, model |
+    | Subclasse | COCHE | portes |
+    | Subclasse | MOTO | cilindrada |
+
+2. **Classifica la jerarquia amb dues preguntes:**
+
+    | Pregunta | Resposta en el text | Resultat |
+    |---|---|---|
+    | Tot vehicle és cotxe o moto? | No: també hi ha furgonetes | **Parcial** |
+    | Un vehicle pot ser cotxe i moto alhora? | No | **Disjunta** (d) |
+
+3. **Dibuixa-la.** La línia senzilla cap al cercle indica que és parcial; la `d`, que és disjunta:
+
+    {{< figura src="pasos/chen-taller.svg" alt="Jerarquia VEHICULO amb COCHE i MOTO, parcial i disjunta" caption="Exemple resolt: jerarquia parcial i disjunta." >}}
+
+4. **Comprova que no repetixes atributs.** La matrícula està només en VEHICULO; COCHE i MOTO l'hereten.
+
+5. **Usa esta taula per a les teues jerarquies de la clínica:**
+
+    | Jerarquia | Total o parcial? | Frase que ho justifica | Disjunta o solapada? | Frase que ho justifica |
+    |---|---|---|---|---|
+    | Empleats | | | | |
+    | Mascotes | | | | |
+
+{{% /steps %}}
+
 
 ---
 
@@ -264,6 +433,40 @@ Identificadors inestables, atributs derivats, atributs multivaluats amagats en u
 {{% /details %}}
 
 {{< solucion id="tema2-006" title="Solució" />}}
+#### Pas a pas: com revisar un diagrama
+
+Revisa el diagrama del gimnàs amb esta llista, **element a element**. Així no se t'escapa res.
+
+{{% steps %}}
+
+1. **Repassa cada entitat amb cinc preguntes:**
+
+    | Pregunta | Si la resposta és «no»… |
+    |---|---|
+    | Té un identificador que no canvia amb el temps? | Busca'n un altre (no uses el nom ni el telèfon) |
+    | Tots els seus atributs depenen només d'ella? | Mou l'atribut a l'entitat o relació correcta |
+    | Algun atribut guarda diversos valors («ioga, pilates»)? | És multivaluat o ha de ser una entitat |
+    | Algun atribut es pot calcular? | És derivat: marca'l o lleva'l |
+    | Algun atribut és en realitat un concepte amb dades pròpies? | Converteix-lo en entitat |
+
+2. **Mira un exemple d'error i de correcció.** En un disseny d'una botiga apareix açò:
+
+    | Element | Problema | Conseqüència | Correcció |
+    |---|---|---|---|
+    | `CLIENTE.edad` | Derivat i canvia cada any | Dada desactualitzada | Guardar `fecha_nacimiento` |
+    | `PEDIDO.productos` (text) | Multivaluat amagat | No es pot comptar ni sumar | Relació N:M PEDIDO–PRODUCTO |
+    | `PRODUCTO.nombre_proveedor` | Atribut en l'entitat equivocada | Proveïdor repetit en cada producte | Entitat PROVEEDOR |
+
+3. **Repassa cada relació:** unix les entitats correctes?, les seues cardinalitats complixen l'enunciat?, hi ha una altra relació que diga el mateix (redundant)?
+
+4. **Compta els errors per tipus** per al teu informe. Exemple de resultat:
+
+    {{< grafico tipo="barras" titulo="Errors trobats en una revisió (exemple)" datos="Identificador=1;Derivat=1;Multivaluat=1;Mal col·locat=2;Falta entitat=2;Redundant=1" unidad="errors" >}}
+
+5. **Dibuixa el diagrama corregit** i comprova que l'enunciat del gimnàs es pot llegir en ell frase a frase.
+
+{{% /steps %}}
+
 
 ---
 
@@ -297,6 +500,37 @@ Identificadors inestables, atributs derivats, atributs multivaluats amagats en u
 {{% /details %}}
 
 {{< solucion id="tema2-007" title="Solució" />}}
+#### Pas a pas: ternària o agregació
+
+{{% steps %}}
+
+1. **Calcula la cardinalitat d'una ternària fixant dues entitats.** Exemple d'una acadèmia: *professor imparteix assignatura en una aula*.
+
+    | Fixe… | Pregunta | Resultat |
+    |---|---|---|
+    | professor + assignatura | En quantes aules? | N (diverses aules) |
+    | professor + aula | Quantes assignatures? | N |
+    | assignatura + aula | Quants professors? | 1 (només un) |
+
+2. **Mira el dibuix de les dues opcions:**
+
+    {{< figura src="aggregation-ternary.svg" alt="Comparació entre una relació ternària i una agregació" caption="Ternària (esquerra) enfront d'agregació (dreta)." >}}
+
+3. **Usa l'agregació quan un fet depén d'un altre fet.** En l'exemple de l'acadèmia, l'*avaluació* només existix si abans hi ha una parella professor–assignatura. Prova amb dades:
+
+    | Alumne | Professor | Assignatura | Data examen | Nota |
+    |---|---|---|---|:-:|
+    | Ana | Pérez | BD | 10/01 | 4 |
+    | Ana | Pérez | BD | 20/02 | 7 |
+
+    La mateixa parella apareix dues vegades: la **data** és la que distingix cada intent.
+
+4. **Comprova què es perd amb tres binàries.** Amb *professor–assignatura*, *professor–aula* i *assignatura–aula* saps que Pérez fa BD i que Pérez usa l'aula 2, però **no** saps si fa BD **en** l'aula 2.
+
+5. **Aplica el mateix a l'autoescola:** alumne + professor + vehicle (classe) i examen sobre la parella alumne–professor.
+
+{{% /steps %}}
+
 
 
 ---
@@ -354,6 +588,40 @@ Una cooperativa d'oli vol registrar la traçabilitat de la seua producció. Esta
 {{< solucion id="tema2-008" title="Preguntes al client i decisions associades" />}}
 
 {{< solucion id="tema2-009" title="Solució de referència" />}}
+#### Pas a pas: com analitzar una entrevista
+
+{{% steps %}}
+
+1. **Classifica cada frase del client.** Usa quatre etiquetes. Exemple amb frases d'una fleca:
+
+    | Frase | Etiqueta | Què fas |
+    |---|---|---|
+    | «Cada pa té un codi i un preu» | Requisit | El modeles |
+    | «La facturació la portem amb un altre programa» | Fora d'abast | El descartes |
+    | «Quasi sempre usem una farina, però a vegades dues» | Ambigua | Preguntes o poses un supòsit |
+    | «Cada fornada és d'un sol forner… bé, a vegades de dos» | Contradicció | Preguntes al client |
+
+2. **Convertix cada dubte en una pregunta i en una decisió:**
+
+    | Pregunta al client | Si diu «sí» | Si diu «no» |
+    |---|---|---|
+    | Una fornada pot portar diverses farines? | Relació N:M fornada–farina | Relació 1:N |
+
+3. **Dibuixa la cadena de traçabilitat** com una línia de relacions. Exemple de la fleca:
+
+    ```mermaid
+    flowchart LR
+      BOSSA[Bossa venuda] -->|ix de| FORNADA
+      FORNADA -->|usa| SAC[Sac de farina]
+      SAC -->|el servix| PROV[Proveïdor]
+    ```
+
+4. **Marca on es perd precisió.** Si diversos sacs es mesclen en una fornada, des d'una bossa només pots dir «ve d'algun d'estos sacs».
+
+5. **Aplica els quatre passos a l'almàssera:** botella → depòsit → lot → albarà → finca.
+
+{{% /steps %}}
+
 
 
 ---
@@ -401,6 +669,48 @@ Un disseny que només guarda «el que és veritat ara» oblida el que ja ha pass
 {{% /details %}}
 
 {{< solucion id="tema2-010" title="Solució i criteris" />}}
+#### Pas a pas: com guardar el passat
+
+{{% steps %}}
+
+1. **Busca les frases amb temps.** Pistes: «cada any», «en cada moment», «el que hi havia eixe dia», «quants n'hi havia en març».
+
+2. **Tria una de les tres solucions per a cada frase:**
+
+    | Situació | Solució | Exemple |
+    |---|---|---|
+    | Una relació canvia amb el temps | Dates en la relació | Cotxe–sucursal amb `fecha_desde`, `fecha_hasta` |
+    | Un atribut canvia amb el temps | Entitat històrica (feble) | PRECIO amb `fecha_inicio` |
+    | Un document ha de recordar el valor d'eixe dia | Copiar el valor | Preu guardat en el contracte |
+
+3. **Mira l'exemple del preu d'un producte:**
+
+    {{< figura src="pasos/chen-alquiler.svg" alt="Entitat feble PRECIO dependent de PRODUCTO amb fecha_inicio" caption="Exemple resolt: historial de preus amb una entitat feble." >}}
+
+    | cod_producto | fecha_inicio | fecha_fin | importe |
+    |---|---|---|---:|
+    | P1 | 01/01/2024 | 31/12/2024 | 40 € |
+    | P1 | 01/01/2025 | 31/12/2025 | 45 € |
+    | P1 | 01/01/2026 | — | 48 € |
+
+    {{< grafico tipo="lineas" titulo="Preu de P1 al llarg del temps" datos="2024=40;2025=45;2026=48" unidad="€" >}}
+
+4. **Revisa la cardinalitat.** Hui un cotxe està en **una** sucursal (1:N), però al llarg del temps passa per **diverses**: la relació és N:M amb dates.
+
+5. **Escriu la restricció que el dibuix no arreplega:** «els períodes d'un mateix producte no es solapen». Una línia de temps ajuda a veure-ho:
+
+    ```mermaid
+    gantt
+      dateFormat YYYY-MM-DD
+      title Preus de P1: períodes sense solapament
+      section P1
+      40 €  :2024-01-01, 2024-12-31
+      45 €  :2025-01-01, 2025-12-31
+      48 €  :2026-01-01, 2026-12-31
+    ```
+
+{{% /steps %}}
+
 
 
 ---
@@ -465,6 +775,45 @@ Base imposable: 267,60 € · IVA 10 % sobre 23,40 €: 2,34 € · IVA 21 % sob
 {{% /details %}}
 
 {{< solucion id="tema2-011" title="Solució i criteris" />}}
+#### Pas a pas: del document al model amb un tiquet de supermercat
+
+{{% steps %}}
+
+1. **Mira el document i encercla els blocs.** Exemple:
+
+    | | |
+    |---|---|
+    | **Supermercat Sol** · Botiga 012 · Av. de la Mar, 5 | **Tiquet 0045871** · 03/10/2026 18:22 |
+
+    | Codi | Producte | Uts. | Preu | Import |
+    |---|---|---:|---:|---:|
+    | 501 | Llet 1 l | 6 | 0,95 | 5,70 |
+    | 733 | Pa de motle | 1 | 1,80 | 1,80 |
+    | **Total** | | | | **7,50** |
+
+    Blocs: **capçalera** (botiga i tiquet) i **línies** (es repetixen).
+
+2. **Classifica cada dada:**
+
+    | Dada | Tipus | Motiu |
+    |---|---|---|
+    | cod_tienda, adreça | Bàsica | Dades de TIENDA |
+    | num_ticket, fecha_hora | Bàsica | Dades de TICKET |
+    | descripció | Bàsica | Dada de PRODUCTO |
+    | preu en la línia | **Còpia** | El preu del producte pot canviar demà |
+    | import | **Derivada** | unitats × preu |
+    | total | **Derivada** | Suma d'imports |
+
+3. **Convertix el grup repetit en una relació N:M** amb atributs (unitats, preu de venda):
+
+    {{< figura src="pasos/chen-ticket.svg" alt="Model de Chen del tiquet: TIENDA, TICKET i PRODUCTO amb la relació linea" caption="Exemple resolt: els atributs derivats es dibuixen amb línia discontínua." >}}
+
+4. **Apunta les preguntes que deixa obertes el document.** Exemple: «un tiquet pot tindre dues línies del mateix producte?», «què passa amb les devolucions?».
+
+5. **Fes el mateix amb l'albarà i el full de ruta.** Pista: busca quines entitats apareixen en els dos documents.
+
+{{% /steps %}}
+
 
 
 ---
@@ -512,6 +861,32 @@ Un club de pàdel ha rebut dos propostes de model i no sap quina triar. El club 
 {{% /details %}}
 
 {{< solucion id="tema2-012" title="Solució i criteris" />}}
+#### Pas a pas: comparar dos dissenys amb casos de prova
+
+{{% steps %}}
+
+1. **Escriu casos de prova amb dades concretes**, no frases generals. Exemple amb una acadèmia que compara dos dissenys:
+
+    | # | Cas de prova | Disseny A | Disseny B |
+    |:-:|---|:-:|:-:|
+    | 1 | Un alumne s'apunta a dos cursos | ✓ | ✓ |
+    | 2 | Un curs sense alumnes encara | ✓ | ✗ |
+    | 3 | Un alumne repetix el mateix curs un altre any | ✗ | ✓ |
+    | 4 | Un curs amb dos professors | ✗ | ✓ |
+    | 5 | Saber qui va pagar cada matrícula | ~ | ✓ |
+
+    ✓ el representa · ~ amb dificultat · ✗ no pot.
+
+2. **Compta els resultats:**
+
+    {{< grafico tipo="barras" titulo="Casos que suporta cada disseny (exemple)" datos="Disseny A=2;Disseny B=4" unidad="casos" nota="El cas 5 d'A (amb dificultat) no compta com a superat." >}}
+
+3. **Per a cada ✗ del guanyador, escriu la correcció.** En l'exemple, B falla el cas 2: canvia la cardinalitat mínima de curs a 0.
+
+4. **Ara fes la teua taula per al club de pàdel** amb almenys huit casos: partit de dos jugadors, convidat que es fa soci, un paga per tots…
+
+{{% /steps %}}
+
 
 
 ---
@@ -579,6 +954,39 @@ Una associació cultural organitza diversos festivals a l'any i du la programaci
 L'associació vol una **llista d'espera de voluntaris** per edició i que un voluntari puga recomanar-ne un altre. És una relació reflexiva? Quina cardinalitat té i quina restricció necessites per a evitar que algú es recomane a si mateix?
 
 {{< solucion id="tema2-013" title="Solució de referència" />}}
+#### Pas a pas: com atacar un document de requisits llarg
+
+{{% steps %}}
+
+1. **Llig el text una vegada sense dibuixar.** En la segona lectura, marca amb colors: entitats, relacions, atributs i frases que **no** són del sistema.
+
+2. **Ompli el registre de decisions** a mesura que avances. Així comença per a este festival:
+
+    | # | Frase del text | Decisió | Tipus |
+    |:-:|---|---|---|
+    | 1 | «Cada edició té un any i un cartell» | EDICION feble de FESTIVAL (any) | Entitat feble |
+    | 2 | «Els escenaris es numeren dins de cada edició» | ESCENARIO feble d'EDICION | Entitat feble |
+    | 3 | «La venda d'entrades la fa una empresa externa» | Fora del sistema | Descart |
+
+3. **Calcula la ternària amb la taula de «fixe dos»:**
+
+    | Fixe… | Pregunta | Màxim |
+    |---|---|:-:|
+    | artista + escenari | Quantes franges? | |
+    | artista + franja | Quants escenaris? | |
+    | escenari + franja | Quants artistes? | |
+
+4. **Marca els tipus d'atribut** en una llista: compostos, multivaluats, derivats.
+
+5. **Acaba amb les restriccions i les preguntes al client**, una per fila.
+
+    ```mermaid
+    flowchart LR
+      A[Llegir] --> B[Marcar] --> C[Registre de decisions] --> D[Diagrama] --> E[Restriccions i preguntes]
+    ```
+
+{{% /steps %}}
+
 
 
 ---
@@ -646,6 +1054,34 @@ Una editorial independent publica novel·la, poesia i còmic, tradueix obres d'a
 Algunes obres tenen **coautoria**. Canvia alguna cosa en el model? Afig ara que els drets d'una persona sobre una obra passen als seus hereus quan mor: quina relació necessites i quin problema apareix amb les dates?
 
 {{< solucion id="tema2-014" title="Solució de referència" />}}
+#### Pas a pas: obra, edició i relacions reflexives
+
+{{% steps %}}
+
+1. **Distingix la idea de l'objecte.** Exemple amb música: la *cançó* «Mediterráneo» és una cosa; cada *gravació* (en estudi, en directe) és una altra, amb la seua data i el seu segell. En l'editorial: **obra** ↔ idea, **edició** ↔ objecte publicat.
+
+2. **Dibuixa la reflexiva amb els seus rols.** Exemple: una obra **traduïx** una altra.
+
+    | Obra | Rol | Obra relacionada |
+    |---|---|---|
+    | «Cien años de soledad» (es) | original | — |
+    | «One Hundred Years of Solitude» (en) | traducció de | «Cien años de soledad» |
+
+    Cardinalitat: una traducció és d'**una** obra original (1,1); una obra pot tindre **0 o moltes** traduccions (0,N).
+
+3. **Compara ternària i binària** per a la participació (persona, obra, funció):
+
+    | Opció | Avantatge | Inconvenient |
+    |---|---|---|
+    | Ternària persona–obra–funció | Una persona pot tindre diverses funcions en una obra | Diagrama més difícil de llegir |
+    | Binària amb `funcion` com a atribut | Senzilla | Només una funció per persona i obra |
+
+4. **Usa l'agregació per al contracte:** el contracte no unix una persona amb una obra qualsevol, sinó una **participació** que ja existix.
+
+5. **Escriu les restriccions i els derivats** en dues llistes separades.
+
+{{% /steps %}}
+
 
 
 ---
@@ -716,6 +1152,40 @@ Un taller de manteniment aeronàutic treballa sota una normativa estricta: **cad
 L'autoritat aeronàutica exigeix que cada **certificació d'ordre** quede signada per un tècnic de categoria C, amb la data i un número de certificat únic. Modela la certificació i decideix si és una entitat, una relació amb atributs o una agregació. Després afig la possibilitat que una certificació siga **anul·lada** i substituïda per una altra.
 
 {{< solucion id="tema2-015" title="Solució de referència" />}}
+#### Pas a pas: entitats febles en cadena
+
+{{% steps %}}
+
+1. **Escriu l'identificador complet de cada entitat feble** amb una taula. Exemple d'un hospital:
+
+    | Entitat | Identificador propi | Identificador complet |
+    |---|---|---|
+    | PLANTA | num_planta | edifici + num_planta |
+    | HABITACION | num_hab | edifici + num_planta + num_hab |
+
+    ```mermaid
+    flowchart LR
+      EDIFICIO -->|tiene| PLANTA -->|tiene| HABITACION
+    ```
+
+2. **En el taller**, la cadena és ordre → tasca. Pregunta't: «el número de tasca es repetix en una altra ordre?». Si és així, la tasca és feble.
+
+3. **Comprova si n'hi ha prou amb una binària.** Exemple: un tècnic està habilitat per a un model **en una categoria**. Amb dades:
+
+    | Tècnic | Model | Categoria |
+    |---|---|---|
+    | López | A320 | B1 |
+    | López | A320 | C |
+    | López | ATR72 | B1 |
+
+    La parella López–A320 apareix dues vegades: cal la tercera entitat (categoria).
+
+4. **Busca l'atribut que permet repetir una parella** en els historials (normalment una data).
+
+5. **Recorre el camí de cada consulta** sobre el diagrama, per exemple: aeronau → ordre → tasca → tècnic.
+
+{{% /steps %}}
+
 
 
 ---
@@ -787,6 +1257,32 @@ Un administrador de finques gestiona desenes de comunitats de propietaris amb fu
 Una comunitat pot tindre **subcomunitats** (per exemple, un garatge comú a diversos portals amb les seues pròpies quotes). Decideix si es modela com una reflexiva de `COMUNIDAD` o com una entitat nova, i explica què ocorre amb els coeficients.
 
 {{< solucion id="tema2-016" title="Solució de referència" />}}
+#### Pas a pas: propietat amb historial i delegació de vot
+
+{{% steps %}}
+
+1. **Dibuixa la cadena de febles** comunitat → portal → immoble i escriu els seus identificadors complets (igual que en l'exemple de l'hospital de la pràctica anterior).
+
+2. **Modela la propietat amb dates i percentatge.** Prova amb dades per a veure què forma l'identificador:
+
+    | Immoble | Propietari | Percentatge | Des de | Fins a |
+    |---|---|---:|---|---|
+    | 1r A | Ana | 100 % | 2015 | 2022 |
+    | 1r A | Ana | 50 % | 2022 | — |
+    | 1r A | Luis | 50 % | 2022 | — |
+
+    Ana apareix dues vegades amb el mateix immoble: la data **des de** forma part de l'identificador.
+
+    {{< grafico tipo="barras" titulo="Repartiment actual del 1r A" datos="Ana=50;Luis=50" unidad="%" >}}
+
+3. **Calcula la ternària de la delegació** (qui delega, representant, junta) fixant-ne dos i preguntant per la tercera.
+
+4. **Pregunta't on va cada dada.** El coeficient és de l'immoble, no del vot: si canviara, tots els vots antics canviarien de valor.
+
+5. **Separa les restriccions** en dues columnes: legals (les imposa la llei) i de negoci (costum de l'administrador).
+
+{{% /steps %}}
+
 
 
 ---
@@ -828,6 +1324,33 @@ Llig l'[entrevista amb la direcció d'estudis](/guia/proyecto-edugest#1-enunciat
 
 > [!IMPORTANT]
 > No consultes encara la solució de referència del projecte. El teu disseny es revisarà a classe i l'usaràs en el tema 2. Les diferències amb la referència es discutiran en el tema 2.
+#### Pas a pas: com organitzar el lliurament
+
+{{% steps %}}
+
+1. **Comença per un nucli xicotet** i fes que funcione abans d'afegir-ne més:
+
+    ```mermaid
+    erDiagram
+        CICLO ||--|{ MODULO : "incluye"
+        ALUMNO }o--o{ MODULO : "se matricula"
+        PROFESOR ||--o{ MODULO : "imparte"
+    ```
+
+2. **Afig la resta de l'entrevista en voltes.** Cada volta, una frase més del text: faltes, notes, tutories…
+
+3. **Escriu el diccionari de dades** alhora que el diagrama. Primera fila d'exemple:
+
+    | Entitat | Atribut | Descripció | Domini | Oblig. | Id. |
+    |---|---|---|---|:-:|:-:|
+    | ALUMNO | nia | Número d'identificació de l'alumne | Text de 8 xifres | Sí | Sí |
+
+4. **Porta les preguntes per a prefectura en una taula** amb la decisió que depén de cadascuna.
+
+5. **Revisa amb la llista de la pràctica 2.5** abans de lliurar.
+
+{{% /steps %}}
+
 
 ---
 
@@ -857,6 +1380,28 @@ Llig l'[entrevista amb la direcció d'estudis](/guia/proyecto-edugest#1-enunciat
 > [!NOTE]
 > Els atributs s'escriuen en `snake_case` perquè servisquen de noms de columna en la [Tema 2](/tema2-diseno-logico/relacional-teoria). El subratllat continu marca l'identificador, el discontinu el discriminador d'una entitat feble (o l'atribut que permet repetir la mateixa combinació d'entitats en una relació, com la data d'una multa) i el de punts una clau alternativa. Els ovals dobles són multivaluats, els discontinus derivats i els que penjen d'un altre oval, compostos. Alguns exercicis afigen una **E** junt a l'entitat que depén en existència (conserva el seu propi identificador).
 
+
+---
+
+### Pas a pas: com resoldre qualsevol exercici del banc
+
+Usa sempre el mateix ordre. És el mateix mètode de la pràctica 2.1:
+
+```mermaid
+flowchart LR
+  A[1. Subratllar substantius i verbs] --> B[2. Entitats i identificadors]
+  B --> C[3. Relacions: dues preguntes per parella]
+  C --> D[4. Atributs d'entitats i relacions]
+  D --> E[5. Dibuixar i rellegir l'enunciat]
+```
+
+| Pas | Pregunta que et fas | Error típic que evites |
+|---|---|---|
+| 1 | Quines coses tenen dades pròpies? | Convertir en entitat una cosa que només relaciona altres dues |
+| 2 | Quina dada distingix cadascuna? Es repetix d'unes a altres? | Oblidar marcar una entitat feble |
+| 3 | Un A, amb quants B? Un B, amb quants A? | Fer només una de les dues preguntes |
+| 4 | De qui és esta dada: d'una entitat o d'un fet? | Posar una data de préstec en el soci |
+| 5 | Puc llegir cada frase de l'enunciat en el dibuix? | Deixar requisits sense representar |
 
 ---
 

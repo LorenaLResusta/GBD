@@ -29,6 +29,90 @@ bookToc: true
 
 Escriure i executar blocs anònims amb variables, consultes `SELECT INTO`, funcions del sistema gestor i estructures de control.
 
+#### Pas a pas: el teu primer guió, línia a línia
+
+Abans del desenvolupament complet, construïx el bloc **a poc a poc**. En cada pas afiges una sola cosa i l'executes.
+
+{{% steps %}}
+
+1. **Coneix les parts d'un bloc.** Només `BEGIN … END;` és obligatori:
+
+    ```mermaid
+    flowchart TB
+      D["DECLARE (opcional)<br/>variables"] --> B["BEGIN (obligatori)<br/>sentències"] --> E["EXCEPTION (opcional)<br/>què fer si falla"] --> F["END;<br/>/"]
+    ```
+
+2. **Escriu el bloc més curt possible** i executa'l:
+
+    ```sql
+    SET SERVEROUTPUT ON
+    BEGIN
+        DBMS_OUTPUT.PUT_LINE('Hola, EduGest');
+    END;
+    /
+    ```
+
+    ```text
+    Hola, EduGest
+    ```
+
+    Si no veus res, et falta `SET SERVEROUTPUT ON`.
+
+3. **Afig una variable** i dona-li un valor:
+
+    ```sql
+    DECLARE
+        v_nombre VARCHAR2(40) := 'Mateo';
+    BEGIN
+        DBMS_OUTPUT.PUT_LINE('Hola, ' || v_nombre);
+    END;
+    /
+    ```
+
+    | Símbol | Significa | Exemple |
+    |---|---|---|
+    | `:=` | Assignar un valor | `v_total := 0;` |
+    | `\|\|` | Unir textos | `'Hola, ' \|\| v_nombre` |
+    | `--` | Comentari | `-- açò no s'executa` |
+
+4. **Llig una dada de la taula amb `SELECT … INTO`.** La consulta ha de retornar **una sola fila**:
+
+    ```sql
+    DECLARE
+        v_nombre alumno.nombre%TYPE;
+    BEGIN
+        SELECT nombre INTO v_nombre FROM alumno WHERE id_alumno = 20;
+        DBMS_OUTPUT.PUT_LINE('Alumne 20: ' || v_nombre);
+    END;
+    /
+    ```
+
+    | Si la consulta retorna… | Ocorre |
+    |---|---|
+    | 1 fila | Funciona |
+    | 0 files | `ORA-01403: no data found` |
+    | Més d'1 fila | `ORA-01422: exact fetch returns more than requested number of rows` |
+
+5. **Pren una decisió amb `IF`.** Exemple amb les hores de falta:
+
+    ```mermaid
+    flowchart TD
+      A{hores >= 10?} -->|Sí| R[AVÍS: risc]
+      A -->|No| B{hores > 0?}
+      B -->|Sí| T[Té faltes]
+      B -->|No| S[Sense faltes]
+    ```
+
+    | Hores | Missatge |
+    |:-:|---|
+    | 12 | AVÍS: risc de pèrdua d'avaluació contínua |
+    | 5 | Té faltes registrades |
+    | 0 | Sense faltes |
+
+6. **Ara seguix el desenvolupament**: ja coneixes totes les peces que usa.
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -129,6 +213,64 @@ Tiene faltas registradas
 
 Escriure un bloc PL/SQL que valida regles de negoci i comunica els errors de forma controlada.
 
+#### Pas a pas: què fa una secció EXCEPTION
+
+{{% steps %}}
+
+1. **Sense `EXCEPTION`, el bloc es para i mostra l'error d'Oracle.** Amb `EXCEPTION`, tu decidixes quin missatge ix:
+
+    ```mermaid
+    flowchart LR
+      A[BEGIN: sentències] -->|tot bé| OK[END: fi normal]
+      A -->|error| X[EXCEPTION: el teu missatge + ROLLBACK]
+    ```
+
+2. **Mira un exemple molt xicotet:**
+
+    ```sql
+    DECLARE
+        v_nombre alumno.nombre%TYPE;
+    BEGIN
+        SELECT nombre INTO v_nombre FROM alumno WHERE id_alumno = 999;
+        DBMS_OUTPUT.PUT_LINE(v_nombre);
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            DBMS_OUTPUT.PUT_LINE('No existix l''alumne 999');
+    END;
+    /
+    ```
+
+    ```text
+    No existix l'alumne 999
+    ```
+
+3. **Aprén les excepcions més habituals:**
+
+    | Excepció | Quan salta | Error d'Oracle |
+    |---|---|---|
+    | `NO_DATA_FOUND` | `SELECT INTO` sense files | ORA-01403 |
+    | `TOO_MANY_ROWS` | `SELECT INTO` amb diverses files | ORA-01422 |
+    | `DUP_VAL_ON_INDEX` | Clau primària o única repetida | ORA-00001 |
+    | `OTHERS` | Qualsevol altre error | — |
+
+4. **Llança el teu propi error** quan una regla del negoci no es complix:
+
+    ```sql
+    IF v_matriculas >= 5 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'L''alumne ja té 5 matrícules');
+    END IF;
+    ```
+
+5. **Ompli la taula de proves abans d'executar** cada cas:
+
+    | Prova | Dades | Resultat esperat | Resultat obtingut |
+    |:-:|---|---|---|
+    | 1 | Alumne i mòdul correctes | «Matrícula creada» | |
+    | 2 | Alumne que no existix | «No existix l'alumne» | |
+    | 3 | Matrícula repetida | «Ja estava matriculat» | |
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -216,6 +358,49 @@ SPOOL promocion_2026_27.log
 SPOOL OFF
 ```
 
+#### Pas a pas: dividix el repte en guions xicotets
+
+No intentes escriure la promoció d'una vegada. Fes-la en quatre peces i comprova cadascuna abans de continuar.
+
+{{% steps %}}
+
+1. **Peça 1: compta (sense modificar res).** Quants mòduls pendents té cada alumne de primer?
+
+    ```sql
+    SELECT a.id_alumno, a.cod_grupo,
+           COUNT(CASE WHEN m.nota_final < 5 OR m.nota_final IS NULL THEN 1 END) AS pendientes
+    FROM   alumno a JOIN matricula m ON m.id_alumno = a.id_alumno
+    WHERE  a.cod_grupo LIKE '1%' AND m.curso = '2025-26'
+    GROUP  BY a.id_alumno, a.cod_grupo;
+    ```
+
+    {{< grafico tipo="barras" titulo="Alumnat de primer segons els seus mòduls pendents (exemple)" datos="0 pendents=18;1 pendent=7;2 o més=5" unidad="alumnes" nota="Promocionen 25 (0 o 1 pendent) i no promocionen 5." >}}
+
+2. **Peça 2: canvia de grup** els que promocionen. Comprova abans i després amb un recompte.
+
+    | Grup de primer | Grup de segon |
+    |---|---|
+    | 1DAM | 2DAM |
+    | 1DAW | 2DAW |
+    | 1ASIR | 2ASIR |
+
+3. **Peça 3: matricula en segon** amb `INSERT … SELECT` (tots els mòduls de segon del seu cicle).
+
+4. **Peça 4: matricula els pendents** de tot l'alumnat de primer, amb la convocatòria següent.
+
+5. **Unix les peces en un únic guió** amb una sola transacció:
+
+    ```mermaid
+    flowchart TD
+      A[Comprovacions prèvies] --> B[Peça 2] --> C[Peça 3] --> D[Peça 4] --> E{Recomptes correctes?}
+      E -->|Sí| F[COMMIT]
+      E -->|No| G[ROLLBACK]
+    ```
+
+6. **Executa'l dues vegades.** La segona vegada no ha de fer res (o parar-se amb un missatge clar).
+
+{{% /steps %}}
+
 #### Comprovació
 
 Amb les dades originals d'EduGest, el teu guió ha d'obtindre exactament:
@@ -262,6 +447,25 @@ Amb `WHENEVER SQLERROR EXIT`, l'error acaba el guió.
 1. **Promoció de curs.** Lliura el teu `promocion_2026_27.sql` (pràctica 5.9) complet: comprovacions prèvies, transacció única, verificacions, `SPOOL` i idempotència.
 2. **Alta d'alumnat nou.** Convertix el teu `alta_nuevo_alumnado.sql` (EduGest-5) en un guió professional: capçalera, còpia prèvia, bloc amb excepcions que explique l'error, `COMMIT` únic i `SPOOL`.
 3. **Documentació.** En `09-guiones.md` indica, per a cada guió, l'ordre d'execució, què comprova abans de modificar, què passa si falla a mitges i com es torna arrere.
+
+#### Pas a pas: la fitxa de cada guió
+
+Per a la documentació de `09-guiones.md`, ompli una fitxa com esta per cada guió:
+
+| Apartat | Exemple: `alta_nuevo_alumnado.sql` |
+|---|---|
+| Què fa | Dona d'alta deu alumnes de primer i els matricula |
+| Ordre d'execució | Després de `01_esquema.sql` i `02_datos.sql` |
+| Què comprova abans | Que cap dels NIA no existix ja |
+| Què passa si falla a mitges | La secció `EXCEPTION` fa `ROLLBACK`: no queda res a mitges |
+| Com es torna arrere | Restaurant la còpia `bak_alumno` creada al principi |
+
+```mermaid
+flowchart LR
+  C[Còpia prèvia] --> V[Comprovar] --> M[Modificar] --> K{OK?}
+  K -->|Sí| CO[COMMIT]
+  K -->|No| RB[ROLLBACK + missatge]
+```
 
 #### Comprovació
 

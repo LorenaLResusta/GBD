@@ -45,6 +45,57 @@ Partim del diagrama de la biblioteca municipal de la [pràctica 2.1](/tema2-dise
 
 {{< diagrama src="chen-biblioteca.svg" caption="Diagrama de Chen de la biblioteca: autors, llibres i exemplars" >}}
 
+#### Pas a pas: un exemple resolt
+
+Transformem la **ludoteca** de la pràctica 2.1. Així veuràs cada regla aplicada a una cosa que ja coneixes.
+
+{{< figura src="pasos/chen-ludoteca.svg" alt="Diagrama de Chen de la ludoteca" caption="Punt de partida: l'E/R de la ludoteca." >}}
+
+{{% steps %}}
+
+1. **Cada entitat forta dona una taula** i el seu identificador és la clau primària (subratllada):
+
+    | Entitat | Taula |
+    |---|---|
+    | JUEGO | JUEGO(<u>cod_juego</u>, titulo, editorial, anio) |
+    | DISENADOR | DISENADOR(<u>cod_disenador</u>, nombre, pais) |
+    | SOCIO | SOCIO(<u>num_carne</u>, dni, nombre, telefono) · UK(dni) |
+
+2. **L'entitat feble s'emporta la clau de la seua propietària:**
+
+    COPIA(<u>*cod_juego*, num_copia</u>, estado) · FK(cod_juego) → JUEGO
+
+3. **La N:M es convertix en una taula nova** amb les dues claus:
+
+    DISENA(<u>*cod_juego*, *cod_disenador*</u>)
+
+4. **La N:M repetible afig la data a la clau:**
+
+    PRESTAMO(<u>*num_carne*, *cod_juego*, *num_copia*, fecha_salida</u>, fecha_limite, fecha_devol)
+    · FK(cod_juego, num_copia) → COPIA · FK(num_carne) → SOCIO
+
+    | num_carne | cod_juego | num_copia | fecha_salida | fecha_devol |
+    |---|---|:-:|---|---|
+    | 7 | CATAN | 1 | 02/03 | 09/03 |
+    | 7 | CATAN | 1 | 20/04 | NULL |
+
+    El soci 7 s'ha emportat **la mateixa còpia dues vegades**: sense la data en la clau, la segona fila seria impossible.
+
+5. **Comprova les claus alienes compostes.** `(cod_juego, num_copia)` apunta a COPIA **juntes**, mai cada columna per separat.
+
+6. **Dibuixa el diagrama relacional:**
+
+    ```mermaid
+    erDiagram
+        JUEGO ||--|{ COPIA : "tiene"
+        JUEGO ||--|{ DISENA : ""
+        DISENADOR ||--|{ DISENA : ""
+        COPIA ||--o{ PRESTAMO : ""
+        SOCIO ||--o{ PRESTAMO : ""
+    ```
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -157,6 +208,36 @@ Quina política triaries per a cada clau aliena d'EduGest? Justifica almenys tre
 
 > [!CAUTION]
 > L'esborrat en cascada és còmode, però convertix un error humà (esborrar el grup equivocat) en una pèrdua massiva de dades. Usa'l només quan les files filles no tinguen sentit sense la fila pare **i** no tinguen valor per si mateixes.
+#### Pas a pas: com predir una operació
+
+{{% steps %}}
+
+1. **Localitza la clau aliena afectada.** Si esborres una fila de GRUPO, mira quines taules apunten a GRUPO (ací, ALUMNO).
+
+2. **Mira la seua política i aplica la regla:**
+
+    | Política | Què passa amb les files filles en esborrar el pare |
+    |---|---|
+    | `NO ACTION` / `RESTRICT` | L'esborrament **falla** si hi ha filles |
+    | `ON DELETE CASCADE` | Les filles **s'esborren** també |
+    | `ON DELETE SET NULL` | La clau aliena de les filles passa a **NULL** |
+
+3. **Seguix la cadena.** Un esborrament en cascada pot provocar-ne un altre. Exemple amb `ALUMNO → GRUPO ON DELETE CASCADE` i `MATRICULA → ALUMNO ON DELETE CASCADE`:
+
+    ```mermaid
+    flowchart LR
+      G["DELETE grup 1DAM"] --> A["S'esborren Adrián i Rubén (ALUMNO)"]
+      A --> M["S'esborren les matrícules 10001 i 10002"]
+    ```
+
+4. **Compta les files que canvien** per a comprovar la teua resposta:
+
+    {{< grafico tipo="barras" titulo="Files esborrades en eliminar el grup 1DAM (amb cascada en les dues claus)" datos="GRUPO=1;ALUMNO=2;MATRICULA=2" unidad="files" >}}
+
+5. **Fes el mateix amb cada operació de l'enunciat** i escriu el resultat en una taula: operació, funciona?, files afectades.
+
+{{% /steps %}}
+
 
 ---
 
@@ -189,6 +270,45 @@ Per a cada opció, escriu l'esquema relacional i respon:
 | Què passa amb la relació «un veterinari realitza consultes»? | | | |
 
 Acaba recomanant una opció per a la clínica.
+
+#### Pas a pas: les tres opcions amb un exemple
+
+Partim de la jerarquia del **taller**: VEHICULO (matrícula, marca, model) amb COCHE (portes) i MOTO (cilindrada).
+
+{{< figura src="pasos/chen-taller.svg" alt="Jerarquia de vehicles" caption="La jerarquia de partida." >}}
+
+{{% steps %}}
+
+1. **Opció 1: una sola taula amb discriminador.**
+
+    | matricula | marca | modelo | tipo | puertas | cilindrada |
+    |---|---|---|---|:-:|:-:|
+    | 1234-ABC | Seat | Ibiza | COCHE | 5 | NULL |
+    | 5678-DEF | Honda | CBR | MOTO | NULL | 600 |
+    | 9012-GHI | Ford | Transit | NULL | NULL | NULL |
+
+2. **Opció 2: una taula per a la superclasse i una per subclasse.**
+
+    VEHICULO(<u>matricula</u>, marca, modelo) · COCHE(<u>*matricula*</u>, puertas) · MOTO(<u>*matricula*</u>, cilindrada)
+
+3. **Opció 3: només taules per a les subclasses.**
+
+    COCHE(<u>matricula</u>, marca, modelo, puertas) · MOTO(<u>matricula</u>, marca, modelo, cilindrada)
+
+    Compte! La furgoneta (ni cotxe ni moto) **no cap** en cap taula: esta opció no servix si la jerarquia és parcial.
+
+4. **Compara les tres opcions:**
+
+    | Criteri | Opció 1 | Opció 2 | Opció 3 |
+    |---|:-:|:-:|:-:|
+    | Nombre de taules | 1 | 3 | 2 |
+    | Columnes amb molts NULL | Sí | No | No |
+    | Servix per a jerarquia parcial | Sí | Sí | **No** |
+    | Consultes sense JOIN | Sí | No | Sí |
+
+5. **Tria i justifica** amb una característica del cas (quants atributs propis té cada subclasse, si és total o parcial…).
+
+{{% /steps %}}
 
 #### Comprovació
 
@@ -238,6 +358,35 @@ INSCRIPCION(id_torneo*, id_jugador1*, id_jugador2*, categoria)
 {{% details title="Pista per al punt 4" %}}
 Amb `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` com a clau, les files (T1, 5, 8) i (T1, 8, 5) són distintes per al SGBD però representen la mateixa parella. Una regla de fila («`id_jugador1` menor que `id_jugador2`») obliga a guardar sempre la parella en el mateix ordre. Què impedix que un jugador s'inscriga amb ell mateix?
 {{% /details %}}
+#### Pas a pas: de l'esquema a l'E/R
+
+{{% steps %}}
+
+1. **Classifica cada taula** per la seua clau primària. Exemple amb un esquema xicotet:
+
+    | Taula | Clau primària | Què és en l'E/R? |
+    |---|---|---|
+    | CLIENTE(<u>id_cliente</u>, nombre) | Pròpia | Entitat forta |
+    | PEDIDO(<u>id_pedido</u>, fecha, *id_cliente*) | Pròpia | Entitat forta + relació 1:N amb CLIENTE |
+    | LINEA(<u>*id_pedido*, num_linea</u>, cantidad) | Clau aliena + número | Entitat **feble** de PEDIDO |
+    | SUMINISTRA(<u>*id_prov*, *id_producto*</u>) | Només claus alienes | Relació **N:M** |
+
+2. **Una clau aliena dins d'una taula forta** és una relació 1:N. Si apunta a la mateixa taula, és **reflexiva** (per exemple, `EMPLEADO.id_jefe → EMPLEADO`).
+
+3. **Dibuixa el que has deduït:**
+
+    ```mermaid
+    erDiagram
+        CLIENTE ||--o{ PEDIDO : "hace"
+        PEDIDO ||--|{ LINEA : "tiene"
+    ```
+
+4. **Busca problemes amb dades de prova.** Exemple: en PAREJA(<u>id_jugador1, id_jugador2</u>), les files (5, 8) i (8, 5) són la **mateixa** parella però la clau ho permet. Solució: regla de fila `id_jugador1 < id_jugador2`.
+
+5. **Escriu les restriccions** que resolen cada problema.
+
+{{% /steps %}}
+
 
 ---
 
@@ -272,6 +421,35 @@ Classifica cada regla en una d'estes categories: **PK / clau alternativa**, **FK
 7. L'import és el preu per nit multiplicat pel nombre de nits.
 8. Tota reserva correspon a un client existent.
 
+#### Pas a pas: com classificar una restricció
+
+{{% steps %}}
+
+1. **Pregunta't a quantes files mira la regla.** És la clau per a saber com s'implementa:
+
+    ```mermaid
+    flowchart TD
+      A{La regla mira…?} -->|una columna d'una fila| B[CHECK de columna / domini]
+      A -->|diverses columnes d'una fila| C[CHECK de fila]
+      A -->|que no es repetisca un valor| D[PRIMARY KEY o UNIQUE]
+      A -->|una fila d'una altra taula| E[FOREIGN KEY]
+      A -->|diverses files o un càlcul| F[No representable: es documenta]
+    ```
+
+2. **Mira exemples resolts** d'un altre domini (una acadèmia):
+
+    | Regla | Tipus | Implementació |
+    |---|---|---|
+    | El codi del curs no es repetix | Unicitat | `PRIMARY KEY` |
+    | La nota està entre 0 i 10 | Domini | `CHECK (nota BETWEEN 0 AND 10)` |
+    | La data de fi és posterior a la d'inici | Fila | `CHECK (fecha_fin > fecha_inicio)` |
+    | Tota matrícula és d'un alumne existent | Referencial | `FOREIGN KEY` |
+    | Una aula no té dos cursos a la mateixa hora | Diverses files | Documentar (o guió de comprovació) |
+
+3. **Aplica l'arbre a les huit regles de l'hotel** i ompli la mateixa taula.
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -295,6 +473,25 @@ Transforma **el teu** model E/R d'EduGest (pràctica EduGest-2) en un model rela
 3. Política d'esborrat de cada clau aliena, justificada.
 4. Diagrama relacional fet amb una eina gràfica.
 5. Catàleg de restriccions no representables (com a mínim les cinc de l'enunciat del projecte).
+
+#### Pas a pas: com organitzar la transformació d'EduGest
+
+{{% steps %}}
+
+1. **Partix del teu diagrama E/R** i numera cada entitat i cada relació.
+2. **Construïx la taula de traçabilitat mentre transformes**, no al final:
+
+    | Element de l'E/R | Regla aplicada | Resultat |
+    |---|---|---|
+    | Entitat ALUMNO | Entitat forta → taula | ALUMNO(<u>id_alumno</u>, nia, nombre…) |
+    | Relació pertany (ALUMNO N:1 GRUPO) | 1:N → FK en el costat N | ALUMNO.cod_grupo → GRUPO |
+    | Relació es matricula (N:M) | N:M → taula nova | MATRICULA(…) |
+
+3. **Decidix la política d'esborrament de cada clau aliena** amb una pregunta: «si esborre el pare, les filles tenen sentit soles?». Si no → `CASCADE`; si són històriques → `NO ACTION`; si poden quedar soltes → `SET NULL`.
+4. **Dibuixa el diagrama relacional** amb la ferramenta i compara'l amb l'esquema escrit.
+5. **Acaba amb el catàleg de restriccions** no representables.
+
+{{% /steps %}}
 
 #### Comprovació
 
@@ -373,6 +570,38 @@ Fer el camí invers: a partir d'unes taules amb les seues restriccions, **deduir
 
 Abans de transformar diagrames convé saber «llegir» un esquema. Cada restricció (PK, UK, FK, VNN) respon a una pregunta sobre la relació: pot repetir-se?, pot faltar?
 
+#### Pas a pas: llegir un esquema i deduir les cardinalitats
+
+{{% steps %}}
+
+1. **Mira la clau primària de la taula intermèdia.** Exemple: MATRICULA(<u>*id_alumno*, *cod_asig*</u>).
+
+    | Si la PK és… | Aleshores… |
+    |---|---|
+    | (id_alumno, cod_asig) | Un alumne, moltes assignatures i al revés: **N:M** |
+    | només id_alumno | Cada alumne, una sola assignatura: **1:N** |
+
+2. **Mira si la clau aliena admet nuls** (VNN o no):
+
+    | Columna | Admet NULL? | Mínim |
+    |---|:-:|:-:|
+    | ALUMNO.cod_grupo amb VNN | No | 1 (obligatori) |
+    | ALUMNO.cod_grupo sense VNN | Sí | 0 (opcional) |
+
+3. **Comprova amb dades inventades.** Escriu dues o tres files i pregunta't si serien vàlides:
+
+    | id_alumno | cod_asig |
+    |---|---|
+    | 1 | BD |
+    | 1 | SO |
+    | 2 | BD |
+
+    Si l'esquema les admet, un alumne pot tindre diverses assignatures i una assignatura diversos alumnes.
+
+4. **Recorda el que l'esquema no diu:** amb claus no es pot obligar que un alumne tinga **almenys una** matrícula.
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 El joc consistix a respondre a quatre preguntes usant la taula de la notació (duplicats i nuls). Primer, un cas abstracte:
@@ -422,6 +651,25 @@ Ara, la relació entre alumnes i assignatures («els alumnes es matriculen d'ass
 Escriu l'esquema que correspon a «un alumne es matricula d'**una o diverses** assignatures i una assignatura té **com a màxim 30** alumnes». Quina part pots expressar amb PK, UK, FK i VNN i quina part queda com a pèrdua semàntica?
 
 ---
+
+### Pas a pas: ordre de treball per a totes les tasques
+
+{{% steps %}}
+
+1. **Fes una taula per entitat** (fortes primer, febles després amb la clau de la seua propietària).
+2. **Recorre les relacions 1:N:** la clau del costat 1 passa com a clau aliena al costat N. Si el mínim del costat 1 és 1, la clau aliena porta **VNN**.
+3. **Recorre les N:M:** cadascuna crea una taula amb les dues claus. Si la relació es repetix, afig la data a la clau.
+4. **Recorre les 1:1:** la clau aliena va al costat amb mínim 1 (o al que tinga menys nuls) i porta **UK**.
+5. **Escriu les pèrdues semàntiques** en una llista final.
+
+| Relació en l'E/R | Taula nova? | On va la clau aliena |
+|---|:-:|---|
+| 1:N | No | En la taula del costat N |
+| N:M | Sí | En la taula nova (les dues) |
+| 1:1 | No | En un costat, amb UNIQUE |
+| N:M repetible | Sí | En la taula nova + data en la PK |
+
+{{% /steps %}}
 
 ### Tasca 1 · Naviera: capitans, contenidors, ports i vaixells
 

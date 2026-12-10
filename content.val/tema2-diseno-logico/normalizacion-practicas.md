@@ -46,6 +46,56 @@ Regles del negoci (confirmades amb el taller):
 - `precio_actual` és el preu de catàleg del servei; `precio_aplicado` és el que es va cobrar en eixa factura (pot haver-hi descompte).
 - En una factura, cada servei apareix en una sola línia i el realitza un mecànic. Cada mecànic té una especialitat.
 
+#### Pas a pas: un exemple resolt
+
+Abans de normalitzar les factures del taller, seguix este exemple amb les **comandes d'una papereria**:
+
+| num_pedido | fecha | cod_cliente | nombre_cliente | cod_prod | descripcion | precio | cantidad |
+|---|---|---|---|---|---|---:|:-:|
+| 1 | 01/10 | C1 | Ana | P1 | Quadern | 2,00 | 3 |
+| 1 | 01/10 | C1 | Ana | P2 | Bolígraf | 0,50 | 10 |
+| 2 | 02/10 | C2 | Luis | P1 | Quadern | 2,00 | 1 |
+
+{{% steps %}}
+
+1. **Escriu les dependències funcionals** («si conec X, conec Y»):
+
+    | Dependència | Es llig |
+    |---|---|
+    | num_pedido → fecha, cod_cliente | Del número de comanda ix la seua data i el seu client |
+    | cod_cliente → nombre_cliente | Del client ix el seu nom |
+    | cod_prod → descripcion, precio | Del producte ix la seua descripció i el seu preu |
+    | num_pedido, cod_prod → cantidad | La quantitat depén de la comanda **i** del producte |
+
+2. **Busca la clau:** (num_pedido, cod_prod). Amb eixes dues columnes es deduïxen totes les altres.
+
+3. **1FN:** tots els valors són simples (no hi ha llistes en una cel·la). ✓
+
+4. **2FN: lleva el que depén només d'una part de la clau.**
+
+    | Taula | Per què |
+    |---|---|
+    | PEDIDO(<u>num_pedido</u>, fecha, cod_cliente, nombre_cliente) | Depén només de num_pedido |
+    | PRODUCTO(<u>cod_prod</u>, descripcion, precio) | Depén només de cod_prod |
+    | LINEA(<u>*num_pedido*, *cod_prod*</u>, cantidad) | Depén de la clau sencera |
+
+5. **3FN: lleva el que depén d'una cosa que no és clau** (transitives). En PEDIDO, `nombre_cliente` depén de `cod_cliente`:
+
+    CLIENTE(<u>cod_cliente</u>, nombre_cliente) · PEDIDO(<u>num_pedido</u>, fecha, *cod_cliente*)
+
+6. **Mira el resultat i compta les repeticions que has eliminat:**
+
+    ```mermaid
+    erDiagram
+        CLIENTE ||--o{ PEDIDO : ""
+        PEDIDO ||--|{ LINEA : ""
+        PRODUCTO ||--o{ LINEA : ""
+    ```
+
+    {{< grafico tipo="barras" titulo="Vegades que es guarda «Quadern, 2,00 €»" datos="Taula original=2;Després de normalitzar=1" unidad="vegades" >}}
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -118,6 +168,32 @@ Per a cada relació, calcula les claus candidates indicant els tancaments que ha
 | d | CURSO(cod_curso, aula, hora, profesor) | cod_curso → profesor; aula, hora → cod_curso; profesor, hora → aula |
 
 {{< solucion id="tema2-063" title="Solucions" />}}
+#### Pas a pas: calcular un tancament
+
+Exemple: R(A, B, C, D, E) amb A → B, B → C, CD → E. Calculem {A, D}⁺.
+
+{{% steps %}}
+
+1. **Comença amb els atributs de partida:** {A, D}.
+
+2. **Recorre les dependències una vegada i una altra** i afig la part dreta si tens tota la part esquerra:
+
+    | Volta | Dependència usada | Tinc l'esquerra? | Tancament |
+    |:-:|---|:-:|---|
+    | 0 | — | — | {A, D} |
+    | 1 | A → B | ✓ | {A, B, D} |
+    | 1 | B → C | ✓ | {A, B, C, D} |
+    | 1 | CD → E | ✓ | {A, B, C, D, E} |
+    | 2 | (cap no n'afig res) | — | **{A, B, C, D, E}** |
+
+3. **Si el tancament conté tots els atributs, és superclau.** {A, D}⁺ els té tots.
+
+4. **Comprova si és mínima** llevant un atribut: {A}⁺ = {A, B, C} (falten D i E) i {D}⁺ = {D}. Cap no basta sola: **{A, D} és clau candidata**.
+
+5. **Truc per a començar:** els atributs que **mai** apareixen a la dreta d'una dependència estan en totes les claus (ací, A i D).
+
+{{% /steps %}}
+
 
 ---
 
@@ -135,6 +211,29 @@ Indica la forma normal més alta de cada relació (la clau primària està subra
 4. VUELO(<u>num_vuelo, fecha</u>, avion, plazas_avion, piloto), amb `avion → plazas_avion`.
 5. PRODUCTO(<u>id_producto</u>, nombre, precio, iva), on tots depenen només d'`id_producto`.
 6. NOTA(<u>id_alumno, id_modulo, evaluacion</u>, nota, nombre_modulo).
+
+#### Pas a pas: decidir la forma normal
+
+Seguix este arbre amb cada relació. Para en la primera pregunta que conteste «no».
+
+```mermaid
+flowchart TD
+  A{Tots els valors són atòmics?} -->|No| N0[No està en 1FN]
+  A -->|Sí| B{Algun atribut no clau depén d'una part d'una clau?}
+  B -->|Sí| N1[1FN]
+  B -->|No| C{Algun atribut no clau depén d'un altre no clau?}
+  C -->|Sí| N2[2FN]
+  C -->|No| D{Tota dependència té una superclau a l'esquerra?}
+  D -->|No| N3[3FN]
+  D -->|Sí| N4[FNBC]
+```
+
+| Exemple | Clau | Dependència que molesta | Forma normal |
+|---|---|---|---|
+| R(A, B, C) amb AB → C, B → C | AB | B → C (parcial) | 1FN |
+| R(A, B, C) amb A → B, B → C | A | B → C (transitiva) | 2FN |
+| R(A, B, C) amb AB → C, C → B | AB i AC | C → B (C no és superclau) | 3FN |
+| R(A, B) amb A → B | A | cap | FNBC |
 
 #### Comprovació
 
@@ -176,6 +275,37 @@ Una reserva pot incloure diverses habitacions, cadascuna amb els seus propis ext
 5. Decidix què fer amb `importe_extras`: és un atribut derivat? Ha de guardar-se?
 6. Escriu almenys dues restriccions que no queden arreplegades (per exemple, que una habitació no tinga dues reserves solapades).
 
+#### Pas a pas: plantilla de l'informe
+
+Usa estes taules en el teu informe de l'hotel rural. Estan omplides amb l'exemple de la papereria de la pràctica 2.21.
+
+{{% steps %}}
+
+1. **Taula de dependències:**
+
+    | # | Dependència | Regla del negoci que la justifica |
+    |:-:|---|---|
+    | 1 | cod_cliente → nombre_cliente | Cada client té un nom |
+
+2. **Taula de passos:**
+
+    | Pas | Problema trobat | Taules resultants |
+    |---|---|---|
+    | 1FN | — | — |
+    | 2FN | descripcion depén només de cod_prod | PRODUCTO, LINEA |
+    | 3FN | nombre_cliente depén de cod_cliente | CLIENTE |
+
+3. **Comprovació que no es perd informació:** cada taula nova compartix una columna amb una altra i eixa columna és clau en una de les dues.
+
+4. **Esquema final** amb claus primàries i alienes, i un diagrama:
+
+    ```mermaid
+    flowchart LR
+      T[Taula original] -->|2FN| A[3 taules] -->|3FN| B[4 taules]
+    ```
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -207,6 +337,37 @@ CLASE(alumno, sede, profesor) amb `alumno, sede → profesor` i `profesor → se
 {{% details title="Pista" %}}
 Les claus són (alumno, sede) i (alumno, profesor). La descomposició en FNBC és PROFESOR_SEDE(<u>profesor</u>, sede) i ALUMNO_PROFESOR(<u>alumno, profesor</u>). Prova d'assignar al mateix alumne dos professors de la mateixa seu.
 {{% /details %}}
+#### Pas a pas: l'exemple clàssic de FNBC
+
+CLASE(alumne, assignatura, professor) amb dues regles: cada professor fa **una** assignatura (professor → assignatura) i un alumne té **un** professor per assignatura (alumne, assignatura → professor).
+
+{{% steps %}}
+
+1. **Busca les claus:** (alumne, assignatura) i (alumne, professor).
+
+2. **Comprova 3FN:** assignatura és **part d'una clau**, així que professor → assignatura no trenca la 3FN. ✓ Està en 3FN.
+
+3. **Comprova FNBC:** professor **no** és superclau i determina alguna cosa. ✗ No està en FNBC.
+
+    | alumne | assignatura | professor |
+    |---|---|---|
+    | Ana | BD | Pérez |
+    | Luis | BD | Pérez |
+    | Ana | SO | Gil |
+
+    «Pérez fa BD» es repetix en dues files.
+
+4. **Descompon:** IMPARTE(<u>professor</u>, assignatura) i CLASE(<u>alumne, *professor*</u>).
+
+5. **Mira què es perd:** la regla «un alumne té un sol professor per assignatura» ja no està dins d'una sola taula. Cal comprovar-la amb una consulta o documentar-la.
+
+    | Opció | Redundància | Regla garantida per la clau |
+    |---|:-:|:-:|
+    | Quedar-se en 3FN | Sí | Sí |
+    | Passar a FNBC | No | No |
+
+{{% /steps %}}
+
 
 ---
 
@@ -222,6 +383,28 @@ Per a cada proposta d'un company, decidix si l'acceptes, la rebutges o l'accepte
 2. «Afegim `num_alumnos` a la taula GRUPO, perquè el panell de direcció d'estudis el consulta cada vegada que s'obri».
 3. «A la taula de comandes de la botiga en línia guardem l'adreça d'enviament completa, encara que ja estiga en CLIENTE».
 4. «Per al quadre de comandament de la direcció, creem una taula amb una fila per cicle, curs i any amb la nota mitjana i el nombre d'aprovats, que es recalcula cada nit».
+
+#### Pas a pas: decidir amb números
+
+{{% steps %}}
+
+1. **Escriu la consulta que més es repetix** i compta quants JOIN necessita. Exemple: «llistat de comandes amb el nom del client», 5000 vegades al dia, 1 JOIN.
+
+2. **Escriu quantes vegades canvia la dada** que copiaries. Exemple: el nom del client canvia 2 vegades a l'any.
+
+3. **Compara en una taula:**
+
+    | | Normalitzat | Desnormalitzat (nom copiat en PEDIDO) |
+    |---|---|---|
+    | JOIN en la consulta | 1 | 0 |
+    | Files que cal canviar si canvia el nom | 1 | Totes les comandes del client |
+    | Risc de dades distintes | No | Sí |
+
+    {{< grafico tipo="barras" titulo="Lectures enfront de canvis en un any (exemple)" datos="Lectures del llistat=1825000;Canvis de nom=2" unidad="operacions" log="true" nota="Moltes lectures i quasi cap canvi: ací la desnormalització podria compensar." >}}
+
+4. **Decidix i escriu com evitaràs el risc** (per exemple, un guió que actualitze les còpies).
+
+{{% /steps %}}
 
 #### Comprovació
 
@@ -243,6 +426,23 @@ Per a cada proposta d'un company, decidix si l'acceptes, la rebutges o l'accepte
 2. **Verificació del teu esquema.** Per a cada taula del teu model relacional (EduGest-2), escriu les seues dependències funcionals i justifica que està en 3FN (o en FNBC).
 3. **Comparació amb la solució de referència.** Ja pots consultar el [model de referència](/guia/proyecto-edugest#3-model-de-referència). Escriu una taula amb les diferències i, per a cadascuna, si la teua decisió era també vàlida o si la corregixes.
 4. **Catàleg de restriccions actualitzat** amb les que hagen aparegut en normalitzar.
+
+#### Pas a pas: com revisar EduGest
+
+{{% steps %}}
+
+1. **Pren el teu esquema relacional** i revisa les taules una a una.
+2. **Per a cada taula escriu les seues dependències** i la seua clau en una fila:
+
+    | Taula | Clau | Dependències | Forma normal |
+    |---|---|---|---|
+    | ALUMNO | id_alumno | id_alumno → nia, nombre, cod_grupo | FNBC |
+
+3. **Usa l'arbre de la pràctica 2.23** per a decidir la forma normal.
+4. **Si alguna no està en 3FN, descompon-la** i anota el canvi en l'informe.
+5. **Si decidixes deixar alguna cosa desnormalitzada**, justifica-ho amb números com en la pràctica 2.26.
+
+{{% /steps %}}
 
 #### Comprovació
 

@@ -30,6 +30,49 @@ bookToc: true
 
 Usar funcions d'agregat, `GROUP BY` i `HAVING`, i entendre com influïxen els valors nuls en els resultats.
 
+#### Pas a pas: com agrupa Oracle
+
+{{% steps %}}
+
+1. **Imagina que Oracle fa muntons.** Amb `GROUP BY localidad`, cada localitat és un muntó i les funcions d'agregat es calculen dins de cada muntó:
+
+    ```mermaid
+    flowchart LR
+      T[(ALUMNO: 6 files)] --> E[Elx: 3]
+      T --> A[Alacant: 2]
+      T --> S[Santa Pola: 1]
+    ```
+
+2. **Escriu la consulta:**
+
+    ```sql
+    SELECT localidad, COUNT(*) AS alumnos
+    FROM   alumno
+    GROUP  BY localidad
+    ORDER  BY alumnos DESC;
+    ```
+
+    | LOCALIDAD | ALUMNOS |
+    |---|:-:|
+    | Elche | 3 |
+    | Alicante | 2 |
+    | Santa Pola | 1 |
+
+    {{< grafico tipo="barras" titulo="Alumnes per localitat (exemple)" datos="Elx=3;Alacant=2;Santa Pola=1" unidad="alumnes" >}}
+
+3. **Distingix `WHERE` i `HAVING`:**
+
+    | Clàusula | Filtra… | Exemple |
+    |---|---|---|
+    | `WHERE` | Files, **abans** d'agrupar | `WHERE nota_final < 5` |
+    | `HAVING` | Grups, **després** d'agrupar | `HAVING COUNT(*) >= 2` |
+
+4. **Recorda la regla d'or:** en el `SELECT` només hi pot haver columnes del `GROUP BY` o funcions d'agregat. Si no, `ORA-00979: not a GROUP BY expression`.
+
+5. **Compta condicions amb `CASE` dins de `COUNT`:** `COUNT(CASE WHEN nota_final >= 5 THEN 1 END)` compta només els aprovats.
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -172,6 +215,49 @@ Usar funcions d'agregat, `GROUP BY` i `HAVING`, i entendre com influïxen els va
 #### Objectiu
 
 Construir composicions de diverses taules seguint el camí de claus alienes, i decidir quan fa falta una composició externa.
+
+#### Pas a pas: compondre taules sense perdre's
+
+{{% steps %}}
+
+1. **Dibuixa el camí entre les taules** abans d'escriure SQL. Cada fletxa és una condició `ON`:
+
+    ```mermaid
+    flowchart LR
+      FA[FALTA] -->|id_alumno| AL[ALUMNO]
+      FA -->|id_modulo| MO[MODULO]
+      MO -->|cod_ciclo| CI[CICLO]
+    ```
+
+2. **Afig les taules d'una en una i compta files.** Si el nombre creix de colp, falta una condició:
+
+    | Pas | FROM | Files |
+    |:-:|---|:-:|
+    | 1 | `falta` | 120 |
+    | 2 | `+ JOIN alumno ON …` | 120 |
+    | 3 | `+ JOIN modulo ON …` | 120 |
+    | 4 | `+ CROSS JOIN modulo` (sense condició) | 2640 |
+
+    {{< grafico tipo="barras" titulo="Files en cada pas (exemple)" datos="FALTA=120;+ ALUMNO=120;+ MODULO=120;Sense ON (cartesià)=2640" unidad="files" log="true" >}}
+
+3. **Interna enfront d'externa amb un exemple de dues taules:**
+
+    | PROFESOR | | IMPARTE | |
+    |---|---|---|---|
+    | id | nombre | id_profesor | mòdul |
+    | 1 | Ana | 1 | BD |
+    | 2 | Luis | | |
+
+    | Consulta | Resultat |
+    |---|---|
+    | `profesor JOIN imparte` | Ana – BD |
+    | `profesor LEFT JOIN imparte` | Ana – BD · **Luis – NULL** |
+
+4. **El parany del `WHERE`:** una condició sobre la taula de la dreta en el `WHERE` elimina les files amb `NULL` i convertix la `LEFT JOIN` en interna. Posa-la en l'`ON`.
+
+{{% /steps %}}
+
+{{< join-lab >}}
 
 #### Desenvolupament
 
@@ -344,6 +430,38 @@ Resoldre de forma autònoma consultes de diverses taules, decidint el tipus de c
 
 {{< solucion id="tema4-031" title="Solució J8" />}}
 
+#### Pas a pas: construir un informe en tres voltes
+
+{{% steps %}}
+
+1. **Primera volta: les files.** Escriu la composició i comprova que ixen les files correctes, sense agrupar.
+2. **Segona volta: el resum.** Afig `GROUP BY` i les funcions d'agregat.
+3. **Tercera volta: la presentació.** Àlies, `ROUND`, `ORDER BY` i `NVL` perquè l'informe es llija bé.
+
+Exemple: *nota mitjana per mòdul de 1DAW*.
+
+```sql
+SELECT mo.nombre                     AS modulo,
+       COUNT(*)                      AS matriculas,
+       ROUND(AVG(ma.nota_final), 2)  AS nota_media
+FROM   matricula ma
+JOIN   modulo    mo ON mo.id_modulo = ma.id_modulo
+JOIN   alumno    al ON al.id_alumno = ma.id_alumno
+WHERE  al.cod_grupo = '1DAW'
+GROUP  BY mo.nombre
+ORDER  BY nota_media DESC;
+```
+
+| MODULO | MATRICULAS | NOTA_MEDIA |
+|---|:-:|:-:|
+| Llenguatges de marques | 12 | 7,10 |
+| Bases de dades | 12 | 6,45 |
+| Programació | 12 | 5,80 |
+
+{{< grafico tipo="barras" titulo="Nota mitjana per mòdul de 1DAW (exemple)" datos="Llenguatges de marques=7.1;Bases de dades=6.45;Programació=5.8" unidad="punts" >}}
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -391,6 +509,41 @@ SELECT nombre FROM profesor WHERE id_profesor NOT IN (SELECT id_tutor FROM grupo
 ```
 
 {{< solucion id="tema4-038" title="Solució S7" />}}
+#### Pas a pas: escriure una subconsulta de dins cap a fora
+
+{{% steps %}}
+
+1. **Escriu primer la consulta de dins** i executa-la sola. Exemple: *alumnes amb una nota major que la mitjana*.
+
+    ```sql
+    SELECT AVG(nota_final) FROM matricula;   -- 6,2
+    ```
+
+2. **Apega-la dins de la de fora** entre parèntesis:
+
+    ```sql
+    SELECT id_alumno, nota_final
+    FROM   matricula
+    WHERE  nota_final > (SELECT AVG(nota_final) FROM matricula);
+    ```
+
+3. **Tria l'operador segons el que retorna la de dins:**
+
+    | La subconsulta retorna… | Operador | Exemple |
+    |---|---|---|
+    | Un valor | `=`, `>`, `<` | `> (SELECT AVG(...))` |
+    | Una llista | `IN`, `NOT IN` | `IN (SELECT id_alumno FROM falta)` |
+    | Existix alguna fila? | `EXISTS`, `NOT EXISTS` | `NOT EXISTS (SELECT 1 FROM matricula m WHERE m.id_alumno = a.id_alumno)` |
+
+4. **Compte amb `NOT IN` i els nuls:** si la llista té un `NULL`, `NOT IN` no retorna res (ho vas veure en la pràctica 4.3). Usa `NOT EXISTS`.
+
+    ```mermaid
+    flowchart LR
+      D["Consulta de dins<br/>AVG = 6,2"] -->|valor| F["Consulta de fora<br/>nota_final > 6,2"]
+    ```
+
+{{% /steps %}}
+
 
 ---
 
@@ -405,6 +558,42 @@ Comprovar amb mesuraments reals com afecten els índexs i la forma d'escriure un
 #### Context
 
 EduGest té molt poques dades per a notar diferències. Simularem l'**històric d'accessos** del portal de l'alumnat durant diversos cursos: mig milió de files.
+
+#### Pas a pas: com mesurar
+
+{{% steps %}}
+
+1. **Activa la mesura en SQLcl o SQL\*Plus:**
+
+    ```sql
+    SET AUTOTRACE TRACEONLY STATISTICS
+    ```
+
+2. **Fixa't en una sola xifra: `consistent gets`** (blocs llegits). Com menys, millor.
+
+3. **Mesura abans i després de cada canvi** i anota-ho en una taula. Exemple:
+
+    | Consulta | Sense índex | Amb índex |
+    |---|---:|---:|
+    | Buscar els accessos d'un alumne | 1 850 | 12 |
+    | Mateixa busca amb `UPPER(columna)` | 1 850 | 1 850 |
+    | 20 % de la taula (`seccion = 'NOTAS'`) | 1 850 | 1 850 |
+
+    {{< grafico tipo="barras" titulo="Blocs llegits (consistent gets) en la busca per alumne" datos="Sense índex=1850;Amb índex=12" unidad="blocs" log="true" >}}
+
+4. **Mira el pla per a saber per què:**
+
+    ```sql
+    EXPLAIN PLAN FOR SELECT * FROM acceso_portal WHERE id_alumno = 7;
+    SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+    ```
+
+    | Operació en el pla | Significa |
+    |---|---|
+    | `TABLE ACCESS FULL` | Llig tota la taula |
+    | `INDEX RANGE SCAN` | Usa l'índex |
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -519,6 +708,29 @@ La direcció vol un **quadre de comandament** amb una sola consulta per indicado
 4. Percentatge d'hores de falta justificades sobre el total, per grup.
 5. Escriu una de les consultes anteriors de dues formes distintes (per exemple, subconsulta enfront de composició) i compara els seus plans d'execució.
 
+#### Pas a pas: dividir el repte en peces
+
+{{% steps %}}
+
+1. **Resol cada pregunta per separat** i guarda cada consulta amb un comentari.
+2. **Per al percentatge, calcula primer les dues xifres** i després dividix:
+
+    | Grup | Hores justificades | Hores totals | % |
+    |---|---:|---:|---:|
+    | 1DAW | 30 | 120 | 25 % |
+    | 2DAW | 45 | 90 | 50 % |
+
+    ```sql
+    ROUND(100 * SUM(CASE WHEN justificada = 'S' THEN horas END) / SUM(horas), 1)
+    ```
+
+    {{< grafico tipo="barras" titulo="Hores de falta justificades per grup (exemple)" datos="1DAW=25;2DAW=50" unidad="%" >}}
+
+3. **Per a «tots els mòduls suspesos»**, pensa-ho al revés: alumnes per als quals **no existix** cap mòdul aprovat.
+4. **Compara les dues versions** d'una consulta amb `EXPLAIN PLAN` i anota quina llig menys blocs.
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -541,6 +753,22 @@ La direcció vol un **quadre de comandament** amb una sola consulta per indicado
 
 1. Escriu **deu informes** per a EduGest que en conjunt usen: composicions internes i externes (almenys tres taules en algun), consultes resum amb `HAVING` i subconsultes (una correlacionada i una amb `EXISTS`).
 2. **Optimització:** tria dos dels teus informes, obtín el seu pla d'execució, proposa una millora (índex o reescriptura) i documenta l'abans i el després en `07-optimizacion.md`. Si EduGest té poques dades per a notar la diferència, explica-ho i recolza't en la pràctica 4.10.
+
+#### Pas a pas: documentar una optimització
+
+{{% steps %}}
+
+1. **Tria un informe lent** i guarda el seu pla i els seus `consistent gets`.
+2. **Proposa un canvi** (un índex o reescriure la consulta).
+3. **Torna a mesurar** i ompli la taula:
+
+    | Informe | Canvi | Blocs abans | Blocs després | Millora |
+    |---|---|---:|---:|---:|
+    | Faltes per alumne | Índex en `falta(id_alumno)` | 540 | 18 | 30 vegades |
+
+4. **Afig un gràfic** amb les dues xifres i una conclusió d'una frase.
+
+{{% /steps %}}
 
 #### Comprovació
 

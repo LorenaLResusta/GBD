@@ -30,6 +30,48 @@ bookToc: true
 
 Fer una còpia lògica de l'esquema `EDUGEST`, traure-la del contenidor i restaurar-la en un esquema de proves, comprovant que no s'ha perdut res.
 
+#### Pas a pas: el viatge d'una còpia
+
+{{% steps %}}
+
+1. **Mira el camí complet** que seguix la còpia des de la base de dades fins al teu equip i de tornada:
+
+    ```mermaid
+    flowchart LR
+      BD[(Esquema EDUGEST)] -->|expdp| DMP[edugest.dmp en el contenidor]
+      DMP -->|docker cp| PC[El teu equip]
+      DMP -->|impdp + remap_schema| COPIA[(Esquema EDUGEST_COPIA)]
+    ```
+
+2. **Exporta i llig el final del log.** Ha d'acabar sense errors:
+
+    ```text
+    Master table "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
+    Dump file set for SYSTEM.SYS_EXPORT_SCHEMA_01 is:
+      /opt/oracle/admin/FREE/dpdump/…/edugest.dmp
+    Job "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed
+    ```
+
+3. **Compara les files** de l'original i de la còpia taula a taula:
+
+    | Taula | EDUGEST | EDUGEST_COPIA | Coincidix? |
+    |---|---:|---:|:-:|
+    | ALUMNO | 60 | 60 | ✓ |
+    | MATRICULA | 240 | 240 | ✓ |
+    | FALTA_ASISTENCIA | 120 | 120 | ✓ |
+
+    {{< grafico tipo="barras" titulo="Files per taula en la còpia restaurada (exemple)" datos="ALUMNO=60;MATRICULA=240;FALTA_ASISTENCIA=120;MODULO=36" unidad="files" >}}
+
+4. **Distingix els dos tipus de còpia:**
+
+    | | Còpia lògica (Data Pump) | Còpia física (RMAN) |
+    |---|---|---|
+    | Què guarda | Objectes i files | Fitxers de la base de dades |
+    | Servix per a | Moure un esquema, recuperar una taula | Recuperar tota la base de dades |
+    | Es pot restaurar en un altre usuari | Sí (`remap_schema`) | No |
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -119,6 +161,43 @@ Repetix l'exportació amb `content=metadata_only` i amb `tables=ALUMNO query=ALU
 #### Objectiu
 
 Exportar el mateix resultat a diferents formats amb ferramentes de línia d'ordres i amb l'assistent gràfic.
+
+#### Pas a pas: la mateixa dada en tres formats
+
+{{% steps %}}
+
+1. **Mira com queda una mateixa fila** en cada format. Fila d'exemple: grup `1DAW`, nom `1r DAW, vesprada`, tutor sense assignar.
+
+    | Format | Com es veu |
+    |---|---|
+    | CSV | `"1DAW","1r DAW, vesprada",` |
+    | JSON | `{"cod_grupo":"1DAW","nombre":"1r DAW, vesprada","id_tutor":null}` |
+    | SQL | `INSERT INTO grupo VALUES ('1DAW','1r DAW, vesprada',NULL);` |
+
+2. **Fixa't en els dos casos difícils:**
+
+    | Cas | CSV | JSON | SQL |
+    |---|---|---|---|
+    | Text amb coma | Necessita cometes | Sense problema | Sense problema |
+    | Valor nul | Camp buit | `null` | `NULL` |
+
+3. **Canvia el format en SQLcl** amb una sola ordre abans de la consulta:
+
+    ```sql
+    SET SQLFORMAT CSV
+    SELECT * FROM grupo;
+    SET SQLFORMAT JSON
+    SELECT * FROM grupo;
+    SET SQLFORMAT INSERT
+    SELECT * FROM grupo;
+    SET SQLFORMAT DEFAULT
+    ```
+
+4. **Compara la grandària dels fitxers** que obtingues:
+
+    {{< grafico tipo="barras" titulo="Grandària del mateix llistat en cada format (exemple)" datos="CSV=2.1;JSON=5.8;SQL=6.4" unidad="KB" nota="El CSV és el més xicotet perquè no repetix els noms de les columnes." >}}
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -216,6 +295,53 @@ nia,nombre,apellidos,cod_grupo
 Necessites `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TABLE`, `FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'`, `TRAILING NULLCOLS` i la llista de columnes entre parèntesis. Consulta l'exemple de la teoria §5.3.
 {{% /details %}}
 
+#### Pas a pas: com treballa SQL*Loader
+
+{{% steps %}}
+
+1. **Mira els fitxers que entren i ixen:**
+
+    ```mermaid
+    flowchart LR
+      CSV[alumnos.csv] --> L{{sqlldr}}
+      CTL[carga_alumnos.ctl] --> L
+      L --> T[(Taula ALUMNO)]
+      L --> LOG[carga.log: resum]
+      L --> BAD[carga.bad: files rebutjades]
+    ```
+
+2. **Escriu el fitxer de control amb este esquelet:**
+
+    ```text
+    OPTIONS (SKIP=1)
+    LOAD DATA
+    CHARACTERSET UTF8
+    INFILE 'alumnos.csv'
+    APPEND INTO TABLE alumno
+    FIELDS TERMINATED BY ';' OPTIONALLY ENCLOSED BY '"'
+    (nia, nombre, apellidos, fecha_nacimiento DATE "YYYY-MM-DD", email)
+    ```
+
+3. **Llig el resum del `.log`:**
+
+    ```text
+      18 Rows successfully loaded.
+       2 Rows not loaded due to data errors.
+    ```
+
+    {{< grafico tipo="barras" titulo="Resultat de la càrrega (exemple)" datos="Carregades=18;Rebutjades=2" unidad="files" >}}
+
+4. **Busca la causa de cada rebuig** en el `.log` i apunta-la:
+
+    | Línia del CSV | Error | Causa | Correcció en el CSV |
+    |:-:|---|---|---|
+    | 7 | ORA-01840 | Data `2008-13-02` (mes 13) | `2008-02-13` |
+    | 15 | ORA-00001 | NIA repetit | Posar el NIA correcte |
+
+5. **Torna a carregar només les files corregides** (el `.bad` ja conté només eixes files).
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -240,6 +366,40 @@ Necessites `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TAB
 #### Objectiu
 
 Transferir informació entre dos sistemes gestors diferents i comprovar que no es perd ni es deforma.
+
+#### Pas a pas: moure dades entre gestors
+
+{{% steps %}}
+
+1. **Mira el recorregut:**
+
+    ```mermaid
+    flowchart LR
+      O[(Oracle: ALUMNO)] -->|SQLcl SET SQLFORMAT CSV| C[alumno.csv]
+      C -->|psql \copy| P[(PostgreSQL: alumno)]
+    ```
+
+2. **Traduïx els tipus** abans de crear la taula de destinació:
+
+    | Oracle | PostgreSQL |
+    |---|---|
+    | `VARCHAR2(80)` | `VARCHAR(80)` |
+    | `NUMBER(6)` | `INTEGER` |
+    | `NUMBER(4,2)` | `NUMERIC(4,2)` |
+    | `DATE` | `DATE` (o `TIMESTAMP` si guarda l'hora) |
+    | `CHAR(1)` amb `'S'`/`'N'` | `BOOLEAN` o `CHAR(1)` |
+
+3. **Exporta les dates en ISO** (`YYYY-MM-DD`): és el format que entenen tots els gestors.
+
+4. **Verifica amb les mateixes consultes en els dos costats:**
+
+    | Comprovació | Oracle | PostgreSQL |
+    |---|:-:|:-:|
+    | `SELECT COUNT(*) FROM alumno` | 60 | 60 |
+    | `SELECT MIN(fecha_nacimiento) FROM alumno` | 2001-03-14 | 2001-03-14 |
+    | `SELECT COUNT(*) FROM alumno WHERE email IS NULL` | 4 | 4 |
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -326,6 +486,39 @@ L'institut et demana que protegisques EduGest. Has de lliurar:
 `grep -q "successfully completed" edugest_exp.log || echo "ERROR: la còpia ha fallat"`.
 {{% /details %}}
 
+#### Pas a pas: un pla de còpies senzill
+
+{{% steps %}}
+
+1. **Aprén la regla 3-2-1:** 3 còpies de les dades, en 2 suports distints i 1 fora del centre.
+
+    ```mermaid
+    flowchart LR
+      BD[(Dades originals)] --> C1[Còpia 1: disc del servidor]
+      BD --> C2[Còpia 2: NAS del centre]
+      BD --> C3[Còpia 3: núvol o fora de l'edifici]
+    ```
+
+2. **Ompli el pla en una taula.** Exemple:
+
+    | Què | Tipus | Quan | On | Quant es guarda |
+    |---|---|---|---|---|
+    | Esquema EDUGEST | Data Pump complet | Cada nit (02:00) | NAS + núvol | 30 dies |
+    | Esquema EDUGEST | Data Pump complet | Cada diumenge | Disc extern | 12 setmanes |
+
+3. **Calcula el RPO i el RTO:**
+
+    | Concepte | Pregunta | Exemple |
+    |---|---|---|
+    | RPO | Quantes dades puc perdre com a màxim? | 24 hores (una còpia al dia) |
+    | RTO | Quant tarde a tornar a funcionar? | 1 hora |
+
+4. **Fes el simulacre i cronometra cada pas:**
+
+    {{< grafico tipo="barras" titulo="Temps de cada pas del simulacre (exemple)" datos="Detectar el problema=5;Localitzar la còpia=3;impdp=4;Comprovar recomptes=3" unidad="minuts" >}}
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -347,6 +540,21 @@ L'institut et demana que protegisques EduGest. Has de lliurar:
 3. **Guió d'importació** d'un fitxer d'alumnat nou amb control de rebutjats i un informe de la càrrega.
 4. **Transferència** de l'alumnat d'EduGest a PostgreSQL amb verificació de recomptes.
 5. **Taula d'errors** amb almenys cinc missatges que hages obtingut, la seua causa i la seua solució.
+
+#### Pas a pas: organitzar el lliurament
+
+| Apartat | Fitxer | Com comproves que funciona |
+|---|---|---|
+| Còpia i restauració | `docs/10-copias.md` | Restaurar en `EDUGEST_COPIA` i comparar recomptes |
+| Exportació | `export_grupo.sql` | Obrir el CSV i el JSON i comptar files |
+| Importació | `carga_alumnos.ctl` | Llegir el `.log`: files carregades i rebutjades |
+| Transferència | `oracle_a_postgres.sh` | Mateix `COUNT(*)` en els dos gestors |
+| Taula d'errors | `docs/10-copias.md` | Cinc errors reals amb causa i solució |
+
+```mermaid
+flowchart LR
+  A[Còpia] --> B[Exportar] --> C[Importar] --> D[Transferir] --> E[Documentar errors]
+```
 
 #### Comprovació
 

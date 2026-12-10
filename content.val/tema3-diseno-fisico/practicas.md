@@ -43,6 +43,53 @@ Una botiga en línia necessita guardar els seus **clients** i les seues **comand
 
 {{< diagrama src="chen-cliente-pedido.svg" caption="Diagrama de Chen de la relació 1:N entre CLIENTE i PEDIDO" >}}
 
+#### Pas a pas: abans de començar
+
+{{% steps %}}
+
+1. **Mira l'ordre en què cal crear i esborrar les taules.** La taula pare (la que és referenciada) va primer en crear i última en esborrar:
+
+    ```mermaid
+    flowchart LR
+      subgraph Crear
+        C1[CLIENTE] --> C2[PEDIDO]
+      end
+      subgraph Esborrar
+        B1[PEDIDO] --> B2[CLIENTE]
+      end
+    ```
+
+2. **Llig una taula creada com si fora una fitxa.** Exemple de `DESC cliente`:
+
+    | Name | Null? | Type |
+    |---|---|---|
+    | ID_CLIENTE | NOT NULL | NUMBER(6) |
+    | NOMBRE | NOT NULL | VARCHAR2(80) |
+    | EMAIL | | VARCHAR2(120) |
+
+    `NOT NULL` apareix en la clau primària i en les columnes obligatòries.
+
+3. **Relaciona cada error amb la seua restricció** abans d'executar el pas 6. Exemple resolt:
+
+    ```sql
+    INSERT INTO pedido (id_pedido, id_cliente, importe, estado)
+    VALUES (900, 1, -5, 'NUEVO');
+    ```
+
+    ```text
+    ORA-02290: check constraint (PRACTICAS.CK_PEDIDO_IMPORTE) violated
+    ```
+
+    | Què intentava | Quina regla trenca | Restricció |
+    |---|---|---|
+    | Import negatiu | L'import és major que 0 | `CK_PEDIDO_IMPORTE` |
+
+4. **Agrupa els errors per família.** En acabar tindràs alguna cosa així:
+
+    {{< grafico tipo="barras" titulo="Errors provocats en la pràctica, per família" datos="Clau repetida (ORA-00001)=2;Nul prohibit (ORA-01400)=1;CHECK (ORA-02290)=2;Clau aliena (ORA-02291/02292/02449)=3" unidad="errors" >}}
+
+{{% /steps %}}
+
 #### Desenvolupament
 
 {{% steps %}}
@@ -326,6 +373,53 @@ CREATE TABLE administrativo (
 > [!TIP]
 > **Truc professional per a garantir una jerarquia disjunta només amb restriccions.** El discriminador `tipo` es repetix en cada subclasse amb un `CHECK` de valor fix, i la clau aliena és composta (id, tipo). Així, un empleat de tipus `'ADM'` no pot aparéixer en `PROGRAMADOR`: la clau aliena (id, 'PRO') no trobaria la seua fila. Allò que **no** garantix és que la jerarquia siga **total** (que tot empleat estiga en alguna subclasse).
 
+#### Pas a pas: un exemple resolt
+
+Passem al DDL d'Oracle la taula `COPIA` de la ludoteca (pràctiques 2.1 i 2.15): COPIA(<u>*cod_juego*, num_copia</u>, estado).
+
+{{% steps %}}
+
+1. **Tria el tipus de cada columna** mirant què guarda:
+
+    | Columna | Què guarda | Tipus Oracle |
+    |---|---|---|
+    | cod_juego | Codi de fins a 10 lletres | `VARCHAR2(10)` |
+    | num_copia | Número xicotet (1, 2, 3…) | `NUMBER(3)` |
+    | estado | Una de tres paraules | `VARCHAR2(10)` + `CHECK` |
+
+2. **Escriu la taula amb les restriccions amb nom:**
+
+    ```sql
+    CREATE TABLE copia (
+      cod_juego  VARCHAR2(10) NOT NULL,
+      num_copia  NUMBER(3)    NOT NULL,
+      estado     VARCHAR2(10) DEFAULT 'NUEVA' NOT NULL,
+      CONSTRAINT pk_copia        PRIMARY KEY (cod_juego, num_copia),
+      CONSTRAINT fk_copia_juego  FOREIGN KEY (cod_juego) REFERENCES juego (cod_juego),
+      CONSTRAINT ck_copia_estado CHECK (estado IN ('NUEVA', 'USADA', 'DETERIORADA')),
+      CONSTRAINT ck_copia_num    CHECK (num_copia > 0)
+    );
+    ```
+
+3. **Comprova cada línia amb el diagrama:**
+
+    | En el diagrama | En el DDL |
+    |---|---|
+    | Entitat feble de JUEGO | PK composta + FK a JUEGO |
+    | Discriminador `num_copia` | Segona columna de la PK |
+    | Atribut `estado` | Columna amb `DEFAULT` i `CHECK` |
+
+4. **Traduïx els tipus d'altres gestors** quan copies un exemple d'Internet:
+
+    | MySQL / SQL estàndard | Oracle |
+    |---|---|
+    | `INT`, `DECIMAL(8,2)` | `NUMBER(10)`, `NUMBER(8,2)` |
+    | `VARCHAR(50)` | `VARCHAR2(50)` |
+    | `BOOLEAN` | `BOOLEAN` (des de 23ai) o `CHAR(1)` + `CHECK` |
+    | `AUTO_INCREMENT` | `GENERATED AS IDENTITY` |
+
+{{% /steps %}}
+
 #### Comprovació
 
 Prova la jerarquia:
@@ -356,6 +450,46 @@ Construir un script de creació professional (relanzable, ordenat i comentat) i 
 Implementem l'esquema relacional de la biblioteca de la [pràctica 2.15](/tema2-diseno-logico/relacional-practicas#pràctica-215--biblioteca-de-ler-a-les-taules).
 
 {{< diagrama src="chen-biblioteca.svg" caption="Diagrama de Chen de la biblioteca" >}}
+
+#### Pas a pas: l'estructura d'un script rellançable
+
+{{% steps %}}
+
+1. **Mira l'esquelet complet** de l'script. Cada bloc té una funció:
+
+    ```mermaid
+    flowchart TD
+      A[Capçalera: autor, data, què fa] --> B[SPOOL i SET ECHO ON]
+      B --> C[Neteja: DROP en ordre invers]
+      C --> D[Taules sense dependències]
+      D --> E[Taules dependents]
+      E --> F[COMMENT ON]
+      F --> G[SPOOL OFF]
+    ```
+
+2. **Escriu la neteja perquè no falle la primera vegada.** Des d'Oracle 23ai existix `IF EXISTS`:
+
+    ```sql
+    DROP TABLE IF EXISTS prestamo PURGE;
+    DROP TABLE IF EXISTS ejemplar PURGE;
+    DROP TABLE IF EXISTS libro    PURGE;
+    ```
+
+3. **Executa l'script dues vegades seguides.** Si la segona vegada no dona cap error, és rellançable. ✓
+
+4. **Escriu cada prova amb el seu resultat esperat.** Exemple de tres files de la bateria:
+
+    | # | Sentència | Resultat esperat | Resultat obtingut |
+    |:-:|---|---|---|
+    | 1 | Inserir un llibre correcte | `1 row inserted` | |
+    | 2 | Inserir un préstec amb data límit anterior a l'eixida | `ORA-02290` (CK) | |
+    | 3 | Esborrar un llibre amb exemplars | `ORA-02292` (FK) | |
+
+5. **Compta quantes proves passen.** L'objectiu és que el gràfic tinga una sola barra plena:
+
+    {{< grafico tipo="barras" titulo="Resultat de la bateria (exemple)" datos="Passen=14;Fallen=0" unidad="proves" >}}
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -521,6 +655,42 @@ Per a cada cas: decidix taules, tipus, claus primàries i alienes, restriccions 
 
 **6. Personal d'un centre.** Tot membre del personal és professor o tècnic, mai tots dos. Un professor té especialitat; un tècnic, àrea de suport. Usa la tècnica del cas D de la pràctica 3.2.
 
+#### Pas a pas: el mètode per a cada cas
+
+{{% steps %}}
+
+1. **Llig la regla i decidix quina restricció la implementa.** Exemple resolt: *«Un empleat no pot cobrar més de 5000 € i la seua data de baixa, si existix, és posterior a la d'alta.»*
+
+    | Part de la regla | Restricció |
+    |---|---|
+    | No més de 5000 € | `CHECK (sueldo <= 5000)` |
+    | Data de baixa posterior a la d'alta | `CHECK (fecha_baja > fecha_alta)` |
+    | «si existix» | No cal res: un `CHECK` accepta els `NULL` |
+
+2. **Escriu el DDL:**
+
+    ```sql
+    CREATE TABLE empleado (
+      id_empleado NUMBER(6)    CONSTRAINT pk_empleado PRIMARY KEY,
+      sueldo      NUMBER(7,2)  NOT NULL CONSTRAINT ck_emp_sueldo CHECK (sueldo <= 5000),
+      fecha_alta  DATE         NOT NULL,
+      fecha_baja  DATE,
+      CONSTRAINT ck_emp_fechas CHECK (fecha_baja > fecha_alta)
+    );
+    ```
+
+3. **Prova amb una fila bona i una roïna** de cada regla:
+
+    | Fila | Ha d'entrar? | Entra? |
+    |---|:-:|:-:|
+    | sou 1800, sense baixa | Sí | ✓ |
+    | sou 6000 | No | ✗ `CK_EMP_SUELDO` |
+    | baixa anterior a l'alta | No | ✗ `CK_EMP_FECHAS` |
+
+4. **Repetix els tres passos amb els sis casos** de l'enunciat.
+
+{{% /steps %}}
+
 #### Comprovació
 
 {{% comprobacion %}}
@@ -569,6 +739,44 @@ Per a cada canvi, escriu la sentència i comprova el resultat amb `DESC` o amb e
 > [!WARNING]
 > - `ORA-01758: table must be empty to add mandatory (NOT NULL) column` si afegixes una columna `NOT NULL` sense `DEFAULT` a una taula amb files.
 > - `ORA-01441: cannot decrease column length because some value is too big` si reduïxes un `VARCHAR2` per davall del valor més llarg guardat.
+#### Pas a pas: un canvi de cada tipus
+
+{{% steps %}}
+
+1. **Mira la taula abans i després de cada `ALTER`.** Exemple amb una taula `producto`:
+
+    | Canvi | Sentència | Columnes després |
+    |---|---|---|
+    | Inici | — | id, nombre |
+    | Afegir | `ALTER TABLE producto ADD (precio NUMBER(8,2));` | id, nombre, precio |
+    | Modificar | `ALTER TABLE producto MODIFY (nombre VARCHAR2(150));` | id, nombre (més llarg), precio |
+    | Canviar el nom | `ALTER TABLE producto RENAME COLUMN precio TO pvp;` | id, nombre, pvp |
+    | Esborrar | `ALTER TABLE producto DROP COLUMN pvp;` | id, nombre |
+
+2. **Afegir una columna obligatòria a una taula amb files** necessita un valor per a les que ja existixen:
+
+    ```sql
+    ALTER TABLE producto ADD (activo CHAR(1) DEFAULT 'S' NOT NULL);
+    ```
+
+3. **Canviar un `CHECK` són dos passos:** s'esborra i es torna a crear.
+
+    ```sql
+    ALTER TABLE pedido DROP CONSTRAINT ck_pedido_estado;
+    ALTER TABLE pedido ADD CONSTRAINT ck_pedido_estado
+      CHECK (estado IN ('NUEVO', 'ENVIADO', 'ENTREGADO', 'DEVUELTO'));
+    ```
+
+4. **Recupera una taula esborrada** des de la paperera:
+
+    ```mermaid
+    flowchart LR
+      A[DROP TABLE pedido] --> B[(Paperera)] -->|FLASHBACK TABLE pedido TO BEFORE DROP| C[Taula recuperada]
+      A2[DROP TABLE pedido PURGE] --> X[Esborrada per sempre]
+    ```
+
+{{% /steps %}}
+
 
 ---
 
@@ -583,6 +791,44 @@ Revisar les estructures d'accés de l'esquema de referència d'EduGest i crear u
 #### Requisits
 
 Carrega l'esquema de referència: executa [els scripts del projecte](/guia/proyecto-edugest#4-scripts-descarregables) 00, 01 i 02.
+
+#### Pas a pas: per què ajuda un índex
+
+{{% steps %}}
+
+1. **Imagina la busca sense índex.** Per a trobar «García» en una taula de 10 000 alumnes guardada en 250 blocs, Oracle ha de llegir **tots** els blocs. Amb un índex, en llig uns pocs:
+
+    {{< grafico tipo="barras" titulo="Blocs llegits per a buscar un cognom (model simplificat)" datos="Sense índex=250;Amb índex=4" unidad="blocs" log="true" >}}
+
+2. **Crea l'índex i comprova'l en el diccionari:**
+
+    ```sql
+    CREATE INDEX ix_alumno_apellidos ON alumno (apellido1, apellido2);
+
+    SELECT index_name, column_name, column_position
+    FROM   user_ind_columns
+    WHERE  table_name = 'ALUMNO';
+    ```
+
+    | INDEX_NAME | COLUMN_NAME | COLUMN_POSITION |
+    |---|---|:-:|
+    | PK_ALUMNO | ID_ALUMNO | 1 |
+    | IX_ALUMNO_APELLIDOS | APELLIDO1 | 1 |
+    | IX_ALUMNO_APELLIDOS | APELLIDO2 | 2 |
+
+3. **Crea una seqüència i demana números:**
+
+    ```sql
+    CREATE SEQUENCE seq_certificado START WITH 1000 INCREMENT BY 1;
+
+    SELECT seq_certificado.NEXTVAL FROM dual;   -- 1000
+    SELECT seq_certificado.NEXTVAL FROM dual;   -- 1001
+    SELECT seq_certificado.CURRVAL FROM dual;   -- 1001 (no avança)
+    ```
+
+4. **Recorda quan no convé un índex:** taules molt xicotetes, columnes amb pocs valors distints (com `S`/`N`) i taules que canvien molt més del que es consulten.
+
+{{% /steps %}}
 
 #### Desenvolupament
 
@@ -669,6 +915,33 @@ ALTER TABLE socio ADD COLUMN email VARCHAR2(100);
 {{% details title="Pista: categories d'errors que has de trobar" %}}
 Sintaxi d'un altre SGBD (2), ordre de creació (1), coma oblidada (1), `CHECK` no permés en Oracle (1), precisió numèrica insuficient (1), tipus inadequat per a un identificador de persona (1), atribut derivat (1), clau primària incorrecta (1), restriccions sense nom (totes).
 {{% /details %}}
+#### Pas a pas: com depurar sense perdre't
+
+{{% steps %}}
+
+1. **Executa l'script amb `SET ECHO ON` i `SPOOL`** per a veure quina sentència provoca cada error.
+
+2. **Arregla només el primer error i torna a executar.** Molts errors són conseqüència del primer (si no es crea una taula, fallen totes les que la referencien).
+
+    ```mermaid
+    flowchart LR
+      A[Executar] --> B{Errors?}
+      B -->|Sí| C[Llegir el primer] --> D[Corregir] --> A
+      B -->|No| E[Fet]
+    ```
+
+3. **Porta un registre d'errors.** Exemple de les primeres files:
+
+    | Línia | Error | Causa | Correcció |
+    |:-:|---|---|---|
+    | 12 | `ORA-00907: missing right parenthesis` | Falta un parèntesi en el `CHECK` | Tancar el parèntesi |
+    | 20 | `ORA-00942: table or view does not exist` | La taula pare es crea després | Canviar l'ordre |
+    | 31 | `ORA-02270: no matching unique or primary key` | La FK apunta a una columna que no és clau | Apuntar a la PK |
+
+4. **Busca també els errors que no donen error:** un tipus mal triat (`NUMBER(2)` per a un preu) o un `CHECK` que permet valors impossibles.
+
+{{% /steps %}}
+
 
 ---
 
@@ -683,6 +956,36 @@ Sintaxi d'un altre SGBD (2), ordre de creació (1), coma oblidada (1), `CHECK` n
 3. **Restriccions implementables amb DDL.** Del teu catàleg de restriccions (tema 2), implementa totes les que es puguen expressar amb `CHECK` o índexs únics basats en funció. Documenta les que no es poden plasmar amb DDL (RA2.i).
 4. **Índexs i seqüències.** Lliura `04_indices_secuencias.sql` (pràctica 3.6).
 5. **Diagrama.** Genera amb SQL Developer Data Modeler el diagrama relacional de l'esquema `EDUGEST` per enginyeria inversa i inclou-lo en la documentació.
+
+#### Pas a pas: com comparar el teu esquema amb el de referència
+
+{{% steps %}}
+
+1. **Carrega cada script en el seu usuari:** el teu en `EDUGEST_MIO` i el de referència en `EDUGEST`.
+2. **Llista les columnes dels dos esquemes** amb la mateixa consulta:
+
+    ```sql
+    SELECT table_name, column_name, data_type, nullable
+    FROM   all_tab_columns
+    WHERE  owner = 'EDUGEST_MIO'
+    ORDER  BY table_name, column_id;
+    ```
+
+3. **Posa les diferències en una taula** i justifica cadascuna:
+
+    | Taula | En el meu esquema | En el de referència | Justificació |
+    |---|---|---|---|
+    | ALUMNO | `email VARCHAR2(100)` | `email VARCHAR2(120)` | La meua longitud es queda curta per a alguns correus |
+
+4. **Compta les restriccions de cada tipus** per a veure si te'n falta alguna:
+
+    ```sql
+    SELECT constraint_type, COUNT(*)
+    FROM   user_constraints
+    GROUP  BY constraint_type;
+    ```
+
+{{% /steps %}}
 
 #### Comprovació
 
