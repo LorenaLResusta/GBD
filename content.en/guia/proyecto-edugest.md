@@ -52,7 +52,74 @@ The following diagram is the **reference solution**, published when unit 2 ends.
 
 {{% details title="See the reference solution diagram (do not open it until you finish unit 2)" %}}
 
-{{< diagrama src="en/edugest-reference.svg" caption="EduGest: reference E/R model in the notation of these notes" >}}
+```mermaid
+erDiagram
+    DEPARTMENT ||--|{ TEACHER : "groups"
+    DEPARTMENT |o--o| TEACHER : "is head of"
+    PROGRAMME ||--|{ MODULE : "is made up of"
+    PROGRAMME ||--o{ STUDENT_GROUP : "organises"
+    TEACHER |o--o| STUDENT_GROUP : "tutors"
+    STUDENT_GROUP |o--o{ STUDENT : "belongs to"
+    STUDENT ||--o{ ENROLMENT : "makes"
+    MODULE ||--o{ ENROLMENT : "is the subject of"
+    ENROLMENT ||--o{ ABSENCE : "accumulates"
+    TEACHER ||--o{ TEACHES : "teaches"
+    MODULE ||--o{ TEACHES : "is taught in"
+    STUDENT_GROUP ||--o{ TEACHES : "receives"
+
+    DEPARTMENT {
+        number department_id PK
+        varchar name UK
+        number head_id FK
+    }
+    TEACHER {
+        number teacher_id PK
+        char id_card UK
+        varchar email UK
+        date start_date
+        number department_id FK
+    }
+    PROGRAMME {
+        varchar programme_code PK
+        varchar programme_level
+    }
+    MODULE {
+        number module_id PK
+        char code
+        varchar programme_code FK
+        number course_year
+    }
+    STUDENT_GROUP {
+        varchar group_code PK
+        char shift
+        number tutor_id FK
+    }
+    STUDENT {
+        number student_id PK
+        char student_number UK
+        char id_card UK
+        varchar group_code FK
+    }
+    ENROLMENT {
+        number enrolment_id PK
+        number student_id FK
+        number module_id FK
+        char academic_year
+        number final_mark
+    }
+    TEACHES {
+        number module_id PK
+        varchar group_code PK
+        char academic_year PK
+        number teacher_id FK
+    }
+    ABSENCE {
+        number absence_id PK
+        number enrolment_id FK
+        date absence_date
+        char justified
+    }
+```
 
 **Relational schema** in the class notation (PK = primary key, FK = foreign key, NN = not null, UQ = unique):
 
