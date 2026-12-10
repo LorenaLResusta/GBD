@@ -1,0 +1,26 @@
+{
+ "guia/entorno/": {
+  "2-oracle-ai-database-26ai-free-en-un-contenedor": "2-oracle-ai-database-26ai-free-in-a-container"
+ },
+ "tema1-introduccion/teoria/": {
+  "71-control-de-acceso-autenticación-y-cifrado": "71-access-control-authentication-and-encryption",
+  "72-gestión-segura-de-las-contraseñas-hashing-y-sal": "72-storing-passwords-securely-hashing-and-salt"
+ },
+ "tema2-diseno-logico/er-teoria/": {
+  "2-el-modelo-conceptual-entidad-relación-er": "2-the-entity-relationship-er-conceptual-model"
+ },
+ "tema2-diseno-logico/normalizacion-teoria/": {
+  "1-por-qué-normalizar-las-anomalías": "1-why-normalise-anomalies"
+ },
+ "tema3-diseno-fisico/teoria/": {
+  "14-usuario-y-esquema": "14-user-and-schema",
+  "5-restricciones-de-integridad": "5-integrity-constraints",
+  "8-índices": "8-indexes"
+ },
+ "tema5-modificacion/dml-teoria/": {
+  "6-transacciones-y-propiedades-acid": "6-transactions-and-acid-properties"
+ },
+ "tema5-modificacion/guiones-teoria/": {
+  "1-programar-dentro-del-servidor": "1-programming-inside-the-server"
+ }
+}

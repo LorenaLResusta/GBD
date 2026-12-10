@@ -23,6 +23,14 @@ defaultContentLanguage = "es"
     locale = "ca-valencia"
     copyright = "Apunts del mòdul 0372 Gestió de Bases de dades · Curs 2026/27"
 
+  [languages.en]
+    label = "English"
+    weight = 3
+    contentDir = "content.en"
+    title = "Database Management · 1st year ASIR"
+    locale = "en-gb"
+    copyright = "Notes for vocational module 0372 Database Management · Academic year 2026/27"
+
 [markup]
   [markup.goldmark.renderer]
     # Necesario para los bloques HTML de los shortcodes interactivos
@@ -51,7 +59,6 @@ defaultContentLanguage = "es"
   # Resuelve las imágenes "images/x.svg" desde assets/images
   BookPortableLinks = 'warning'
   BookDateFormat = '02/01/2006'
-  BookRepo = 'https://github.com/lorenalresusta/GBD'
 
 [languages.es.menus]
   [[languages.es.menus.after]]
@@ -78,6 +85,20 @@ defaultContentLanguage = "es"
     weight = 30
   [[languages.val.menus.after]]
     name = "Documentació de PostgreSQL"
+    url = "https://www.postgresql.org/docs/"
+    weight = 40
+
+[languages.en.menus]
+  [[languages.en.menus.after]]
+    name = "RD 1629/2009 (BOE, Spanish)"
+    url = "https://www.boe.es/eli/es/rd/2009/10/30/1629"
+    weight = 20
+  [[languages.en.menus.after]]
+    name = "Oracle 26ai documentation"
+    url = "https://docs.oracle.com/en/database/oracle/oracle-database/26/"
+    weight = 30
+  [[languages.en.menus.after]]
+    name = "PostgreSQL documentation"
     url = "https://www.postgresql.org/docs/"
     weight = 40
 

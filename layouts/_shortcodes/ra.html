@@ -4,7 +4,7 @@
   Uso:  {{< ra "RA6:a,b,c" "RA2:b,d" >}}
         {{< ra "RA1" >}}            (todos los CE del RA)
 */ -}}
-{{- $cur := cond (eq site.Language.Lang "val") site.Data.curriculo_val site.Data.curriculo -}}
+{{- $cur := index site.Data (printf "curriculo_%s" site.Language.Lang) | default site.Data.curriculo -}}
 <div class="bd-ra">
   <div class="bd-ra-head">{{ i18n "ra_head" }}</div>
   {{- range .Params -}}
