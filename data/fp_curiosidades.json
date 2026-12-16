@@ -1,0 +1,100 @@
+{
+ "paginas": {
+  "tema1-introduccion/teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "El modelo relacional cabe en 11 páginas",
+    "texto": "En 1970 Edgar F. Codd, investigador de IBM, publicó «A Relational Model of Data for Large Shared Data Banks». MySQL, PostgreSQL, Oracle o SQL Server siguen hoy esa idea de guardar los datos en tablas relacionadas.",
+    "fuente": "Wikipedia · Modelo relacional",
+    "url": "https://es.wikipedia.org/wiki/Modelo_relacional"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "La base de datos que llevas en el bolsillo",
+    "texto": "SQLite está dentro de cada teléfono Android e iPhone, de los navegadores y de muchas aplicaciones de escritorio. Sus autores estiman que hay más de un billón de bases de datos SQLite en uso: probablemente es el motor más desplegado del mundo.",
+    "fuente": "sqlite.org · Most Widely Deployed",
+    "url": "https://www.sqlite.org/mostdeployed.html"
+   }
+  ],
+  "tema2-diseno-logico/er-teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "El diagrama E/R tiene autor y fecha",
+    "texto": "Peter Chen presentó el modelo entidad-relación en 1976 en el artículo «The Entity-Relationship Model: Toward a Unified View of Data». Medio siglo después seguimos dibujando entidades, atributos y relaciones casi igual.",
+    "fuente": "Wikipedia · Modelo entidad-relación",
+    "url": "https://es.wikipedia.org/wiki/Modelo_entidad-relaci%C3%B3n"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "Apellidarse «Null»",
+    "texto": "Personas que se apellidan Null cuentan que muchos formularios rechazan su nombre o lo guardan como vacío, porque el programa confunde el texto «Null» con el valor NULL. Un buen diseño distingue siempre «dato desconocido» de un texto cualquiera.",
+    "fuente": "Wired · Hello, I'm Mr. Null",
+    "url": "https://www.wired.com/2015/11/null/"
+   }
+  ],
+  "tema3-diseno-fisico/teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "La letra del DNI es una comprobación",
+    "texto": "La letra del NIF no es aleatoria: se divide el número entre 23 y el resto indica la letra en la tabla TRWAGMYFPDXBNJZSQVHLCKE. Es un ejemplo perfecto de restricción CHECK o de dominio que puedes validar en la propia base de datos.",
+    "fuente": "Ministerio del Interior · Dígito de control del NIF",
+    "url": "https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/tramites-y-gestiones/dni/calculo-del-digito-de-control-del-nif-nie/"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "El «utf8» de MySQL que no era UTF-8",
+    "texto": "Durante años el juego de caracteres utf8 de MySQL guardaba como mucho 3 bytes por carácter, así que los emojis 😀 hacían fallar los INSERT. La solución es utf8mb4, que desde MySQL 8.0 es el juego de caracteres por defecto.",
+    "fuente": "MySQL 8.0 Reference Manual · utf8mb4",
+    "url": "https://dev.mysql.com/doc/refman/8.0/en/charset-unicode-utf8mb4.html"
+   }
+  ],
+  "tema4-consultas/resumen-teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "SQL se llamaba SEQUEL",
+    "texto": "Donald Chamberlin y Raymond Boyce crearon en IBM (1974) el lenguaje SEQUEL, Structured English Query Language. Tuvieron que acortarlo a SQL porque «SEQUEL» era una marca registrada; por eso muchos aún lo pronuncian «síquel».",
+    "fuente": "Wikipedia · SQL",
+    "url": "https://es.wikipedia.org/wiki/SQL"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "Resolver un asesinato con SELECT",
+    "texto": "El Knight Lab de la Universidad Northwestern publica «SQL Murder Mystery»: una base de datos con testigos, coches y gimnasios donde solo encuentras al culpable encadenando consultas con WHERE, JOIN y subconsultas. Es real, gratis y se juega en el navegador.",
+    "fuente": "Knight Lab · SQL Murder Mystery",
+    "url": "https://mystery.knightlab.com/"
+   }
+  ],
+  "tema5-modificacion/dml-teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "ACID tiene casi 45 años",
+    "texto": "Las siglas ACID (atomicidad, consistencia, aislamiento y durabilidad) las propusieron Andreas Reuter y Theo Härder en 1983. Son las cuatro promesas que hace una transacción cuando ejecutas un INSERT, UPDATE o DELETE.",
+    "fuente": "Wikipedia · ACID",
+    "url": "https://es.wikipedia.org/wiki/ACID"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "Genes renombrados por culpa de Excel",
+    "texto": "En 2020 el comité que nombra los genes humanos cambió 27 nombres, como SEPT1 o MARCH1, porque Excel los convertía solos en fechas al importar datos. Con una tabla con tipos bien definidos (VARCHAR frente a DATE) no habría pasado.",
+    "fuente": "The Register · Excel gene names",
+    "url": "https://www.theregister.com/2020/08/06/excel_gene_names/"
+   }
+  ],
+  "tema6-aseguramiento/teoria.md": [
+   {
+    "tipo": "sabias",
+    "titulo": "La contraseña más hackeada",
+    "texto": "El Centro Nacional de Ciberseguridad británico analizó cuentas filtradas en 2019: «123456» aparecía 23,2 millones de veces. Por eso los SGBD permiten exigir políticas de contraseñas y bloquear usuarios tras varios intentos.",
+    "fuente": "NCSC · Most hacked passwords revealed",
+    "url": "https://www.ncsc.gov.uk/news/most-hacked-passwords-revealed-as-uk-cyber-survey-exposes-gaps-in-online-security"
+   },
+   {
+    "tipo": "caso",
+    "titulo": "Toy Story 2 casi desaparece",
+    "texto": "En 1998 un comando de borrado lanzado por error en los servidores de Pixar eliminó la mayor parte de los ficheros de Toy Story 2, y las copias de seguridad no funcionaban. La película se salvó porque la directora técnica Galyn Susman tenía una copia en su ordenador de casa.",
+    "fuente": "Wikipedia · Toy Story 2",
+    "url": "https://en.wikipedia.org/wiki/Toy_Story_2"
+   }
+  ]
+ }
+}
