@@ -78,6 +78,31 @@ Todas tienen la misma causa: la tabla mezcla hechos sobre **varias cosas distint
 > [!IMPORTANT]
 > La redundancia **no** es solo un problema de espacio en disco. El problema grave es la **inconsistencia**: cuando un mismo dato está en varios sitios, tarde o temprano las copias dejan de coincidir.
 
+{{< animacion titulo="Una tabla con datos repetidos y cómo se descompone" alto="250" >}}
+nodos:
+  - {id: t1, x: 320, y: 70, t: "pedido(num, fecha, dni, nombre_cliente, producto, precio)", sub: "el cliente se repite en cada fila", w: 560, h: 60, c: 6}
+  - {id: an, x: 320, y: 140, t: "", forma: texto, w: 560, h: 20}
+  - {id: a, x: 160, y: 200, t: "cliente(dni, nombre)", sub: "1 fila por cliente", w: 220, h: 50, c: 1}
+  - {id: b, x: 480, y: 200, t: "pedido(num, fecha, dni, …)", sub: "referencia al cliente", w: 250, h: 50, c: 2}
+flechas:
+  - {id: f1, de: b, a: a}
+pasos:
+  - texto: "Todo en una sola tabla parece cómodo. Pero el nombre de Marta se guarda en **cada pedido suyo**."
+    mostrar: [t1, an]
+    cambiar: {an: "Marta aparece en 40 filas"}
+  - texto: "**Anomalía de modificación:** si Marta cambia de nombre, hay que cambiar 40 filas; si olvidas una, los datos se contradicen."
+    resaltar: [t1]
+    cambiar: {an: "UPDATE en 40 filas… ¿y si falla en la 23?"}
+  - texto: "**Anomalía de borrado:** si se borra su único pedido, **desaparece también Marta**. Y no puedes dar de alta un cliente sin pedidos."
+    cambiar: {an: "DELETE del pedido ⇒ el cliente se pierde"}
+  - texto: "Solución: separar. `cliente` guarda cada cliente **una vez**; `pedido` solo lleva su `dni`."
+    mostrar: [a, b, f1]
+    ocultar: [t1]
+    cambiar: {an: "Cada dato, en un único sitio"}
+    resaltar: [a, b]
+    viaje: [{de: a, a: b, t: "dni", c: 1}]
+{{< /animacion >}}
+
 ---
 
 ## 2. Dependencias funcionales

@@ -243,6 +243,32 @@ Las sesiones 4 y 5 se hacen con las [prácticas del tema](/tema2-diseno-logico/e
 
 {{< sesion n="6" h="1" tipo="t" >}}Restricciones avanzadas y jerarquías EER{{< /sesion >}}
 
+{{< animacion titulo="Del enunciado al esquema E/R" alto="230" >}}
+nodos:
+  - {id: enun, x: 320, y: 22, t: "«Un cliente hace varios pedidos; cada pedido es de un solo cliente»", forma: texto, w: 600, h: 22}
+  - {id: cli, x: 120, y: 120, t: "CLIENTE", sub: "dni · nombre · email", w: 150, h: 60, c: 1}
+  - {id: rel, x: 320, y: 120, t: "hace", forma: etiqueta, c: 5}
+  - {id: ped, x: 520, y: 120, t: "PEDIDO", sub: "número · fecha", w: 150, h: 60, c: 2}
+  - {id: c1, x: 215, y: 160, t: "1", forma: etiqueta, c: 4}
+  - {id: c2, x: 425, y: 160, t: "N", forma: etiqueta, c: 4}
+  - {id: not, x: 320, y: 205, t: "Cardinalidad 1:N", forma: texto, w: 240, h: 20}
+flechas:
+  - {id: f1, de: cli, a: rel, sin: true}
+  - {id: f2, de: rel, a: ped, sin: true}
+pasos:
+  - texto: "Partimos del enunciado: buscamos los **sustantivos** (posibles entidades) y los **verbos** (relaciones)."
+    mostrar: [enun]
+  - texto: "Los sustantivos importantes son **entidades**: `CLIENTE` y `PEDIDO`, cada una con sus atributos."
+    mostrar: [cli, ped]
+    resaltar: [cli, ped]
+  - texto: "El verbo une las entidades: la **relación** «hace»."
+    mostrar: [rel, f1, f2]
+    resaltar: [rel]
+  - texto: "Preguntamos en los dos sentidos. Un cliente → muchos pedidos (**N**); un pedido → un solo cliente (**1**). Es una relación **1:N**."
+    mostrar: [c1, c2, not]
+    resaltar: [c1, c2]
+{{< /animacion >}}
+
 ## 3. Restricciones Avanzadas sobre Relaciones
 
 En modelos conceptuales complejos donde existen múltiples relaciones cruzadas entre entidades, se pueden especificar restricciones semánticas avanzadas:

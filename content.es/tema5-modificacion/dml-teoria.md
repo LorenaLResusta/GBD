@@ -1310,6 +1310,35 @@ Una consulta que lleva minutos ejecutándose necesita ver los datos **tal como e
 
 {{< sesion n="9" h="1" tipo="t" >}}Concurrencia, bloqueos e interbloqueos{{< /sesion >}}
 
+{{< animacion titulo="Una transferencia: todo o nada" alto="230" >}}
+nodos:
+  - {id: a, x: 110, y: 100, t: "Cuenta A", sub: "saldo 500", forma: cilindro, w: 130, h: 80, c: 1}
+  - {id: b, x: 530, y: 100, t: "Cuenta B", sub: "saldo 100", forma: cilindro, w: 130, h: 80, c: 2}
+  - {id: tx, x: 320, y: 40, t: "BEGIN (transacción)", forma: etiqueta, c: 5}
+  - {id: mem, x: 320, y: 105, t: "", forma: texto, w: 260, h: 22}
+  - {id: res, x: 320, y: 190, t: "", forma: etiqueta, w: 110, h: 26, c: 3}
+flechas:
+  - {id: f1, de: a, a: b, sin: true, discont: true}
+pasos:
+  - texto: "Vas a mover 200 € de A a B. Son **dos** `UPDATE`, pero tienen que contar como **una sola operación**."
+    mostrar: [a, b, tx, f1]
+  - texto: "`UPDATE cuenta SET saldo = saldo - 200 WHERE id='A'`. El cambio es visible solo para ti; todavía **no es definitivo**."
+    cambiar: {a: {sub: "saldo 300 (sin confirmar)"}}
+    resaltar: [a]
+    viaje: [{de: a, a: mem, t: "-200", c: 6}]
+  - texto: "Antes del segundo `UPDATE`, falla la conexión (o una restricción). Sin transacción, A habría perdido 200 € y B no los habría recibido."
+    mostrar: [res, mem]
+    cambiar: {res: "¡fallo!", mem: "200 € en el aire"}
+    resaltar: [res]
+  - texto: "`ROLLBACK` deshace todo lo no confirmado: **A vuelve a 500**. Los datos nunca quedan a medias (atomicidad)."
+    cambiar: {a: {sub: "saldo 500"}, res: "ROLLBACK", mem: ""}
+    resaltar: [a]
+  - texto: "Repetimos sin fallos: los dos `UPDATE` y después `COMMIT`. Ahora los dos cambios se hacen **permanentes a la vez**."
+    cambiar: {a: {sub: "saldo 300"}, b: {sub: "saldo 300"}, res: "COMMIT"}
+    resaltar: [a, b]
+    viaje: [{de: a, a: b, t: "200 €", c: 3}]
+{{< /animacion >}}
+
 ## 8. Concurrencia y bloqueos
 
 En EduGest trabajan a la vez secretaría, el profesorado poniendo notas, los tutores registrando faltas y jefatura sacando informes. El criterio RA5.h pide **identificar los efectos de las distintas políticas de bloqueo**; el RA5.d, **adoptar medidas para mantener la integridad y la consistencia**. Las dos cosas se aprenden provocando los problemas a propósito.

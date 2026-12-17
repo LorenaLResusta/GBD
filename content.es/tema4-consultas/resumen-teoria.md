@@ -952,6 +952,41 @@ ORDER  BY g.cod_grupo, p.id_profesor;
 
 Un grupo sin tutor y siete profesores que no son tutores de ningún grupo. Sin el `WHERE`, la composición devolvería 13 filas: 5 parejas + 1 + 7.
 
+{{< animacion titulo="INNER JOIN frente a LEFT JOIN" alto="260" >}}
+nodos:
+  - {id: c1, x: 90, y: 70, t: "Ana", sub: "dni 1", w: 100, h: 36, c: 1}
+  - {id: c2, x: 90, y: 115, t: "Luis", sub: "dni 2", w: 100, h: 36, c: 1}
+  - {id: c3, x: 90, y: 160, t: "Marta", sub: "dni 3 (sin pedidos)", w: 100, h: 36, c: 1}
+  - {id: p1, x: 300, y: 70, t: "pedido 10", sub: "dni 1", w: 100, h: 36, c: 2}
+  - {id: p2, x: 300, y: 115, t: "pedido 11", sub: "dni 1", w: 100, h: 36, c: 2}
+  - {id: p3, x: 300, y: 160, t: "pedido 12", sub: "dni 2", w: 100, h: 36, c: 2}
+  - {id: r1, x: 540, y: 70, t: "Ana · pedido 10", w: 150, h: 30, c: 3}
+  - {id: r2, x: 540, y: 108, t: "Ana · pedido 11", w: 150, h: 30, c: 3}
+  - {id: r3, x: 540, y: 146, t: "Luis · pedido 12", w: 150, h: 30, c: 3}
+  - {id: r4, x: 540, y: 184, t: "Marta · NULL", w: 150, h: 30, c: 5}
+  - {id: tc, x: 90, y: 215, t: "cliente", forma: texto, w: 100, h: 20}
+  - {id: tp, x: 300, y: 215, t: "pedido", forma: texto, w: 100, h: 20}
+  - {id: tr, x: 540, y: 230, t: "", forma: texto, w: 200, h: 20}
+flechas:
+  - {id: f1, de: c1, a: p1, sin: true}
+  - {id: f2, de: c1, a: p2, sin: true}
+  - {id: f3, de: c2, a: p3, sin: true}
+pasos:
+  - texto: "Dos tablas: `cliente` y `pedido`. Marta todavía no ha comprado nada."
+    mostrar: [c1, c2, c3, p1, p2, p3, tc, tp]
+  - texto: "`ON cliente.dni = pedido.dni` empareja las filas que coinciden."
+    mostrar: [f1, f2, f3]
+    resaltar: [f1, f2, f3]
+  - texto: "**INNER JOIN** devuelve solo las filas que tienen pareja. **Marta desaparece** del resultado."
+    mostrar: [r1, r2, r3, tr]
+    cambiar: {tr: "INNER JOIN: 3 filas"}
+    resaltar: [r1, r2, r3]
+  - texto: "**LEFT JOIN** conserva todas las filas de la tabla de la izquierda: Marta sale con `NULL` en las columnas del pedido. Útil para encontrar clientes sin pedidos (`WHERE pedido.dni IS NULL`)."
+    mostrar: [r4]
+    cambiar: {tr: "LEFT JOIN: 4 filas"}
+    resaltar: [r4, c3]
+{{< /animacion >}}
+
 ## 5. Autocomposición y otras composiciones
 
 ### 5.1 Autocomposición (*self join*)

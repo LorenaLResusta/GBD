@@ -87,6 +87,36 @@ Para restaurar una incremental necesitas la completa y **todas** las incremental
 > [!IMPORTANT]
 > **3** copias de los datos, en **2** tipos de soporte distintos, con **1** copia fuera del lugar original. Y una cuarta regla de sentido común: **cifra** las copias que salgan de la organización, porque contienen datos personales.
 
+{{< animacion titulo="Copia completa, incremental y restauración" alto="240" >}}
+nodos:
+  - {id: bd, x: 90, y: 100, t: "Base de datos", sub: "en producción", forma: cilindro, w: 130, h: 80, c: 1}
+  - {id: c0, x: 270, y: 60, t: "Domingo", sub: "copia completa", w: 130, h: 44, c: 2}
+  - {id: c1, x: 270, y: 120, t: "Lunes", sub: "incremental", w: 130, h: 44, c: 3}
+  - {id: c2, x: 270, y: 180, t: "Martes", sub: "incremental", w: 130, h: 44, c: 3}
+  - {id: sto, x: 270, y: 20, t: "Almacén de copias (otro disco o sitio)", forma: texto, w: 300, h: 20}
+  - {id: rs, x: 520, y: 120, t: "Restaurar", sub: "martes por la tarde", w: 150, h: 60, c: 5}
+  - {id: bd2, x: 520, y: 200, t: "Base recuperada", forma: etiqueta, w: 150, h: 26, c: 2}
+flechas:
+  - {id: f1, de: c1, a: c0, sin: true, discont: true}
+  - {id: f2, de: c2, a: c1, sin: true, discont: true}
+pasos:
+  - texto: "Los datos son lo más valioso: hay que copiarlos **fuera** del servidor (otro disco, otro edificio o la nube)."
+    mostrar: [bd, sto]
+  - texto: "El domingo, una **copia completa**: todo lo que hay en la base de datos. Es grande y lenta, así que se hace pocas veces."
+    mostrar: [c0]
+    viaje: [{de: bd, a: c0, t: "todo", c: 2}]
+  - texto: "Lunes y martes, copias **incrementales**: solo guardan lo que ha cambiado desde la anterior. Rápidas y pequeñas."
+    mostrar: [c1, c2, f1, f2]
+    viaje: [{de: bd, a: c1, t: "cambios", c: 3}, {de: bd, a: c2, t: "cambios", c: 3, tras: 500}]
+  - texto: "El martes se estropea el disco. Para restaurar necesitas la completa **y todas las incrementales en orden**: domingo → lunes → martes."
+    mostrar: [rs]
+    resaltar: [c0, c1, c2]
+    viaje: [{de: c0, a: rs, t: "1º", c: 2}, {de: c1, a: rs, t: "2º", c: 3, tras: 600}, {de: c2, a: rs, t: "3º", c: 3, tras: 1200}]
+  - texto: "Resultado: base recuperada hasta la última copia. **Una copia que no has probado a restaurar no es una copia.**"
+    mostrar: [bd2]
+    resaltar: [bd2]
+{{< /animacion >}}
+
 ## 2. Herramientas de copia
 
 | Gestor | Herramienta | Tipo | Cuándo usarla |
