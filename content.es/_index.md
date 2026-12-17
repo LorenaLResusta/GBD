@@ -19,6 +19,19 @@ Apuntes del módulo profesional **0372. Gestión de bases de datos**, de **prime
 > Estos apuntes **no son un manual de SQL**. Están organizados para que alcances los resultados de aprendizaje oficiales del módulo. Recorren el ciclo de vida completo de una base de datos:
 > **análisis → modelo conceptual → modelo lógico → normalización → diseño físico → consultas → modificación → guiones → copias de seguridad, importación y exportación.**
 
+## Temas
+
+Cada tema tiene páginas de **teoría** (conceptos, ejemplos y autoevaluación) y de **prácticas** (prácticas guiadas, autónomas, retos y la tarea del proyecto EduGest), numeradas con el número del tema (práctica 4.3 = tema 4).
+
+<div class="bd-cards">
+  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemas de almacenamiento y SGBD</h3><p>Ficheros frente a bases de datos, arquitectura y funciones de un SGBD, y clasificación de los sistemas gestores.</p><div class="bd-card-links"><a href="tema1-introduccion/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Diseño lógico de bases de datos</h3><p>Modelo Entidad/Relación, modelo relacional y normalización.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Diseño físico (DDL)</h3><p>DDL en Oracle: tablas, tipos, restricciones, secuencias, índices y diccionario de datos.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultas</h3><p>SELECT, funciones de fila, agrupamiento, composiciones, subconsultas y plan de ejecución.</p><div class="bd-card-links"><a href="tema4-consultas/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificación de la información</h3><p>INSERT, UPDATE, DELETE, MERGE, transacciones, bloqueos, integridad y guiones de sentencias.</p><div class="bd-card-links"><a href="tema5-modificacion/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Aseguramiento de la información</h3><p>Copias de seguridad, importación y exportación de datos y transferencia entre gestores.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Ver el tema</a></div></div>
+</div>
+
 ## El ciclo de trabajo con una base de datos
 
 ```mermaid
@@ -64,19 +77,6 @@ El módulo se imparte con una carga de **160 horas de aula** (5 horas semanales,
 
 > [!CAUTION]
 > **Planificación provisional.** Las fechas proceden del calendario escolar provisional 2026/27 y no se han ajustado todavía al horario real de 1º ASIR. Cuando se fije el horario definitivo debe revisarse el archivo `data/planificacion.json` y la *temporalización* de cada tema; la tabla y el calendario se actualizan solos y la compilación falla si las horas de un tema dejan de sumar.
-
-## Temas
-
-Cada tema tiene páginas de **teoría** (conceptos, ejemplos y autoevaluación) y de **prácticas** (prácticas guiadas, autónomas, retos y la tarea del proyecto EduGest), numeradas con el número del tema (práctica 4.3 = tema 4).
-
-<div class="bd-cards">
-  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemas de almacenamiento y SGBD</h3><p>Ficheros frente a bases de datos, arquitectura y funciones de un SGBD, y clasificación de los sistemas gestores.</p><div class="bd-card-links"><a href="tema1-introduccion/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Diseño lógico de bases de datos</h3><p>Modelo Entidad/Relación, modelo relacional y normalización.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Diseño físico (DDL)</h3><p>DDL en Oracle: tablas, tipos, restricciones, secuencias, índices y diccionario de datos.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultas</h3><p>SELECT, funciones de fila, agrupamiento, composiciones, subconsultas y plan de ejecución.</p><div class="bd-card-links"><a href="tema4-consultas/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificación de la información</h3><p>INSERT, UPDATE, DELETE, MERGE, transacciones, bloqueos, integridad y guiones de sentencias.</p><div class="bd-card-links"><a href="tema5-modificacion/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Aseguramiento de la información</h3><p>Copias de seguridad, importación y exportación de datos y transferencia entre gestores.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Ver el tema</a></div></div>
-</div>
 
 ## Cómo leer estos apuntes
 

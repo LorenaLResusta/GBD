@@ -22,6 +22,19 @@ Notes for the vocational module **0372. Database Management** (*Gestión de base
 > These notes are **not a SQL manual**. They are organised so that you reach the official learning outcomes of the module, and they follow the full life cycle of a database:
 > **analysis → conceptual model → logical model → normalisation → physical design → queries → modification → scripts → backups, import and export.**
 
+## Units
+
+Each unit has **theory** pages (concepts, examples and self-assessment) and **practicals** pages (guided, independent, challenges and the EduGest project task), numbered with the unit number (practical 4.3 = unit 4).
+
+<div class="bd-cards">
+  <div class="bd-card"><span class="bd-card-ra">LO1</span><h3>Unit 1 · Storage systems and DBMSs</h3><p>Files versus databases, the architecture and functions of a DBMS, and how management systems are classified.</p><div class="bd-card-links"><a href="tema1-introduccion/">Open the unit</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">LO2</span><h3>Unit 2 · Logical database design</h3><p>The entity/relationship model, the relational model and normalisation.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Open the unit</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">LO3</span><h3>Unit 3 · Physical design (DDL)</h3><p>DDL in Oracle: tables, types, constraints, sequences, indexes and the data dictionary.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Open the unit</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">LO4</span><h3>Unit 4 · Queries</h3><p>SELECT, row functions, grouping, joins, subqueries and execution plans.</p><div class="bd-card-links"><a href="tema4-consultas/">Open the unit</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">LO5</span><h3>Unit 5 · Modifying information</h3><p>INSERT, UPDATE, DELETE, MERGE, transactions, locks, integrity and scripts.</p><div class="bd-card-links"><a href="tema5-modificacion/">Open the unit</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">LO6</span><h3>Unit 6 · Information assurance</h3><p>Backups, importing and exporting data, and transfer between management systems.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Open the unit</a></div></div>
+</div>
+
 ## The database work cycle
 
 ```mermaid
@@ -67,19 +80,6 @@ The module has **160 classroom hours** (5 hours a week, one per teaching day) be
 
 > [!CAUTION]
 > **Provisional plan.** The dates come from the provisional 2026/27 school calendar and have not yet been adjusted to the real ASIR timetable. When the final timetable is set, `data/planificacion.json` and each unit's *schedule* must be reviewed; the table and calendar update themselves and the build fails if a unit's hours stop adding up.
-
-## Units
-
-Each unit has **theory** pages (concepts, examples and self-assessment) and **practicals** pages (guided, independent, challenges and the EduGest project task), numbered with the unit number (practical 4.3 = unit 4).
-
-<div class="bd-cards">
-  <div class="bd-card"><span class="bd-card-ra">LO1</span><h3>Unit 1 · Storage systems and DBMSs</h3><p>Files versus databases, the architecture and functions of a DBMS, and how management systems are classified.</p><div class="bd-card-links"><a href="tema1-introduccion/">Open the unit</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">LO2</span><h3>Unit 2 · Logical database design</h3><p>The entity/relationship model, the relational model and normalisation.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Open the unit</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">LO3</span><h3>Unit 3 · Physical design (DDL)</h3><p>DDL in Oracle: tables, types, constraints, sequences, indexes and the data dictionary.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Open the unit</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">LO4</span><h3>Unit 4 · Queries</h3><p>SELECT, row functions, grouping, joins, subqueries and execution plans.</p><div class="bd-card-links"><a href="tema4-consultas/">Open the unit</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">LO5</span><h3>Unit 5 · Modifying information</h3><p>INSERT, UPDATE, DELETE, MERGE, transactions, locks, integrity and scripts.</p><div class="bd-card-links"><a href="tema5-modificacion/">Open the unit</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">LO6</span><h3>Unit 6 · Information assurance</h3><p>Backups, importing and exporting data, and transfer between management systems.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Open the unit</a></div></div>
-</div>
 
 ## How to read these notes
 
