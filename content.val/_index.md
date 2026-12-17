@@ -19,6 +19,19 @@ Apunts del mòdul professional **0372. Gestió de bases de dades**, de **primer 
 > Estos apunts **no són un manual de SQL**. Estan organitzats perquè assolisques els resultats d'aprenentatge oficials del mòdul. Recorren el cicle de vida complet d'una base de dades:
 > **anàlisi → model conceptual → model lògic → normalització → disseny físic → consultes → modificació → guions → còpies de seguretat, importació i exportació.**
 
+## Temes
+
+Cada tema té pàgines de **teoria** (conceptes, exemples i autoavaluació) i de **pràctiques** (pràctiques guiades, autònomes, reptes i la tasca del projecte EduGest), numerades amb el número del tema (pràctica 4.3 = tema 4).
+
+<div class="bd-cards">
+  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemes d'emmagatzematge i SGBD</h3><p>Fitxers enfront de bases de dades, arquitectura i funcions d'un SGBD, i classificació dels sistemes gestors.</p><div class="bd-card-links"><a href="tema1-introduccion/">Veure el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Disseny lògic de bases de dades</h3><p>Model Entitat/Relació, model relacional i normalització.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Veure el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Disseny físic (DDL)</h3><p>DDL en Oracle: taules, tipus, restriccions, seqüències, índexs i diccionari de dades.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Veure el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultes</h3><p>SELECT, funcions de fila, agrupament, composicions, subconsultes i pla d'execució.</p><div class="bd-card-links"><a href="tema4-consultas/">Veure el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificació de la informació</h3><p>INSERT, UPDATE, DELETE, MERGE, transaccions, bloquejos, integritat i guions de sentències.</p><div class="bd-card-links"><a href="tema5-modificacion/">Veure el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Assegurament de la informació</h3><p>Còpies de seguretat, importació i exportació de dades i transferència entre gestors.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Veure el tema</a></div></div>
+</div>
+
 ## El cicle de treball amb una base de dades
 
 ```mermaid
@@ -64,19 +77,6 @@ El mòdul s'imparteix amb una càrrega de **160 hores d'aula** (5 hores setmanal
 
 > [!CAUTION]
 > **Planificació provisional.** Les dates procedixen del calendari escolar provisional 2026/27 i encara no s'han ajustat a l'horari real de 1r ASIR. Quan es fixe l'horari definitiu cal revisar l'arxiu `data/planificacion.json` i la *temporalització* de cada tema; la taula i el calendari s'actualitzen sols i la compilació falla si les hores d'un tema deixen de sumar.
-
-## Temes
-
-Cada tema té pàgines de **teoria** (conceptes, exemples i autoavaluació) i de **pràctiques** (pràctiques guiades, autònomes, reptes i la tasca del projecte EduGest), numerades amb el número del tema (pràctica 4.3 = tema 4).
-
-<div class="bd-cards">
-  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemes d'emmagatzematge i SGBD</h3><p>Fitxers enfront de bases de dades, arquitectura i funcions d'un SGBD, i classificació dels sistemes gestors.</p><div class="bd-card-links"><a href="tema1-introduccion/">Veure el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Disseny lògic de bases de dades</h3><p>Model Entitat/Relació, model relacional i normalització.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Veure el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Disseny físic (DDL)</h3><p>DDL en Oracle: taules, tipus, restriccions, seqüències, índexs i diccionari de dades.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Veure el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultes</h3><p>SELECT, funcions de fila, agrupament, composicions, subconsultes i pla d'execució.</p><div class="bd-card-links"><a href="tema4-consultas/">Veure el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificació de la informació</h3><p>INSERT, UPDATE, DELETE, MERGE, transaccions, bloquejos, integritat i guions de sentències.</p><div class="bd-card-links"><a href="tema5-modificacion/">Veure el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Assegurament de la informació</h3><p>Còpies de seguretat, importació i exportació de dades i transferència entre gestors.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Veure el tema</a></div></div>
-</div>
 
 ## Com llegir estos apunts
 
