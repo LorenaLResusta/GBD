@@ -10,7 +10,7 @@ bookToc: true
 
 Hasta aquí hemos **diseñado** (Tema 2), **implementado** la estructura (Tema 3) y **consultado** los datos (Tema 4). En este tema aprendemos a **modificar** el contenido de la base de datos: dar de alta, cambiar y borrar filas, cargar en una tabla el resultado de una consulta y fusionar datos que llegan de un fichero externo.
 
-Una consulta mal escrita devuelve un resultado incorrecto: se corrige y se vuelve a ejecutar. Una modificación mal escrita **destruye información real**, y el SGBD no pide confirmación. Por eso la segunda mitad del tema no trata de sentencias nuevas, sino de la red de seguridad que las rodea: la **transacción**. Una transacción permite agrupar varias modificaciones para que se apliquen **todas o ninguna**, deshacerlas si algo va mal y aislar nuestro trabajo del de las demás personas que están usando la base de datos en ese mismo momento.
+Una consulta mal escrita devuelve un resultado incorrecto: se corrige y se vuelve a ejecutar. Una modificación mal escrita **destruye información real**, y el {{< g "sgbd" "SGBD" >}} no pide confirmación. Por eso la segunda mitad del tema no trata de sentencias nuevas, sino de la red de seguridad que las rodea: la **transacción**. Una transacción permite agrupar varias modificaciones para que se apliquen **todas o ninguna**, deshacerlas si algo va mal y aislar nuestro trabajo del de las demás personas que están usando la base de datos en ese mismo momento.
 
 El tema reutiliza intensamente lo aprendido en el tema 4: dentro de un `UPDATE` o de un `DELETE` escribiremos las mismas composiciones y subconsultas que usábamos en el `SELECT`. Y prepara el tema 5, donde las modificaciones se agrupan en **guiones** repetibles.
 
@@ -23,13 +23,13 @@ Todos los ejemplos se ejecutan sobre el esquema de referencia **EDUGEST** cargad
 Al terminar este tema serás capaz de:
 
 - Identificar las herramientas y las sentencias que modifican el contenido de una base de datos.
-- Insertar, modificar y borrar filas con SQL comprobando siempre el número de filas afectadas.
+- Insertar, modificar y borrar filas con {{< g "sql" "SQL" >}} comprobando siempre el número de filas afectadas.
 - Escribir modificaciones cuyas condiciones y valores provienen de otras tablas mediante subconsultas.
 - Volcar en una tabla el resultado de una consulta y fusionar datos externos con `MERGE`.
-- Explicar qué es una transacción y las cuatro propiedades ACID sobre un caso real.
+- Explicar qué es una transacción y las cuatro propiedades {{< g "acid" "ACID" >}} sobre un caso real.
 - Confirmar y deshacer, total o parcialmente, los cambios de una transacción con `COMMIT`, `ROLLBACK` y `SAVEPOINT`.
-- Reconocer los problemas del acceso concurrente y los efectos de las políticas de bloqueo de Oracle.
-- Diagnosticar y prevenir esperas por bloqueo e interbloqueos.
+- Reconocer los problemas del acceso concurrente y los efectos de las políticas de {{< g "bloqueo" "bloqueo" >}} de {{< g "oracle" "Oracle" >}}.
+- Diagnosticar y prevenir esperas por bloqueo e {{< g "interbloqueo" "interbloqueos" >}}.
 
 ### Temporalización
 
@@ -67,7 +67,7 @@ autonomo:
 
 ### 1.1 El lenguaje de manipulación de datos
 
-El **DML** (*Data Manipulation Language*) es la parte de SQL que trabaja con el **contenido** de las tablas, no con su estructura:
+El **{{< g "dml" "DML" >}}** (*Data Manipulation Language*) es la parte de SQL que trabaja con el **contenido** de las tablas, no con su estructura:
 
 | Sentencia | Qué hace | Unidad |
 |---|---|---|
@@ -316,7 +316,7 @@ La cláusula `SELECT * FROM dual` es obligatoria: `INSERT ALL` es en realidad un
 
 ### 2.7 Recuperar la clave generada: `RETURNING … INTO`
 
-Cuando la clave primaria la genera Oracle, la aplicación necesita conocerla para insertar las filas hijas. La cláusula `RETURNING` devuelve valores de la fila recién insertada; requiere un contexto PL/SQL (una variable donde guardarlos), así que se usa desde un bloque o desde una variable de enlace del cliente:
+Cuando la {{< g "pk" "clave primaria" >}} la genera Oracle, la aplicación necesita conocerla para insertar las filas hijas. La cláusula `RETURNING` devuelve valores de la fila recién insertada; requiere un contexto PL/SQL (una variable donde guardarlos), así que se usa desde un bloque o desde una variable de enlace del cliente:
 
 {{< sgbd "Oracle 26ai" >}}
 
@@ -369,6 +369,8 @@ La alternativa artesanal (`SELECT MAX(id_alumno) FROM alumno`) **es incorrecta**
 ---
 
 {{< sesion n="3" h="2" tipo="t" >}}UPDATE, DELETE y TRUNCATE{{< /sesion >}}
+
+{{< practicas "tema5-modificacion/dml-teoria#2" >}}
 
 ## 3. Modificar filas: `UPDATE`
 
@@ -598,11 +600,13 @@ UPDATE grupo SET cod_grupo = '1DAM-A' WHERE cod_grupo = '1DAM';
 | `ORA-01722: invalid number` | Comparación o asignación entre texto y número |
 
 > [!IMPORTANT]
-> **Oracle no implementa `ON UPDATE CASCADE`.** En la definición de una clave ajena solo admite `ON DELETE CASCADE` y `ON DELETE SET NULL`. Si necesitas cambiar el valor de una clave primaria referenciada tienes tres opciones:
+> **Oracle no implementa `ON UPDATE CASCADE`.** En la definición de una {{< g "fk" "clave ajena" >}} solo admite `ON DELETE CASCADE` y `ON DELETE SET NULL`. Si necesitas cambiar el valor de una clave primaria referenciada tienes tres opciones:
 >
 > 1. **No necesitarlo**: usa claves primarias artificiales e inmutables (es lo que hace EduGest con `id_alumno`, `id_modulo` o `id_matricula`). Un identificador que nunca cambia no hay que propagarlo.
 > 2. Hacerlo **en una transacción** con la restricción declarada `DEFERRABLE INITIALLY DEFERRED` (§10): se actualiza el padre, se actualizan los hijos y la comprobación se aplaza al `COMMIT`.
 > 3. Desactivar la restricción (`ALTER TABLE ... DISABLE CONSTRAINT`), actualizar y volver a activarla. Es la opción menos recomendable: durante ese intervalo la base de datos admite datos inconsistentes, y el `ENABLE` fallará si queda alguna fila huérfana.
+
+{{< practicas "tema5-modificacion/dml-teoria#3" >}}
 
 ---
 
@@ -662,7 +666,7 @@ TRUNCATE TABLE matricula;
 -- ORA-02266: unique/primary keys in table referenced by enabled foreign keys
 ```
 
-El error aparece porque `FALTA_ASISTENCIA` tiene una clave ajena activa hacia `MATRICULA`. Para vaciarla habría que truncar primero la tabla hija, o desactivar la restricción:
+El error aparece porque `FALTA_ASISTENCIA` tiene una {{< g "fk" "clave ajena" >}} activa hacia `MATRICULA`. Para vaciarla habría que truncar primero la tabla hija, o desactivar la restricción:
 
 ```sql
 TRUNCATE TABLE falta_asistencia;   -- primero la hija
@@ -670,7 +674,7 @@ TRUNCATE TABLE matricula;          -- ahora sí
 ```
 
 > [!CAUTION]
-> `TRUNCATE` **no se puede deshacer**: es DDL y confirma la transacción en curso. Úsalo solo para vaciar tablas de trabajo, de carga o de prueba, nunca «porque va más rápido» en una tabla con datos reales. Y recuerda que, al ser DDL, también confirma cualquier `INSERT` o `UPDATE` que tuvieras pendiente (§6.4).
+> `TRUNCATE` **no se puede deshacer**: es {{< g "ddl" "DDL" >}} y confirma la transacción en curso. Úsalo solo para vaciar tablas de trabajo, de carga o de prueba, nunca «porque va más rápido» en una tabla con datos reales. Y recuerda que, al ser DDL, también confirma cualquier `INSERT` o `UPDATE` que tuvieras pendiente (§6.4).
 
 ### 4.4 Diferencias con `DROP`
 
@@ -814,11 +818,11 @@ WHERE  m.curso_academico = '2025-26';
 COMMIT;
 ```
 
-La clave primaria del histórico hace el proceso **seguro frente a repeticiones**: si alguien ejecuta el archivado dos veces, la segunda falla con `ORA-00001` en lugar de duplicar el curso entero. Incluye `cod_ciclo` porque el módulo `0484` existe en DAM y en DAW: sin él, dos filas distintas tendrían la misma clave.
+La {{< g "pk" "clave primaria" >}} del histórico hace el proceso **seguro frente a repeticiones**: si alguien ejecuta el archivado dos veces, la segunda falla con `ORA-00001` en lugar de duplicar el curso entero. Incluye `cod_ciclo` porque el módulo `0484` existe en DAM y en DAW: sin él, dos filas distintas tendrían la misma clave.
 
 ### 5.2 `CREATE TABLE … AS SELECT` (CTAS)
 
-Cuando la tabla destino **no existe todavía**, Oracle puede crearla y llenarla en una sola sentencia:
+Cuando la tabla destino **no existe todavía**, {{< g "oracle" "Oracle" >}} puede crearla y llenarla en una sola sentencia:
 
 ```sql
 -- Copia de seguridad rápida antes de un cambio delicado
@@ -878,7 +882,7 @@ SELECT * FROM resumen_modulo WHERE id_modulo BETWEEN 16 AND 19 ORDER BY id_modul
 
 ### 5.4 `MERGE`: insertar, actualizar o borrar en una sola sentencia
 
-`MERGE` (SQL estándar desde SQL:2003) resuelve el problema del **«inserta si no existe, actualiza si existe»**, conocido como *upsert*. Es la sentencia natural para **cargar datos que llegan de fuera**: un CSV de notas, un fichero de matrícula de la conselleria, una exportación de otra aplicación.
+`MERGE` ({{< g "sql" "SQL" >}} estándar desde SQL:2003) resuelve el problema del **«inserta si no existe, actualiza si existe»**, conocido como *upsert*. Es la sentencia natural para **cargar datos que llegan de fuera**: un CSV de notas, un fichero de matrícula de la conselleria, una exportación de otra aplicación.
 
 ```text
 MERGE INTO tabla_destino alias
@@ -1029,6 +1033,8 @@ WHEN NOT MATCHED THEN
 
 {{< sesion n="7" h="1" tipo="t" >}}Transacciones, ACID, COMMIT, ROLLBACK y SAVEPOINT{{< /sesion >}}
 
+{{< practicas "tema5-modificacion/dml-teoria#5" >}}
+
 ## 6. Transacciones y propiedades ACID
 
 ### 6.1 Qué problema resuelve una transacción
@@ -1081,7 +1087,7 @@ UPDATE plaza_grupo SET plazas_libres = plazas_libres - 1 WHERE cod_grupo = '1DAM
 Una **transacción** es una **unidad lógica de trabajo**: un conjunto de sentencias que se aplican **todas o ninguna**. Mientras no se confirme, los cambios son provisionales; cuando se confirma, pasan a formar parte permanente de la base de datos.
 
 {{% curiosidad titulo="De dónde sale la sigla ACID" %}}
-El acrónimo **ACID** lo acuñaron Theo Härder y Andreas Reuter en 1983. La teoría de las transacciones se debe en gran parte a Jim Gray, que recibió el Premio Turing en 1998 por este trabajo.
+El acrónimo **{{< g "acid" "ACID" >}}** lo acuñaron Theo Härder y Andreas Reuter en 1983. La teoría de las transacciones se debe en gran parte a Jim Gray, que recibió el Premio Turing en 1998 por este trabajo.
 {{% /curiosidad %}}
 
 ### 6.2 Las cuatro propiedades ACID
@@ -1153,11 +1159,11 @@ flowchart LR
 >
 > ```sql
 > UPDATE matricula SET nota_final = 10;      -- 143 filas, pendientes
-> CREATE TABLE prueba (x NUMBER);            -- COMMIT implícito: ¡ya está confirmado!
+> CREATE TABLE prueba (x NUMBER);            -- {{< g "commit" "COMMIT" >}} implícito: ¡ya está confirmado!
 > ROLLBACK;                                  -- no deshace nada
 > ```
 >
-> Un `CREATE TABLE`, un `TRUNCATE` o incluso un `COMMENT ON` en medio de un guion de datos convierte en permanente lo que creías provisional. **Nunca mezcles DDL y DML en la misma transacción.**
+> Un `CREATE TABLE`, un `TRUNCATE` o incluso un `COMMENT ON` en medio de un guion de datos convierte en permanente lo que creías provisional. **Nunca mezcles DDL y {{< g "dml" "DML" >}} en la misma transacción.**
 
 Y un último mecanismo que conviene conocer: la **autoconfirmación de la herramienta**. No es una característica de Oracle, sino del cliente: si está activada, el cliente lanza un `COMMIT` después de cada sentencia. Desactívala (§1.4).
 
@@ -1174,12 +1180,14 @@ Cuenta A: **1.000 €**. Cuenta B: **500 €**. Queremos mover 100 € de A a B.
 Antes del segundo `UPDATE` se cae la conexión o salta un error. Si no hubiera transacciones, se habrían perdido 100 €.
 {{% /etapa %}}
 {{% etapa titulo="3. `ROLLBACK`" %}}
-El SGBD deshace el primer `UPDATE`. A vuelve a **1.000 €** y B sigue en **500 €**: la suma total no cambia (atomicidad y consistencia).
+El {{< g "sgbd" "SGBD" >}} deshace el primer `UPDATE`. A vuelve a **1.000 €** y B sigue en **500 €**: la suma total no cambia (atomicidad y consistencia).
 {{% /etapa %}}
 {{% etapa titulo="4. El camino feliz" %}}
 Si el segundo `UPDATE` (B = 600 €) funciona, se ejecuta `COMMIT`: ambos cambios se confirman a la vez y son **permanentes** (durabilidad).
 {{% /etapa %}}
 {{% /paso-a-paso %}}
+
+{{< practicas "tema5-modificacion/dml-teoria#6" >}}
 
 ## 7. Control de la transacción: `COMMIT`, `ROLLBACK` y `SAVEPOINT`
 
@@ -1226,13 +1234,13 @@ Reglas de los puntos de guardado:
 - Volver a un punto **no lo destruye**: puedes retroceder a él varias veces. Los puntos creados **después** sí se descartan.
 - Si reutilizas un nombre, el nuevo punto sustituye al anterior.
 - `ROLLBACK TO SAVEPOINT s1` sobre un nombre que no existe da `ORA-01086: savepoint 's1' never established in this session or is invalid`.
-- Oracle **libera los bloqueos adquiridos después** del punto de guardado y **conserva los anteriores**. Pero una sesión que ya estaba esperando uno de esos bloqueos **sigue esperando** hasta que la transacción termine con `COMMIT` o `ROLLBACK`.
+- {{< g "oracle" "Oracle" >}} **libera los {{< g "bloqueo" "bloqueos" >}} adquiridos después** del punto de guardado y **conserva los anteriores**. Pero una sesión que ya estaba esperando uno de esos bloqueos **sigue esperando** hasta que la transacción termine con `COMMIT` o `ROLLBACK`.
 
 #### Laboratorio de transacciones y concurrencia
 
 Este simulador reproduce **dos sesiones de Oracle** (A y B) trabajando sobre dos matrículas reales de EduGest: la `10110` (nota 7) y la `10109` (nota 4,5). Ejecuta las sentencias por turnos y observa en todo momento tres cosas distintas: el **valor comprometido** en la base de datos, lo que **ve cada sesión** y **quién tiene bloqueada** cada fila.
 
-Empieza por el escenario **«SAVEPOINT y ROLLBACK parcial»** y sigue con **«Lectura consistente»**. Los escenarios de bloqueo e interbloqueo se explican en §8 y §9.
+Empieza por el escenario **«SAVEPOINT y ROLLBACK parcial»** y sigue con **«Lectura consistente»**. Los escenarios de bloqueo e {{< g "interbloqueo" "interbloqueo" >}} se explican en §8 y §9.
 
 {{< tx-lab >}}
 
@@ -1339,6 +1347,8 @@ pasos:
     viaje: [{de: a, a: b, t: "200 €", c: 3}]
 {{< /animacion >}}
 
+{{< practicas "tema5-modificacion/dml-teoria#7" >}}
+
 ## 8. Concurrencia y bloqueos
 
 En EduGest trabajan a la vez secretaría, el profesorado poniendo notas, los tutores registrando faltas y jefatura sacando informes. El criterio RA5.h pide **identificar los efectos de las distintas políticas de bloqueo**; el RA5.d, **adoptar medidas para mantener la integridad y la consistencia**. Las dos cosas se aprenden provocando los problemas a propósito.
@@ -1358,7 +1368,7 @@ Gracias a la consistencia de lectura multiversión, en Oracle las lecturas no bl
 
 ### 8.2 Qué permite Oracle: consistencia de lectura multiversión
 
-Oracle resuelve estos problemas de una forma distinta a la de otros SGBD: en lugar de bloquear a quien lee, **le reconstruye la versión que le corresponde**. De cada bloque modificado conserva, en el *tablespace* de *undo*, la información necesaria para reproducir su estado anterior.
+Oracle resuelve estos problemas de una forma distinta a la de otros {{< g "sgbd" "SGBD" >}}: en lugar de bloquear a quien lee, **le reconstruye la versión que le corresponde**. De cada bloque modificado conserva, en el *tablespace* de *undo*, la información necesaria para reproducir su estado anterior.
 
 Las dos consecuencias son el fundamento de todo lo que viene después:
 
@@ -1377,7 +1387,7 @@ Por eso una consulta que tarda cinco minutos devuelve un resultado **coherente**
 
 ### 8.3 Niveles de aislamiento
 
-El estándar SQL define cuatro niveles. Oracle implementa dos, más el modo de solo lectura:
+El estándar {{< g "sql" "SQL" >}} define cuatro niveles. Oracle implementa dos, más el modo de solo lectura:
 
 | Nivel | Lectura sucia | Lectura no repetible | Lectura fantasma | ¿En Oracle? |
 |---|---|---|---|---|
@@ -1404,7 +1414,7 @@ Con `SERIALIZABLE`, Oracle no hace esperar: **falla** y la aplicación debe rein
 Toda sentencia `INSERT`, `UPDATE`, `DELETE` o `MERGE` adquiere automáticamente:
 
 - un **bloqueo exclusivo de fila** (*TX row lock*) sobre cada fila que modifica, que se mantiene **hasta el `COMMIT` o el `ROLLBACK`**;
-- un **bloqueo de tabla compartido** (modo *row exclusive*), que no estorba a otras sentencias DML pero **impide el DDL** sobre esa tabla mientras la transacción viva.
+- un **bloqueo de tabla compartido** (modo *row exclusive*), que no estorba a otras sentencias {{< g "dml" "DML" >}} pero **impide el {{< g "ddl" "DDL" >}}** sobre esa tabla mientras la transacción viva.
 
 Oracle **no** escala los bloqueos de fila a bloqueos de tabla, y el número de filas bloqueadas no tiene límite práctico: la información del bloqueo se guarda en el propio bloque de datos.
 
@@ -1508,6 +1518,8 @@ WHERE  id_matricula = 10110 AND nota_final = 7;   -- 0 filas = conflicto
   answer: 2
   explain: "Es la **actualización perdida**: el segundo `UPDATE` pisa el primero porque calculó el valor nuevo con una lectura ya obsoleta. Ningún nivel de aislamiento de Oracle lo evita en `READ COMMITTED`: hay que usar `FOR UPDATE`, una columna de versión o expresar el cálculo dentro del `UPDATE`."
 {{< /quiz >}}
+
+{{< practicas "tema5-modificacion/dml-teoria#8" >}}
 
 ---
 
@@ -1700,12 +1712,12 @@ COMMIT;
 
 - **Escribe siempre el `SELECT` antes del `UPDATE` o el `DELETE`**, con la misma condición, y compara el número de filas.
 - **Nunca escribas un `UPDATE` o un `DELETE` sin `WHERE`** si no quieres afectar a toda la tabla; si de verdad lo quieres, déjalo comentado y justificado.
-- **Lista siempre las columnas** en los `INSERT`, aunque SQL permita omitirlas.
+- **Lista siempre las columnas** en los `INSERT`, aunque {{< g "sql" "SQL" >}} permita omitirlas.
 - **Desactiva la autoconfirmación** y confirma de forma explícita, cuando hayas comprobado el resultado.
 - **Una transacción = una unidad lógica de trabajo.** Ni una sentencia por transacción, ni un guion entero sin puntos de comprobación.
-- **Transacciones cortas y sin interacción humana.** Si hay que esperar a una persona, usa bloqueo optimista.
-- **Nunca mezcles DDL y DML** en la misma transacción: el DDL confirma sin avisar.
-- **Accede a las tablas y las filas siempre en el mismo orden** en toda la aplicación: es la mejor prevención del interbloqueo.
+- **Transacciones cortas y sin interacción humana.** Si hay que esperar a una persona, usa {{< g "bloqueo" "bloqueo" >}} optimista.
+- **Nunca mezcles {{< g "ddl" "DDL" >}} y {{< g "dml" "DML" >}}** en la misma transacción: el DDL confirma sin avisar.
+- **Accede a las tablas y las filas siempre en el mismo orden** en toda la aplicación: es la mejor prevención del {{< g "interbloqueo" "interbloqueo" >}}.
 - **Deja que la base de datos lea el valor que va a modificar** (`SET x = x - 1`) en lugar de calcularlo fuera.
 - **Copia antes de modificar** (`CREATE TABLE bak_... AS SELECT ...`) y conserva la copia hasta haber verificado el resultado.
 - **No borres información con valor administrativo**: usa la baja lógica y conserva el expediente.

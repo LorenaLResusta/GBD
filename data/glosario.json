@@ -1,0 +1,202 @@
+{
+ "sgbd": {
+  "t": "SGBD",
+  "d": "Sistema Gestor de Bases de Datos: el programa que almacena los datos, controla quién accede y los protege (Oracle, MySQL, PostgreSQL…).",
+  "s": "tema1-introduccion/teoria#4"
+ },
+ "transaccion": {
+  "t": "Transacción",
+  "d": "Grupo de operaciones que se ejecuta como una sola: o se confirma todo (COMMIT) o se deshace todo (ROLLBACK).",
+  "s": "tema1-introduccion/teoria#6"
+ },
+ "acid": {
+  "t": "ACID",
+  "d": "Las cuatro propiedades de una transacción fiable: Atomicidad, Consistencia, Aislamiento (Isolation) y Durabilidad.",
+  "s": "tema5-modificacion/dml-teoria#6"
+ },
+ "er": {
+  "t": "Modelo entidad-relación",
+  "d": "Forma de diseñar una base de datos con dibujos: entidades (cosas), atributos (sus datos) y relaciones (cómo se conectan).",
+  "s": "tema2-diseno-logico/er-teoria#2"
+ },
+ "entidad": {
+  "t": "Entidad",
+  "d": "Cosa del mundo real de la que guardamos datos (un alumno, un libro). Se convierte en una tabla.",
+  "s": "tema2-diseno-logico/er-teoria#2"
+ },
+ "atributo": {
+  "t": "Atributo",
+  "d": "Dato que describe a una entidad o a una relación (el nombre de un alumno). Se convierte en una columna.",
+  "s": "tema2-diseno-logico/er-teoria#2"
+ },
+ "cardinalidad": {
+  "t": "Cardinalidad",
+  "d": "Cuántos elementos de una entidad pueden relacionarse con cuántos de la otra: 1:1, 1:N o N:M.",
+  "s": "tema2-diseno-logico/er-teoria#2"
+ },
+ "eer": {
+  "t": "Modelo E/R extendido (EER)",
+  "d": "Añade al E/R la generalización y la especialización: entidades que heredan de otras («empleado» y «profesor»).",
+  "s": "tema2-diseno-logico/er-teoria#4"
+ },
+ "ternaria": {
+  "t": "Relación ternaria",
+  "d": "Relación que conecta tres entidades a la vez, como «profesor imparte asignatura a grupo».",
+  "s": "tema2-diseno-logico/er-teoria#2"
+ },
+ "pk": {
+  "t": "Clave primaria",
+  "d": "Columna (o conjunto) cuyo valor identifica de forma única cada fila y nunca es nulo.",
+  "s": "tema2-diseno-logico/relacional-teoria#2"
+ },
+ "fk": {
+  "t": "Clave ajena",
+  "d": "Columna que apunta a la clave primaria de otra tabla; así se relacionan las tablas.",
+  "s": "tema2-diseno-logico/relacional-teoria#2"
+ },
+ "candidata": {
+  "t": "Clave candidata",
+  "d": "Cualquier columna o conjunto que podría ser clave primaria porque identifica cada fila sin repetirse.",
+  "s": "tema2-diseno-logico/relacional-teoria#2"
+ },
+ "integridad": {
+  "t": "Integridad referencial",
+  "d": "Regla que impide tener una clave ajena que apunte a una fila que no existe.",
+  "s": "tema2-diseno-logico/relacional-teoria#3"
+ },
+ "dependencia": {
+  "t": "Dependencia funcional",
+  "d": "Relación entre columnas: si conozco el valor de A, queda determinado el de B (el DNI determina el nombre).",
+  "s": "tema2-diseno-logico/normalizacion-teoria#2"
+ },
+ "anomalia": {
+  "t": "Anomalía",
+  "d": "Fallo que aparece al insertar, modificar o borrar cuando una tabla repite datos. La normalización las evita.",
+  "s": "tema2-diseno-logico/normalizacion-teoria#1"
+ },
+ "fn": {
+  "t": "Forma normal",
+  "d": "Nivel de calidad de una tabla (1FN, 2FN, 3FN, FNBC). Cada una elimina un tipo de repetición de datos.",
+  "s": "tema2-diseno-logico/normalizacion-teoria#3"
+ },
+ "desnormalizacion": {
+  "t": "Desnormalización",
+  "d": "Repetir datos a propósito para que las consultas sean más rápidas, aceptando el riesgo de inconsistencias.",
+  "s": "tema2-diseno-logico/normalizacion-teoria#5"
+ },
+ "sql": {
+  "t": "SQL",
+  "d": "Lenguaje estándar para crear, consultar y modificar bases de datos relacionales.",
+  "s": "tema3-diseno-fisico/teoria#1"
+ },
+ "oracle": {
+  "t": "Oracle",
+  "d": "SGBD relacional comercial muy extendido en empresas. En el módulo se usa su edición gratuita.",
+  "s": "tema3-diseno-fisico/teoria#1"
+ },
+ "ddl": {
+  "t": "DDL",
+  "d": "Lenguaje de definición de datos: las sentencias que crean y cambian la estructura (CREATE, ALTER, DROP).",
+  "s": "tema3-diseno-fisico/teoria#4"
+ },
+ "dml": {
+  "t": "DML",
+  "d": "Lenguaje de manipulación de datos: las sentencias que insertan, cambian y borran filas (INSERT, UPDATE, DELETE).",
+  "s": "tema5-modificacion/dml-teoria#1"
+ },
+ "restriccion": {
+  "t": "Restricción",
+  "d": "Regla que la base de datos obliga a cumplir en una columna o tabla: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY, CHECK.",
+  "s": "tema3-diseno-fisico/teoria#5"
+ },
+ "indice": {
+  "t": "Índice",
+  "d": "Estructura auxiliar que acelera las búsquedas por una columna, como el índice de un libro. Cuesta espacio y ralentiza un poco las escrituras.",
+  "s": "tema3-diseno-fisico/teoria#8"
+ },
+ "secuencia": {
+  "t": "Secuencia",
+  "d": "Objeto que genera números consecutivos, muy usado para dar valor a las claves primarias.",
+  "s": "tema3-diseno-fisico/teoria#7"
+ },
+ "diccionario": {
+  "t": "Diccionario de datos",
+  "d": "Tablas especiales donde el propio SGBD guarda la descripción de todo lo que contiene: tablas, columnas, usuarios…",
+  "s": "tema3-diseno-fisico/teoria#9"
+ },
+ "nulo": {
+  "t": "Valor NULL",
+  "d": "Marca de «dato desconocido o inexistente». No es cero ni cadena vacía, y se compara con IS NULL, no con =.",
+  "s": "tema4-consultas/una-tabla-teoria#5"
+ },
+ "where": {
+  "t": "WHERE",
+  "d": "Cláusula que filtra las filas: solo pasan las que cumplen la condición.",
+  "s": "tema4-consultas/una-tabla-teoria#4"
+ },
+ "agregado": {
+  "t": "Función de agregado",
+  "d": "Función que resume muchas filas en un valor: COUNT, SUM, AVG, MIN, MAX.",
+  "s": "tema4-consultas/resumen-teoria#1"
+ },
+ "groupby": {
+  "t": "GROUP BY",
+  "d": "Agrupa las filas con el mismo valor para calcular un resumen de cada grupo; HAVING filtra los grupos.",
+  "s": "tema4-consultas/resumen-teoria#2"
+ },
+ "join": {
+  "t": "JOIN (composición)",
+  "d": "Une filas de dos tablas a través de columnas relacionadas, normalmente clave ajena con clave primaria.",
+  "s": "tema4-consultas/resumen-teoria#3"
+ },
+ "subconsulta": {
+  "t": "Subconsulta",
+  "d": "Consulta escrita dentro de otra, cuyo resultado usa la consulta exterior.",
+  "s": "tema4-consultas/resumen-teoria#6"
+ },
+ "commit": {
+  "t": "COMMIT y ROLLBACK",
+  "d": "COMMIT confirma de forma definitiva los cambios de la transacción; ROLLBACK los deshace.",
+  "s": "tema5-modificacion/dml-teoria#7"
+ },
+ "bloqueo": {
+  "t": "Bloqueo",
+  "d": "Reserva que el SGBD pone sobre una fila o tabla mientras una transacción la modifica, para que otra no la pise.",
+  "s": "tema5-modificacion/dml-teoria#8"
+ },
+ "interbloqueo": {
+  "t": "Interbloqueo (deadlock)",
+  "d": "Dos transacciones se esperan mutuamente, cada una con un bloqueo que necesita la otra. El SGBD aborta una.",
+  "s": "tema5-modificacion/dml-teoria#9"
+ },
+ "merge": {
+  "t": "MERGE",
+  "d": "Sentencia que, según exista o no la fila, la modifica o la inserta, todo en una operación.",
+  "s": "tema5-modificacion/dml-teoria#5"
+ },
+ "plsql": {
+  "t": "PL/SQL",
+  "d": "Lenguaje de programación de Oracle que añade variables, condiciones y bucles a SQL y se ejecuta dentro del servidor.",
+  "s": "tema5-modificacion/guiones-teoria#1"
+ },
+ "cursor": {
+  "t": "Cursor",
+  "d": "Puntero que recorre fila a fila el resultado de una consulta dentro de un programa PL/SQL.",
+  "s": "tema5-modificacion/guiones-teoria#5"
+ },
+ "excepcion": {
+  "t": "Excepción",
+  "d": "Error en tiempo de ejecución que el programa puede capturar y tratar sin que se detenga todo.",
+  "s": "tema5-modificacion/guiones-teoria#6"
+ },
+ "copia": {
+  "t": "Copia de seguridad",
+  "d": "Copia de los datos en otro lugar para poder recuperarlos si se pierden o se estropean.",
+  "s": "tema6-aseguramiento/teoria#1"
+ },
+ "datapump": {
+  "t": "Data Pump",
+  "d": "Herramienta de Oracle para exportar e importar datos y estructuras en un fichero.",
+  "s": "tema6-aseguramiento/teoria#3"
+ }
+}

@@ -21,6 +21,8 @@ bookToc: true
 
 {{< practica num="1.1" tipo="Guiada" duracion="2 sesiones" nivel="1" ra="RA1: a, d" sgbd="Hoja de cálculo (LibreOffice Calc / Excel)" entrega="Documento con las respuestas" >}}
 
+{{< teoria "1.1" >}}
+
 #### Objetivo
 
 Detectar los problemas que provoca guardar la información en ficheros independientes y justificar con argumentos técnicos por qué una organización necesita un sistema gestor de bases de datos.
@@ -41,7 +43,7 @@ Además, el profesor de inglés guarda una **copia propia** del fichero en su po
 
 #### Requisitos
 
-- Haber leído los apartados 3 y 4 de la teoría (ficheros tradicionales y SGBD).
+- Haber leído los apartados 3 y 4 de la teoría (ficheros tradicionales y {{< g "sgbd" "SGBD" >}}).
 - Una hoja de cálculo para reproducir la tabla (opcional).
 
 #### Enunciado
@@ -50,7 +52,7 @@ Analiza la hoja y responde de forma razonada:
 
 1. Localiza al menos **cuatro inconsistencias** en los datos. Indica la fila y la columna de cada una.
 2. Identifica la **redundancia**: ¿qué datos se repiten y cuántas veces habría que modificar la hoja si John Smith cambia de teléfono?
-3. Describe una **anomalía de inserción**, una de **modificación** y una de **borrado** con ejemplos concretos de esta hoja.
+3. Describe una **{{< g "anomalia" "anomalía" >}} de inserción**, una de **modificación** y una de **borrado** con ejemplos concretos de esta hoja.
 4. ¿Qué problemas provoca la **copia propia** del profesor de inglés?
 5. ¿Qué ocurre si la secretaria y un profesor abren y guardan el fichero a la vez?
 6. Redacta un párrafo dirigido a la dirección de la academia que justifique el uso de un SGBD. Usa al menos cinco de las funciones de un SGBD que aparecen en la teoría.
@@ -172,9 +174,11 @@ Propón cómo dividirías la hoja en **varias tablas** para que cada dato aparez
 
 {{< practica num="1.2" tipo="Guiada" duracion="3 sesiones" nivel="2" ra="RA1: e" sgbd="Oracle AI Database 26ai Free · Docker · SQL Developer o SQLcl" entrega="Fichero de salida (SPOOL) + respuestas" >}}
 
+{{< teoria "1.2" >}}
+
 #### Objetivo
 
-Instalar un SGBD real y reconocer en él los elementos estudiados en la teoría: instancia y base de datos, procesos, memoria, ficheros de datos, diccionario de datos, usuarios y sesiones.
+Instalar un {{< g "sgbd" "SGBD" >}} real y reconocer en él los elementos estudiados en la teoría: instancia y base de datos, procesos, memoria, ficheros de datos, {{< g "diccionario" "diccionario de datos" >}}, usuarios y sesiones.
 
 #### Contexto
 
@@ -257,7 +261,7 @@ flowchart TB
 
 {{% steps %}}
 
-1. **Instala y arranca Oracle AI Database 26ai Free** siguiendo la [guía del entorno](/guia/entorno#2-oracle-ai-database-26ai-free-en-un-contenedor). Espera al mensaje `DATABASE IS READY TO USE!`.
+1. **Instala y arranca {{< g "oracle" "Oracle" >}} AI Database 26ai Free** siguiendo la [guía del entorno](/guia/entorno#2-oracle-ai-database-26ai-free-en-un-contenedor). Espera al mensaje `DATABASE IS READY TO USE!`.
 
 2. **Conéctate como `SYSTEM` al servicio `FREEPDB1`** y activa el registro de la sesión para conservar las evidencias:
 
@@ -348,7 +352,7 @@ flowchart TB
 #### Preguntas
 
 1. ¿Qué diferencia hay entre la **instancia** `FREE` y la **base de datos** `FREEPDB1`?
-2. Asocia cada proceso del paso 4 con una función del SGBD (escritura de datos, registro de transacciones, recuperación tras un fallo...).
+2. Asocia cada proceso del paso 4 con una función del SGBD (escritura de datos, registro de {{< g "transaccion" "transacciones" >}}, recuperación tras un fallo...).
 3. ¿Cuál es el tamaño de bloque? ¿Por qué un SGBD lee bloques y no filas sueltas?
 4. ¿En qué nivel de la arquitectura ANSI/SPARC situarías los ficheros `.dbf` del paso 6? ¿Y la vista `USER_TABLES`?
 5. ¿Cuántos usuarios no mantenidos por Oracle hay? ¿Qué usuario usarías para trabajar en el proyecto y por qué **no** deberías usar `SYSTEM`?
@@ -383,9 +387,11 @@ Ejecuta `docker stats oracle26ai` mientras lanzas varias consultas. Anota la mem
 
 {{< practica num="1.3" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA1: b, d, f" sgbd="Navegador web (documentación oficial, DB-Engines)" entrega="Informe comparativo (máx. 4 páginas)" >}}
 
+{{< teoria "1.3" >}}
+
 #### Objetivo
 
-Clasificar los SGBD con criterios técnicos y justificar cuál conviene en situaciones profesionales distintas.
+Clasificar los {{< g "sgbd" "SGBD" >}} con criterios técnicos y justificar cuál conviene en situaciones profesionales distintas.
 
 #### Contexto
 
@@ -403,7 +409,7 @@ Una consultora de desarrollo recibe cuatro encargos y te pide una recomendación
 Para cada caso:
 
 1. Clasifica la necesidad según el **modelo de datos**, el **número de usuarios**, la **ubicación** y el **propósito** (OLTP, OLAP u otro).
-2. Propón **dos** SGBD concretos y compáralos en una tabla: modelo, licencia, despliegue (local, nube), soporte de transacciones y última versión estable (consulta la web oficial).
+2. Propón **dos** SGBD concretos y compáralos en una tabla: modelo, licencia, despliegue (local, nube), soporte de {{< g "transaccion" "transacciones" >}} y última versión estable (consulta la web oficial).
 3. Recomienda uno y justifica la decisión en un párrafo. Indica también qué **perderías** con la otra opción.
 
 Termina con una tabla resumen y una conclusión: ¿existe un SGBD que sea el mejor para todo?
@@ -459,7 +465,7 @@ Así se resuelve un caso parecido, **E. Biblioteca municipal**: préstamos de li
 - [ ] Cada caso tiene clasificación, comparativa, recomendación y la desventaja de la alternativa.
 - [ ] Las versiones y licencias proceden de fuentes oficiales y están citadas con fecha de consulta.
 - [ ] Al menos un caso usa un SGBD relacional y al menos otro uno no relacional.
-- [ ] El caso B justifica la necesidad de **transacciones ACID**.
+- [ ] El caso B justifica la necesidad de **transacciones {{< g "acid" "ACID" >}}**.
 
 {{% details title="Pista: por dónde empezar" %}}
 - Fíjate en las palabras clave de cada enunciado: «sin conexión» y «un único usuario» → embebido; «pagos no pueden quedar a medias» → transacciones; «amigos de amigos» → relaciones entre nodos; «cada 10 segundos» y «rangos de tiempo» → series temporales.
@@ -491,8 +497,8 @@ Iniciar el proyecto transversal con un análisis del sistema actual y la justifi
 Lee el [enunciado de EduGest](/guia/proyecto-edugest) y redacta `01-analisis.md` con estos apartados:
 
 1. **Situación actual.** El centro usa una hoja de cálculo por ciclo y otra de faltas por cada profesor. Describe tres problemas concretos que provoca.
-2. **Usuarios del sistema.** Identifica los perfiles (secretaría, profesorado, tutoría, jefatura, alumnado, administrador de la base de datos) y qué necesita hacer cada uno. Relaciónalos con los perfiles de usuario de un SGBD.
-3. **Solución propuesta.** Tipo de SGBD (modelo, ubicación, licencia) y justificación. Explica por qué usaremos Oracle para la parte relacional.
+2. **Usuarios del sistema.** Identifica los perfiles (secretaría, profesorado, tutoría, jefatura, alumnado, administrador de la base de datos) y qué necesita hacer cada uno. Relaciónalos con los perfiles de usuario de un {{< g "sgbd" "SGBD" >}}.
+3. **Solución propuesta.** Tipo de SGBD (modelo, ubicación, licencia) y justificación. Explica por qué usaremos {{< g "oracle" "Oracle" >}} para la parte relacional.
 4. **Glosario.** Diez términos del tema con tu propia definición.
 
 #### Paso a paso: cómo redactar el análisis
@@ -526,7 +532,7 @@ Lee el [enunciado de EduGest](/guia/proyecto-edugest) y redacta `01-analisis.md`
     | Profesorado | Usuario final | Poner faltas, poner notas |
     | Administrador | Administrador (DBA) | Hacer copias, crear usuarios |
 
-4. **Justifica el SGBD con una característica del caso**, no con una preferencia: «varios perfiles trabajan a la vez sobre los mismos datos → necesitamos un SGBD relacional multiusuario con transacciones».
+4. **Justifica el SGBD con una característica del caso**, no con una preferencia: «varios perfiles trabajan a la vez sobre los mismos datos → necesitamos un SGBD relacional multiusuario con {{< g "transaccion" "transacciones" >}}».
 
 5. **Termina con el glosario** en una tabla de dos columnas (término y tu definición).
 

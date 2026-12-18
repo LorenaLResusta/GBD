@@ -32,13 +32,13 @@ math: true
 | [Banco · Consolidación (ejercicios 31-35)](#bloque-5--consolidación) | Autónoma | ●●● | RA2.b, RA2.e, RA2.f, RA2.i |
 
 > [!NOTE]
-> **Cómo están organizadas estas páginas.** El enunciado se presenta como lo contaría una persona del negocio, no como una lista de entidades: **decidir qué es una entidad, un atributo o una relación forma parte del trabajo**. Las tareas, la comprobación y los errores habituales están plegados: despliégalos cuando los necesites, no antes de pensar.
+> **Cómo están organizadas estas páginas.** El enunciado se presenta como lo contaría una persona del negocio, no como una lista de {{< g "entidad" "entidades" >}}: **decidir qué es una entidad, un {{< g "atributo" "atributo" >}} o una relación forma parte del trabajo**. Las tareas, la comprobación y los errores habituales están plegados: despliégalos cuando los necesites, no antes de pensar.
 
 > [!IMPORTANT]
-> **Retos de requisitos (2.11 a 2.14).** Los enunciados de estas cuatro prácticas están escritos como un **documento de requisitos**: varios párrafos, reglas dispersas, datos que no pertenecen al sistema y frases que admiten más de una lectura. Nadie te dice cuáles son las entidades ni qué es una relación ternaria. Dedica la primera sesión a leer, subrayar y **escribir tus preguntas y supuestos** antes de dibujar nada.
+> **Retos de requisitos (2.11 a 2.14).** Los enunciados de estas cuatro prácticas están escritos como un **documento de requisitos**: varios párrafos, reglas dispersas, datos que no pertenecen al sistema y frases que admiten más de una lectura. Nadie te dice cuáles son las entidades ni qué es una {{< g "ternaria" "relación ternaria" >}}. Dedica la primera sesión a leer, subrayar y **escribir tus preguntas y supuestos** antes de dibujar nada.
 
 > [!TIP]
-> **Método para todos los ejercicios.** (1) Subraya sustantivos y verbos; (2) decide entidades e identificadores; (3) relaciones y cardinalidades en **los dos sentidos**; (4) atributos, incluidos los de las relaciones; (5) revisa redundancias y escribe los **supuestos** que hayas tenido que hacer.
+> **Método para todos los ejercicios.** (1) Subraya sustantivos y verbos; (2) decide entidades e identificadores; (3) relaciones y {{< g "cardinalidad" "cardinalidades" >}} en **los dos sentidos**; (4) atributos, incluidos los de las relaciones; (5) revisa redundancias y escribe los **supuestos** que hayas tenido que hacer.
 
 ---
 
@@ -46,9 +46,11 @@ math: true
 
 {{< practica num="2.1" tipo="Guiada" duracion="2 sesiones" nivel="1" ra="RA2: b, e, f" sgbd="draw.io (diagrams.net) o papel" entrega="Diagrama (.drawio + .png) y tabla de supuestos" >}}
 
+{{< teoria "2.1" >}}
+
 #### Objetivo
 
-Aplicar la metodología de cinco pasos para construir un diagrama E/R completo a partir de un relato de una persona del negocio.
+Aplicar la metodología de cinco pasos para construir un diagrama {{< g "er" "E/R" >}} completo a partir de un relato de una persona del negocio.
 
 #### Contexto
 
@@ -88,7 +90,7 @@ Primero mira cómo se aplican los cinco pasos a un caso muy parecido, la **ludot
     | SOCIO | `num_carne` | `dni` | El DNI también es único |
     | COPIA | `num_copia` **+ juego** | — | El 1 se repite en cada juego → entidad **débil** |
 
-3. **Relaciones y cardinalidades.** Haz siempre las dos preguntas, una en cada sentido:
+3. **Relaciones y {{< g "cardinalidad" "cardinalidades" >}}.** Haz siempre las dos preguntas, una en cada sentido:
 
     | Relación | Pregunta 1 | Pregunta 2 | Tipo |
     |---|---|---|---|
@@ -112,7 +114,7 @@ Sigue los cinco pasos y responde a las preguntas antes de abrir las respuestas.
 
 {{% steps %}}
 
-1. **Entidades.** Subraya sustantivos y verbos. ¿Cuáles tienen propiedades propias? ¿Hay algún «hecho» que parezca una entidad pero en realidad relacione otras dos cosas?
+1. **Entidades.** Subraya sustantivos y verbos. ¿Cuáles tienen propiedades propias? ¿Hay algún «hecho» que parezca una {{< g "entidad" "entidad" >}} pero en realidad relacione otras dos cosas?
 
 2. **Identificadores.** Para cada entidad, ¿qué dato la distingue de las demás? ¿Alguna se identifica con un número que se repite de unas a otras? ¿Qué dato candidato queda como alternativa?
 
@@ -144,7 +146,7 @@ Sigue los cinco pasos y responde a las preguntas antes de abrir las respuestas.
 
 > [!WARNING]
 > - Relacionar `SOCIO` con `LIBRO` en lugar de con `EJEMPLAR`. Lo que se presta es una copia física, no la obra.
-> - Poner `fecha_prestamo` como atributo de `SOCIO`. Un socio tiene muchos préstamos, así que ese atributo solo podría guardar uno.
+> - Poner `fecha_prestamo` como {{< g "atributo" "atributo" >}} de `SOCIO`. Un socio tiene muchos préstamos, así que ese atributo solo podría guardar uno.
 
 {{% /details %}}
 
@@ -158,9 +160,11 @@ La biblioteca quiere gestionar **reservas**: un socio puede reservar un **libro*
 
 {{< practica num="2.2" tipo="Guiada" duracion="1 sesión" nivel="1" ra="RA2: e" sgbd="Papel" entrega="Hoja de respuestas" >}}
 
+{{< teoria "2.2" >}}
+
 #### Objetivo
 
-Determinar las cardinalidades mínima y máxima de una relación a partir de frases del lenguaje natural, y al revés.
+Determinar las {{< g "cardinalidad" "cardinalidades" >}} mínima y máxima de una relación a partir de frases del lenguaje natural, y al revés.
 
 #### Paso a paso: cómo leer una frase
 
@@ -199,7 +203,7 @@ Determinar las cardinalidades mínima y máxima de una relación a partir de fra
 
     Léelo así: «un grupo tiene **cero o muchos** alumnos; un alumno está en **uno y solo un** grupo».
 
-5. **Para la segunda parte, haz el camino al revés:** mira el símbolo junto a cada entidad (`||` = uno y solo uno, `o{` = cero o muchos, `|{` = uno o muchos, `o|` = cero o uno) y escribe la frase.
+5. **Para la segunda parte, haz el camino al revés:** mira el símbolo junto a cada {{< g "entidad" "entidad" >}} (`||` = uno y solo uno, `o{` = cero o muchos, `|{` = uno o muchos, `o|` = cero o uno) y escribe la frase.
 
 {{% /steps %}}
 
@@ -236,6 +240,8 @@ erDiagram
 
 {{< practica num="2.3" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA2: b, e, f" sgbd="draw.io u Oracle SQL Developer Data Modeler" entrega="Diagrama + diccionario de datos + supuestos" >}}
 
+{{< teoria "2.3" >}}
+
 #### Contexto
 
 Tres amigos preparan el lanzamiento de un servicio de vídeo bajo demanda y te piden el modelo conceptual. Este es el correo que te mandan.
@@ -252,8 +258,8 @@ Tres amigos preparan el lanzamiento de un servicio de vídeo bajo demanda y te p
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Diagrama E/R completo en la notación que prefieras (indica cuál).
-2. **Diccionario de datos**: tabla con entidad o relación, atributo, descripción, tipo de dato conceptual (texto, número, fecha...) y si es obligatorio.
+1. Diagrama {{< g "er" "E/R" >}} completo en la notación que prefieras (indica cuál).
+2. **Diccionario de datos**: tabla con {{< g "entidad" "entidad" >}} o relación, {{< g "atributo" "atributo" >}}, descripción, tipo de dato conceptual (texto, número, fecha...) y si es obligatorio.
 3. Lista de **supuestos semánticos**.
 4. Dos **restricciones** que el diagrama no pueda expresar.
 
@@ -316,7 +322,7 @@ Este ejemplo es parecido a *Cinefilia* pero con **música**: usuarios que escuch
 
     {{< figura src="pasos/chen-musica.svg" alt="Diagrama de Chen del ejemplo de música" caption="Ejemplo resuelto: escucha (repetible) y valora (única) son relaciones distintas." >}}
 
-5. **Escribe el diccionario de datos.** Ejemplo de las primeras filas:
+5. **Escribe el {{< g "diccionario" "diccionario de datos" >}}.** Ejemplo de las primeras filas:
 
     | Elemento | Atributo | Descripción | Tipo conceptual | Obligatorio |
     |---|---|---|---|:-:|
@@ -336,6 +342,8 @@ Este ejemplo es parecido a *Cinefilia* pero con **música**: usuarios que escuch
 
 {{< practica num="2.4" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA2: e, f, i" sgbd="draw.io" entrega="Diagrama EER + justificación de las jerarquías" >}}
 
+{{< teoria "2.4" >}}
+
 #### Contexto
 
 Una clínica veterinaria de tamaño medio estrena sistema de gestión. La gerente describe su día a día.
@@ -350,9 +358,9 @@ Una clínica veterinaria de tamaño medio estrena sistema de gestión. La gerent
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Diagrama EER con todas las jerarquías.
+1. Diagrama {{< g "eer" "EER" >}} con todas las jerarquías.
 2. Clasifica cada jerarquía como total/parcial y disyunta/solapada y **justifícalo con una frase del texto**.
-3. Decide si `CONSULTA` es una entidad o una relación. Razona las dos opciones.
+3. Decide si `CONSULTA` es una {{< g "entidad" "entidad" >}} o una relación. Razona las dos opciones.
 4. Escribe las restricciones que no puede recoger el diagrama (por ejemplo, sobre la dosis o sobre quién puede recetar).
 5. Identifica qué información del texto **no** da lugar a ningún dato que haya que guardar.
 
@@ -363,7 +371,7 @@ Una clínica veterinaria de tamaño medio estrena sistema de gestión. La gerent
 {{% comprobacion %}}
 - [ ] La jerarquía de empleados es **total y disyunta**.
 - [ ] La jerarquía de mascotas es **parcial y disyunta**.
-- [ ] Los atributos comunes están en la superclase y solo los específicos en las subclases.
+- [ ] Los {{< g "atributo" "atributos" >}} comunes están en la superclase y solo los específicos en las subclases.
 - [ ] El cliente aparece como entidad aunque el texto «lo conoce por sus mascotas».
 - [ ] La dosis es un atributo de la relación consulta–medicamento.
 {{% /comprobacion %}}
@@ -418,6 +426,8 @@ Ejemplo: un **taller** guarda los vehículos de sus clientes. De todos sabe matr
 
 {{< practica num="2.5" tipo="Reto" duracion="1 sesión" nivel="3" ra="RA2: e, i" sgbd="Papel" entrega="Informe de revisión con el diagrama corregido" >}}
 
+{{< teoria "2.5" >}}
+
 #### Contexto
 
 Un compañero ha diseñado el modelo de un **gimnasio** y te pide que lo revises antes de pasar a tablas. El enunciado es: *«Los socios se apuntan a actividades (spinning, yoga...) que se imparten en salas. Cada sesión de una actividad tiene día, hora, sala y monitor. Un socio reserva plaza en sesiones concretas. Cada socio tiene una cuota mensual»*.
@@ -429,7 +439,7 @@ Un compañero ha diseñado el modelo de un **gimnasio** y te pide que lo revises
 Haz la revisión como la haría un compañero senior: no sabes cuántos problemas hay. Para cada uno que encuentres indica el elemento afectado, el tipo de error, su consecuencia y la corrección. Después dibuja el diagrama corregido y decide si hay algo que **no** puedes corregir sin preguntar al cliente.
 
 {{% details title="Pista: tipos de error que debes buscar (solo si te quedas atascado)" %}}
-Identificadores inestables, atributos derivados, atributos multivaluados escondidos en un texto, atributos colocados en la entidad equivocada, entidades que no tienen identificador, conceptos que deberían ser entidades (monitor, sesión), relaciones redundantes.
+Identificadores inestables, {{< g "atributo" "atributos" >}} derivados, atributos multivaluados escondidos en un texto, atributos colocados en la {{< g "entidad" "entidad" >}} equivocada, entidades que no tienen identificador, conceptos que deberían ser entidades (monitor, sesión), relaciones redundantes.
 {{% /details %}}
 
 {{< solucion id="tema2-006" title="Solución" />}}
@@ -457,7 +467,7 @@ Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no
     | `PEDIDO.productos` (texto) | Multivaluado escondido | No se puede contar ni sumar | Relación N:M PEDIDO–PRODUCTO |
     | `PRODUCTO.nombre_proveedor` | Atributo en la entidad equivocada | Proveedor repetido en cada producto | Entidad PROVEEDOR |
 
-3. **Repasa cada relación:** ¿une las entidades correctas?, ¿sus cardinalidades cumplen el enunciado?, ¿hay otra relación que diga lo mismo (redundante)?
+3. **Repasa cada relación:** ¿une las entidades correctas?, ¿sus {{< g "cardinalidad" "cardinalidades" >}} cumplen el enunciado?, ¿hay otra relación que diga lo mismo (redundante)?
 
 4. **Cuenta los errores por tipo** para tu informe. Ejemplo de resultado:
 
@@ -474,6 +484,8 @@ Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no
 
 {{< practica num="2.6" tipo="Reto" duracion="1 sesión" nivel="3" ra="RA2: e" sgbd="Papel o draw.io" entrega="Dos diagramas + análisis de cardinalidades" >}}
 
+{{< teoria "2.6" >}}
+
 #### Enunciado
 
 > «En nuestra autoescuela cada alumno da las prácticas con el profesor que le asignamos, siempre en uno de nuestros coches (cada uno con su matrícula, marca y modelo). Apuntamos el día y la hora de cada clase y los kilómetros que hacen. A lo largo del curso un alumno puede dar clase con varios profesores, y un profesor puede dar clase en varios coches.
@@ -482,7 +494,7 @@ Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Modela las clases prácticas como una relación **ternaria** alumno–profesor–vehículo. Calcula la cardinalidad de cada entidad fijando las otras dos.
+1. Modela las clases prácticas como una relación **ternaria** alumno–profesor–vehículo. Calcula la {{< g "cardinalidad" "cardinalidad" >}} de cada {{< g "entidad" "entidad" >}} fijando las otras dos.
 2. Modela el examen. Explica por qué una **agregación** de la relación alumno–profesor es mejor que una ternaria con `EXAMEN`, y qué cambia porque pueda repetirse.
 3. Explica qué información se perdería si sustituyes la ternaria del punto 1 por tres relaciones binarias.
 
@@ -491,7 +503,7 @@ Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no
 {{% details title="Comprobación (úsala al terminar tu diagrama)" %}}
 
 {{% comprobacion %}}
-- [ ] La ternaria incluye la fecha y la hora como atributos y justificas su cardinalidad (con varios alumnos, profesores y vehículos suele ser N:M:P).
+- [ ] La ternaria incluye la fecha y la hora como {{< g "atributo" "atributos" >}} y justificas su cardinalidad (con varios alumnos, profesores y vehículos suele ser N:M:P).
 - [ ] La agregación permite que haya parejas alumno–profesor **sin** examen.
 - [ ] Has identificado cada examen con algo más que la pareja alumno–profesor (la fecha).
 - [ ] Se explica con un ejemplo concreto la pérdida de información de las binarias.
@@ -539,6 +551,8 @@ Revisa el diagrama del gimnasio con esta lista, **elemento a elemento**. Así no
 
 {{< practica num="2.7" tipo="Reto" duracion="2 sesiones" nivel="3" ra="RA2: b, e, f, i" sgbd="draw.io" entrega="Lista de preguntas al cliente + diagrama + supuestos + restricciones" >}}
 
+{{< teoria "2.7" >}}
+
 #### Contexto
 
 Una cooperativa de aceite quiere registrar la trazabilidad de su producción. Esta es la transcripción de la reunión con el gerente. Como ocurre en la realidad, **el cliente no te lo cuenta todo, se contradice y mezcla cosas que no son de tu sistema**.
@@ -567,7 +581,7 @@ Una cooperativa de aceite quiere registrar la trazabilidad de su producción. Es
 
 1. Redacta una lista de **al menos cinco preguntas** que harías al gerente porque la entrevista deja cabos sueltos. Para cada una, indica qué decisión de diseño depende de la respuesta.
 2. Delimita el **alcance**: qué parte de la conversación **no** pertenece a tu modelo y por qué.
-3. Elabora el diagrama E/R eligiendo la opción más razonable en cada ambigüedad y recogiéndola como **supuesto**.
+3. Elabora el diagrama {{< g "er" "E/R" >}} eligiendo la opción más razonable en cada ambigüedad y recogiéndola como **supuesto**.
 4. Demuestra la **trazabilidad**: escribe, como una secuencia de relaciones, el camino que recorres en tu diagrama desde una botella hasta las fincas de origen. ¿Qué parte del camino pierde precisión?
 5. Escribe tres restricciones que tu diagrama no puede expresar (por ejemplo, sobre la variedad o sobre quién entrega de qué finca).
 
@@ -577,7 +591,7 @@ Una cooperativa de aceite quiere registrar la trazabilidad de su producción. Es
 
 {{% comprobacion %}}
 - [ ] Hay una relación entre `SOCIO` y `FINCA` que admite el reparto del porcentaje de propiedad.
-- [ ] La entrega y la molturación son **relaciones N:M con atributos**: una entrega puede alimentar varios lotes y un lote recoge varias entregas.
+- [ ] La entrega y la molturación son **relaciones N:M con {{< g "atributo" "atributos" >}}**: una entrega puede alimentar varios lotes y un lote recoge varias entregas.
 - [ ] La relación entre lote y depósito se ha justificado con una pregunta al cliente.
 - [ ] La venta y la facturación no aparecen en el diagrama.
 - [ ] Has identificado el tramo del camino botella → finca que pierde precisión y por qué.
@@ -630,6 +644,8 @@ Una cooperativa de aceite quiere registrar la trazabilidad de su producción. Es
 
 {{< practica num="2.8" tipo="Reto" duracion="2 sesiones" nivel="3" ra="RA2: e, f, i" sgbd="draw.io o papel" entrega="Diagrama con tratamiento del tiempo + tabla de decisiones" >}}
 
+{{< teoria "2.8" >}}
+
 #### Contexto
 
 Un diseño que solo guarda «lo que es verdad ahora» olvida lo que ya pasó. Una empresa de alquiler de coches necesita poder explicar una factura de hace tres años.
@@ -648,10 +664,10 @@ Un diseño que solo guarda «lo que es verdad ahora» olvida lo que ya pasó. Un
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Localiza **todas las frases** del enunciado que exigen conservar el pasado y clasifícalas: relación que cambia, atributo que cambia, o valor que debe «congelarse» en un documento.
-2. Para cada una, decide cómo se modela (atributos de fecha en la relación, entidad histórica, copia del valor en el documento) y cómo cambia la **cardinalidad** al incorporar el tiempo (por ejemplo, una relación 1:N ahora, ¿qué es a lo largo del tiempo?).
+1. Localiza **todas las frases** del enunciado que exigen conservar el pasado y clasifícalas: relación que cambia, {{< g "atributo" "atributo" >}} que cambia, o valor que debe «congelarse» en un documento.
+2. Para cada una, decide cómo se modela (atributos de fecha en la relación, {{< g "entidad" "entidad" >}} histórica, copia del valor en el documento) y cómo cambia la **{{< g "cardinalidad" "cardinalidad" >}}** al incorporar el tiempo (por ejemplo, una relación 1:N ahora, ¿qué es a lo largo del tiempo?).
 3. Escribe la restricción que **no puedes expresar** con el diagrama y que garantiza que los periodos de una misma entidad no se solapan.
-4. Elabora el diagrama E/R final.
+4. Elabora el diagrama {{< g "er" "E/R" >}} final.
 5. Razona en qué caso se acepta **repetir** un dato (el precio en el contrato) y por qué eso no se considera redundancia dañina.
 
 {{% /details %}}
@@ -719,6 +735,8 @@ Un diseño que solo guarda «lo que es verdad ahora» olvida lo que ya pasó. Un
 
 {{< practica num="2.9" tipo="Reto" duracion="2 sesiones" nivel="3" ra="RA2: b, e, i" sgbd="Papel o draw.io" entrega="Diagrama + diccionario con datos derivados señalados" >}}
 
+{{< teoria "2.9" >}}
+
 #### Contexto
 
 En muchas empresas no hay requisitos escritos: hay **documentos** (albaranes, facturas, hojas de cálculo) y la gente que los usa. Un buen analista sabe leer un documento y deducir el modelo que hay detrás.
@@ -754,11 +772,11 @@ Base imponible: 267,60 € · IVA 10 % sobre 23,40 €: 2,34 € · IVA 21 % sob
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Deduce las **entidades** que hay detrás de los dos documentos y sus identificadores. ¿Qué entidades aparecen en los dos?
-2. Distingue en el albarán los **atributos básicos** de los **derivados** (que se calculan a partir de otros) y los que son **copia** de un dato que podría cambiar (por ejemplo, el precio).
+1. Deduce las **{{< g "entidad" "entidades" >}}** que hay detrás de los dos documentos y sus identificadores. ¿Qué entidades aparecen en los dos?
+2. Distingue en el albarán los **{{< g "atributo" "atributos" >}} básicos** de los **derivados** (que se calculan a partir de otros) y los que son **copia** de un dato que podría cambiar (por ejemplo, el precio).
 3. Identifica el **grupo repetido** del albarán y decide si es un atributo multivaluado o una entidad/relación.
 4. Descubre al menos **dos inconsistencias o preguntas** que el documento deja abiertas (por ejemplo, el IVA).
-5. Dibuja el diagrama E/R y escribe el diccionario de datos con una columna «derivado / copia / básico».
+5. Dibuja el diagrama {{< g "er" "E/R" >}} y escribe el {{< g "diccionario" "diccionario de datos" >}} con una columna «derivado / copia / básico».
 
 {{% /details %}}
 
@@ -822,6 +840,8 @@ Base imponible: 267,60 € · IVA 10 % sobre 23,40 €: 2,34 € · IVA 21 % sob
 
 {{< practica num="2.10" tipo="Reto" duracion="1 sesión" nivel="3" ra="RA2: e, i" sgbd="Papel" entrega="Tabla de casos de prueba + diseño mejorado" >}}
 
+{{< teoria "2.10" >}}
+
 #### Contexto
 
 Un buen diseño no se valora por cómo se ve, sino por si **soporta las situaciones reales** del negocio. Una técnica útil es escribir casos de prueba y comprobar si el diseño puede representarlos.
@@ -854,7 +874,7 @@ Un club de pádel ha recibido dos propuestas de modelo y no sabe cuál elegir. E
 {{% comprobacion %}}
 - [ ] Has detectado que A contiene un grupo repetido (`jugador1..4`) y que no admite partidos de dos ni de cinco.
 - [ ] Has visto que B resuelve «¿cuántas veces ha jugado cada persona?», pero no distingue quién pagó por quién.
-- [ ] Tu diseño final trata a socios e invitados como **especialización** de persona (o con un atributo de condición).
+- [ ] Tu diseño final trata a socios e invitados como **especialización** de persona (o con un {{< g "atributo" "atributo" >}} de condición).
 - [ ] Has propuesto cómo registrar que un invitado se hace socio sin perder su historial.
 {{% /comprobacion %}}
 
@@ -881,7 +901,7 @@ Un club de pádel ha recibido dos propuestas de modelo y no sabe cuál elegir. E
 
     {{< grafico tipo="barras" titulo="Casos que soporta cada diseño (ejemplo)" datos="Diseño A=2;Diseño B=4" unidad="casos" nota="El caso 5 de A (con dificultad) no cuenta como superado." >}}
 
-3. **Para cada ✗ del ganador, escribe la corrección.** En el ejemplo, B falla el caso 2: cambia la cardinalidad mínima de curso a 0.
+3. **Para cada ✗ del ganador, escribe la corrección.** En el ejemplo, B falla el caso 2: cambia la {{< g "cardinalidad" "cardinalidad" >}} mínima de curso a 0.
 
 4. **Ahora haz tu tabla para el club de pádel** con al menos ocho casos: partido de dos jugadores, invitado que se hace socio, uno paga por todos…
 
@@ -894,6 +914,8 @@ Un club de pádel ha recibido dos propuestas de modelo y no sabe cuál elegir. E
 ## Práctica 2.11 · Festival de música: ediciones, escenarios y actuaciones
 
 {{< practica num="2.11" tipo="Reto" duracion="3 sesiones" nivel="3" ra="RA2: b, e, f, i" sgbd="draw.io" entrega="Diagrama EER + diccionario de datos + restricciones + preguntas al cliente" >}}
+
+{{< teoria "2.11" >}}
 
 #### Contexto
 
@@ -915,9 +937,9 @@ Una asociación cultural organiza varios festivales al año y lleva su programac
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Extrae del texto las **entidades candidatas** y descarta las que no pertenecen al sistema, justificándolo con una frase del apartado 6. Indica cuáles son débiles y cuál es el **identificador completo** de cada una.
-2. Clasifica las dos jerarquías (artistas y personal) como totales o parciales y disyuntas o solapadas, citando la frase del texto que lo justifica. Decide qué atributos van en la superclase.
-3. Modela la actuación como relación **ternaria** (artista, escenario, franja). Calcula la cardinalidad de cada entidad fijando las otras dos y explica cómo las dos prohibiciones del apartado 4 reducen una de ellas.
+1. Extrae del texto las **{{< g "entidad" "entidades" >}} candidatas** y descarta las que no pertenecen al sistema, justificándolo con una frase del apartado 6. Indica cuáles son débiles y cuál es el **identificador completo** de cada una.
+2. Clasifica las dos jerarquías (artistas y personal) como totales o parciales y disyuntas o solapadas, citando la frase del texto que lo justifica. Decide qué {{< g "atributo" "atributos" >}} van en la superclase.
+3. Modela la actuación como relación **ternaria** (artista, escenario, franja). Calcula la {{< g "cardinalidad" "cardinalidad" >}} de cada entidad fijando las otras dos y explica cómo las dos prohibiciones del apartado 4 reducen una de ellas.
 4. Marca todos los atributos **compuestos**, **multivaluados** y **derivados** y explica cómo los representarías. ¿`duración` es un atributo de la relación o se deduce de otra cosa?
 5. Escribe **al menos seis restricciones** que el diagrama no puede expresar (solapamientos, coherencia entre ediciones, aforo…).
 6. Redacta cinco **preguntas al cliente** sobre las partes ambiguas del texto y cómo cambiaría tu modelo según la respuesta.
@@ -995,6 +1017,8 @@ La asociación quiere una **lista de espera de voluntarios** por edición y que 
 
 {{< practica num="2.12" tipo="Reto" duracion="3 sesiones" nivel="3" ra="RA2: b, e, f, i" sgbd="draw.io" entrega="Diagrama EER + justificación de jerarquías, reflexivas y agregación + restricciones" >}}
 
+{{< teoria "2.12" >}}
+
 #### Contexto
 
 Una editorial independiente publica novela, poesía y cómic, traduce obras de otros idiomas y compila antologías. Hoy lleva el catálogo y los contratos en documentos de texto sueltos y ha tenido problemas porque **nadie sabía qué porcentaje de derechos correspondía a cada persona de una obra**. Te entregan este resumen de requisitos.
@@ -1015,9 +1039,9 @@ Una editorial independiente publica novela, poesía y cómic, traduce obras de o
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Dibuja el diagrama EER en notación de Chen. Justifica por qué la **obra** y la **edición** son entidades distintas.
+1. Dibuja el diagrama {{< g "eer" "EER" >}} en notación de Chen. Justifica por qué la **obra** y la **edición** son {{< g "entidad" "entidades" >}} distintas.
 2. Clasifica la jerarquía de obras. ¿Qué cambia si el texto dijera que «toda obra es novela, poemario o cómic»?
-3. Representa las relaciones *traduce* e *incluye* como **reflexivas** sobre obra: escribe sus roles, cardinalidades y atributos, y las restricciones de integridad que necesitan.
+3. Representa las relaciones *traduce* e *incluye* como **reflexivas** sobre obra: escribe sus roles, {{< g "cardinalidad" "cardinalidades" >}} y {{< g "atributo" "atributos" >}}, y las {{< g "restriccion" "restricciones de integridad" >}} que necesitan.
 4. Modela la participación de las personas en las obras como relación **ternaria** (persona, obra, función) o como binaria con la función como entidad. Compara las dos opciones y elige una.
 5. Representa el contrato mediante una **agregación** de la participación y explica por qué una simple relación entre persona y obra no basta.
 6. Identifica las entidades débiles y sus identificadores. ¿Por qué el ISBN no convierte la edición en entidad débil y la tirada sí lo es?
@@ -1090,6 +1114,8 @@ Algunas obras tienen **coautoría**. ¿Cambia algo en el modelo? Añade ahora qu
 
 {{< practica num="2.13" tipo="Reto" duracion="3 sesiones" nivel="3" ra="RA2: b, e, f, i" sgbd="draw.io" entrega="Diagrama EER + diccionario de datos + restricciones normativas" >}}
 
+{{< teoria "2.13" >}}
+
 #### Contexto
 
 Un taller de mantenimiento aeronáutico trabaja bajo una normativa estricta: **cada tarea debe poder demostrar quién la hizo, con qué habilitación y sobre qué pieza concreta**. El responsable de calidad te entrega la descripción de lo que el sistema debe registrar. Parte de las reglas están escritas como «debe» y otras aparecen de pasada: **ambas son requisitos**.
@@ -1112,12 +1138,12 @@ Un taller de mantenimiento aeronáutico trabaja bajo una normativa estricta: **c
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Identifica las entidades, indica las **débiles** con su identificador completo y dibuja la cadena orden → tarea. ¿Por qué la matrícula identifica a la aeronave pero el número de orden no identifica a la orden?
+1. Identifica las {{< g "entidad" "entidades" >}}, indica las **débiles** con su identificador completo y dibuja la cadena orden → tarea. ¿Por qué la matrícula identifica a la aeronave pero el número de orden no identifica a la orden?
 2. Clasifica las dos jerarquías (aeronaves y piezas) y justifica cada clasificación con una frase del texto.
-3. Modela la habilitación como relación **ternaria** técnico–modelo–categoría y calcula las cardinalidades. ¿Por qué no basta una binaria técnico–modelo?
-4. Modela el historial de propietarios, el de instalación de rotables y la dependencia entre tareas. Indica en cada caso qué atributo hace que la misma pareja de entidades pueda repetirse.
+3. Modela la habilitación como relación **ternaria** técnico–modelo–categoría y calcula las {{< g "cardinalidad" "cardinalidades" >}}. ¿Por qué no basta una binaria técnico–modelo?
+4. Modela el historial de propietarios, el de instalación de rotables y la dependencia entre tareas. Indica en cada caso qué {{< g "atributo" "atributo" >}} hace que la misma pareja de entidades pueda repetirse.
 5. Decide cómo representar la **certificación** de una orden y qué restricción exige que el técnico sea de categoría C.
-6. Escribe al menos siete restricciones de integridad que el diagrama no puede recoger.
+6. Escribe al menos siete {{< g "restriccion" "restricciones de integridad" >}} que el diagrama no puede recoger.
 7. Enumera tres consultas del taller que tu diagrama debe poder contestar y recorre el camino de relaciones que usaría cada una.
 
 {{% /details %}}
@@ -1194,6 +1220,8 @@ La autoridad aeronáutica exige que cada **certificación de orden** quede firma
 
 {{< practica num="2.14" tipo="Reto" duracion="3 sesiones" nivel="3" ra="RA2: b, e, f, i" sgbd="draw.io" entrega="Diagrama EER + justificación de la cadena de débiles y de la ternaria + restricciones legales" >}}
 
+{{< teoria "2.14" >}}
+
 #### Contexto
 
 Un administrador de fincas gestiona decenas de comunidades de propietarios con hojas de cálculo y papel. Quiere un sistema que le permita saber **quién es dueño de qué en cada momento, qué se votó en cada junta y quién debe dinero**. Esta es la descripción del cliente. Como suele ocurrir, mezcla reglas legales con costumbres de la casa, y no todas tienen el mismo peso.
@@ -1216,9 +1244,9 @@ Un administrador de fincas gestiona decenas de comunidades de propietarios con h
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. Dibuja la **cadena de entidades débiles** comunidad → portal → inmueble y escribe el identificador completo de cada una. Explica por qué no se puede usar un código global de inmueble sin perder información.
-2. Clasifica la jerarquía de inmuebles y la de propietarios. Justifica cada clasificación con una frase del texto y decide qué atributos van en cada nivel.
-3. Modela el vínculo entre garajes y viviendas. ¿Es una reflexiva? ¿Qué cardinalidad tiene desde cada lado?
+1. Dibuja la **cadena de {{< g "entidad" "entidades" >}} débiles** comunidad → portal → inmueble y escribe el identificador completo de cada una. Explica por qué no se puede usar un código global de inmueble sin perder información.
+2. Clasifica la jerarquía de inmuebles y la de propietarios. Justifica cada clasificación con una frase del texto y decide qué {{< g "atributo" "atributos" >}} van en cada nivel.
+3. Modela el vínculo entre garajes y viviendas. ¿Es una reflexiva? ¿Qué {{< g "cardinalidad" "cardinalidad" >}} tiene desde cada lado?
 4. Modela la **propiedad con historial** (inmueble, propietario, porcentaje, fechas) y justifica qué atributo forma parte del identificador.
 5. Modela la **delegación de voto** como relación **ternaria** (propietario que delega, propietario representante, junta). Calcula sus cardinalidades y escribe las tres restricciones del apartado 5.
 6. Modela el voto en cada punto y explica por qué el coeficiente **no** es un atributo del voto.
@@ -1297,13 +1325,13 @@ Construir el modelo conceptual completo del proyecto transversal.
 
 #### Enunciado
 
-Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enunciado-entrevista-con-la-jefatura-de-estudios) como lo haría un analista: ahí no se enumeran las entidades y hay detalles que se mencionan de pasada. El [caso guiado de la teoría](/tema2-diseno-logico/er-teoria#8-caso-guiado-el-modelo-er-de-edugest) resuelve una parte.
+Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enunciado-entrevista-con-la-jefatura-de-estudios) como lo haría un analista: ahí no se enumeran las {{< g "entidad" "entidades" >}} y hay detalles que se mencionan de pasada. El [caso guiado de la teoría](/tema2-diseno-logico/er-teoria#8-caso-guiado-el-modelo-er-de-edugest) resuelve una parte.
 
 
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
-1. El **diagrama E/R** con todas las entidades, relaciones, cardinalidades, atributos e identificadores. Complétalo hasta cubrir todo lo que cuenta la entrevista.
-2. El **diccionario de datos** (entidad, atributo, descripción, dominio, obligatorio, identificador).
+1. El **diagrama {{< g "er" "E/R" >}}** con todas las entidades, relaciones, {{< g "cardinalidad" "cardinalidades" >}}, {{< g "atributo" "atributos" >}} e identificadores. Complétalo hasta cubrir todo lo que cuenta la entrevista.
+2. El **{{< g "diccionario" "diccionario de datos" >}}** (entidad, atributo, descripción, dominio, obligatorio, identificador).
 3. Los **supuestos semánticos**.
 4. Las **restricciones textuales**: al menos cinco reglas que el diagrama no puede representar.
 5. Una lista de **preguntas que harías a la jefatura de estudios** porque la entrevista no las resuelve.
@@ -1356,7 +1384,7 @@ Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enuncia
 
 ## Banco de ejercicios
 
-35 ejercicios para practicar el diseño conceptual, **ordenados de menor a mayor dificultad** en cinco bloques. Cada ejercicio tiene el mismo formato que las prácticas: contexto y enunciado a la vista, y **objetivo, tareas, comprobación, errores habituales y solución plegados** (dibujada con la notación EER que usamos en clase). Los enunciados están escritos sin resaltar las entidades: reconocerlas es parte del ejercicio.
+35 ejercicios para practicar el diseño conceptual, **ordenados de menor a mayor dificultad** en cinco bloques. Cada ejercicio tiene el mismo formato que las prácticas: contexto y enunciado a la vista, y **objetivo, tareas, comprobación, errores habituales y solución plegados** (dibujada con la notación {{< g "eer" "EER" >}} que usamos en clase). Los enunciados están escritos sin resaltar las {{< g "entidad" "entidades" >}}: reconocerlas es parte del ejercicio.
 
 | Bloque | Ejercicios | Qué introduce | Además del diagrama se pide |
 |---|---|---|---|
@@ -1369,16 +1397,16 @@ Lee la [entrevista con la jefatura de estudios](/guia/proyecto-edugest#1-enuncia
 {{< figura src="tema2/chen-eer-leyenda.svg" alt="Leyenda de la notación de Chen extendida: entidad, entidad débil, relación, relación identificadora (rombo doble), participación parcial y total, ternaria, atributos, especialización con círculo d u o, y agregación" caption="Leyenda de la notación de Chen extendida (EER) usada en las soluciones" >}}
 
 > [!IMPORTANT]
-> **Notación de Chen extendida.** Las entidades son rectángulos y las relaciones, rombos; la entidad débil lleva rectángulo doble y su relación identificadora, rombo doble. Una **línea doble** une una entidad con una relación cuando la participación es total (mínimo 1) y una línea sencilla cuando es parcial (mínimo 0). Junto al rombo se rotula la cardinalidad máxima (1, N, M, P) y junto a la entidad el par (mín, máx). Las especializaciones se dibujan con un círculo con **d** (disyunta) u **o** (solapada); cada subclase se une con el símbolo de subconjunto ⊂ y la línea hasta la superclase es doble si la especialización es total.
+> **Notación de Chen extendida.** Las entidades son rectángulos y las relaciones, rombos; la entidad débil lleva rectángulo doble y su relación identificadora, rombo doble. Una **línea doble** une una entidad con una relación cuando la participación es total (mínimo 1) y una línea sencilla cuando es parcial (mínimo 0). Junto al rombo se rotula la {{< g "cardinalidad" "cardinalidad" >}} máxima (1, N, M, P) y junto a la entidad el par (mín, máx). Las especializaciones se dibujan con un círculo con **d** (disyunta) u **o** (solapada); cada subclase se une con el símbolo de subconjunto ⊂ y la línea hasta la superclase es doble si la especialización es total.
 
 > [!IMPORTANT]
-> **Convenio de cardinalidades.** El par (mín, máx) escrito **junto a una entidad** indica con cuántas instancias de **esa** entidad se relaciona una instancia de la otra. Es el mismo convenio de la [teoría](/tema2-diseno-logico/er-teoria#71-equivalencia-entre-la-notación-de-chen-y-la-pata-de-gallo). En una relación ternaria, el par junto a una entidad cuenta cuántas instancias de ella corresponden a cada pareja de las otras dos.
+> **Convenio de cardinalidades.** El par (mín, máx) escrito **junto a una entidad** indica con cuántas instancias de **esa** entidad se relaciona una instancia de la otra. Es el mismo convenio de la [teoría](/tema2-diseno-logico/er-teoria#71-equivalencia-entre-la-notación-de-chen-y-la-pata-de-gallo). En una {{< g "ternaria" "relación ternaria" >}}, el par junto a una entidad cuenta cuántas instancias de ella corresponden a cada pareja de las otras dos.
 
 > [!TIP]
 > **Cómo trabajar un ejercicio.** Aplica el método de arriba, dibuja en papel o en draw.io, rellena la lista de comprobación y solo entonces despliega la solución. Si tu diagrama difiere, no significa que esté mal: compara los **supuestos**. Dos diseños distintos son válidos si responden igual a las reglas del enunciado.
 
 > [!NOTE]
-> Los atributos se escriben en `snake_case` para que sirvan de nombres de columna en la [Tema 2](/tema2-diseno-logico/relacional-teoria). El subrayado continuo marca el identificador, el discontinuo el discriminador de una entidad débil (o el atributo que permite repetir la misma combinación de entidades en una relación, como la fecha de una multa) y el de puntos una clave alternativa. Los óvalos dobles son multivaluados, los discontinuos derivados y los que cuelgan de otro óvalo, compuestos. Algunos ejercicios añaden una **E** junto a la entidad que depende en existencia (conserva su propio identificador).
+> Los {{< g "atributo" "atributos" >}} se escriben en `snake_case` para que sirvan de nombres de columna en la [Tema 2](/tema2-diseno-logico/relacional-teoria). El subrayado continuo marca el identificador, el discontinuo el discriminador de una entidad débil (o el atributo que permite repetir la misma combinación de entidades en una relación, como la fecha de una multa) y el de puntos una clave alternativa. Los óvalos dobles son multivaluados, los discontinuos derivados y los que cuelgan de otro óvalo, compuestos. Algunos ejercicios añaden una **E** junto a la entidad que depende en existencia (conserva su propio identificador).
 
 
 ---
@@ -1407,7 +1435,7 @@ flowchart LR
 
 ## Bloque 1 · Fundamentos
 
-Entidades, atributos, identificadores, relaciones 1:N y N:M, atributos de relación y una primera relación reflexiva.
+Entidades, {{< g "atributo" "atributos" >}}, identificadores, relaciones 1:N y N:M, atributos de relación y una primera relación reflexiva.
 
 ### Ejercicio 1 · Ventas: clientes, productos y proveedores
 
@@ -1416,7 +1444,7 @@ Entidades, atributos, identificadores, relaciones 1:N y N:M, atributos de relaci
 {{% details title="Objetivo de aprendizaje (léelo al terminar)" %}}
 
 
-Identificar entidades, atributos e identificadores y distinguir una relación 1:N de una N:M.
+Identificar {{< g "entidad" "entidades" >}}, atributos e identificadores y distinguir una relación 1:N de una N:M.
 
 {{% /details %}}
 
@@ -1433,7 +1461,7 @@ Una pequeña empresa de distribución quiere informatizar sus ventas y sus compr
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
 
-1. Dibuja el diagrama EER en notación de Chen: entidades, atributos, claves y relaciones con su cardinalidad (mín, máx).
+1. Dibuja el diagrama {{< g "eer" "EER" >}} en notación de Chen: entidades, atributos, claves y relaciones con su {{< g "cardinalidad" "cardinalidad" >}} (mín, máx).
 2. Explica con una frase por qué *comprar* es N:M y *suministrar* es 1:N.
 3. Anota los supuestos sobre las cardinalidades **mínimas**, que el enunciado no indica.
 
@@ -1725,7 +1753,7 @@ Se quiere distinguir la filiación **biológica** de la **adoptiva** y registrar
 
 ## Bloque 2 · Intermedio
 
-Relaciones 1:1, N:M reflexivas, entidades débiles, atributos compuestos, multivaluados y derivados, y varias relaciones entre las mismas entidades.
+Relaciones 1:1, N:M reflexivas, {{< g "entidad" "entidades" >}} débiles, {{< g "atributo" "atributos" >}} compuestos, multivaluados y derivados, y varias relaciones entre las mismas entidades.
 
 ### Ejercicio 6 · Instituto: módulos, matrículas, delegados y casilleros
 
@@ -1753,9 +1781,9 @@ Un instituto de Educación Secundaria y Formación Profesional diseña su base d
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
 
-1. Dibuja el diagrama EER en notación de Chen.
+1. Dibuja el diagrama {{< g "eer" "EER" >}} en notación de Chen.
 2. Modela al delegado **sin crear una entidad nueva**. ¿Qué tipo de relación necesitas? Escribe sus roles.
-3. Calcula las cardinalidades de la relación con el casillero y razona por qué el mínimo es 0 en los dos lados.
+3. Calcula las {{< g "cardinalidad" "cardinalidades" >}} de la relación con el casillero y razona por qué el mínimo es 0 en los dos lados.
 4. Escribe al menos **dos restricciones** que el diagrama no puede expresar.
 
 {{% /details %}}
@@ -2353,7 +2381,7 @@ Un menor puede ser **trasladado** a otro centro y volver años después. ¿Cómo
 
 ## Bloque 3 · Intermedio: integración
 
-Relaciones ternarias, agregación, dos relaciones entre las mismas entidades, listas de materiales, cardinalidades máximas concretas y primera generalización.
+Relaciones ternarias, agregación, dos relaciones entre las mismas {{< g "entidad" "entidades" >}}, listas de materiales, {{< g "cardinalidad" "cardinalidades" >}} máximas concretas y primera {{< g "eer" "generalización" >}}.
 
 ### Ejercicio 16 · Transporte urbano: líneas, paradas y turnos
 
@@ -2362,7 +2390,7 @@ Relaciones ternarias, agregación, dos relaciones entre las mismas entidades, li
 {{% details title="Objetivo de aprendizaje (léelo al terminar)" %}}
 
 
-Introducir una relación **ternaria** junto a una entidad débil y una N:M reflexiva con atributos.
+Introducir una relación **ternaria** junto a una entidad débil y una N:M reflexiva con {{< g "atributo" "atributos" >}}.
 
 {{% /details %}}
 
@@ -2573,7 +2601,7 @@ Una gran empresa de dulces necesita una base de datos centralizada para su produ
 
 1. Dibuja el diagrama EER en notación de Chen.
 2. Decide si el formato es una entidad débil de `PRODUCTO` o una entidad independiente. Justifícalo con un ejemplo (40 g de Barridulces frente a 40 g de Filipondios).
-3. Elabora el **diccionario de datos** de `INGREDIENTE` y de la relación de composición.
+3. Elabora el **{{< g "diccionario" "diccionario de datos" >}}** de `INGREDIENTE` y de la relación de composición.
 4. Escribe tres restricciones: suma de porcentajes, cantidad máxima de promoción y fechas.
 
 {{% /details %}}
@@ -2614,7 +2642,7 @@ El **precio** de cada formato cambia con el tiempo y se quiere conservar el hist
 {{% details title="Objetivo de aprendizaje (léelo al terminar)" %}}
 
 
-Modelar una estructura de **lista de materiales (BOM)** con una N:M reflexiva y detectar restricciones de integridad que el diagrama no recoge (ciclos y borrado).
+Modelar una estructura de **lista de materiales (BOM)** con una N:M reflexiva y detectar {{< g "restriccion" "restricciones de integridad" >}} que el diagrama no recoge (ciclos y borrado).
 
 {{% /details %}}
 
@@ -2795,7 +2823,7 @@ George R. R. Martin quiere documentar los castillos de las grandes casas de Poni
 {{% /details %}}
 
 {{% details title="Pista: relacionar algo con una relación" %}}
-En el modelo E/R una relación solo une entidades. Cuando necesitas relacionar una entidad con el **hecho** de que dos entidades estén relacionadas (el mecenazgo), encierra esa relación en una **agregación** y trátala como si fuera una entidad.
+En el {{< g "er" "modelo E/R" >}} una relación solo une entidades. Cuando necesitas relacionar una entidad con el **hecho** de que dos entidades estén relacionadas (el mecenazgo), encierra esa relación en una **agregación** y trátala como si fuera una entidad.
 {{% /details %}}
 
 #### Ampliación
@@ -2897,7 +2925,7 @@ Se quiere distinguir el equipo **local** del **visitante**. Propón dos alternat
 
 ## Bloque 4 · Intermedio: EER
 
-Varias especializaciones en un mismo modelo, cadenas de entidades débiles, ternarias con atributos y casos de integración completos.
+Varias especializaciones en un mismo modelo, cadenas de {{< g "entidad" "entidades" >}} débiles, ternarias con {{< g "atributo" "atributos" >}} y casos de integración completos.
 
 ### Ejercicio 24 · Seguridad bancaria: vigilantes, bandas y atracos
 
@@ -2925,10 +2953,10 @@ La Policía y la asociación de entidades bancarias quieren una base de datos so
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
 
-1. Dibuja el diagrama EER en notación de Chen.
+1. Dibuja el diagrama {{< g "eer" "EER" >}} en notación de Chen.
 2. Clasifica la jerarquía de vigilantes y explica dónde se coloca cada atributo.
-3. Modela el atraco como **ternaria** y razona sus cardinalidades. ¿Qué atributo permite repetir la misma terna?
-4. Escribe el diccionario de datos de `VIGILANTE` y tres restricciones: contrato con arma solo para armados, `num_miembros` coherente y condena no negativa.
+3. Modela el atraco como **ternaria** y razona sus {{< g "cardinalidad" "cardinalidades" >}}. ¿Qué atributo permite repetir la misma terna?
+4. Escribe el {{< g "diccionario" "diccionario de datos" >}} de `VIGILANTE` y tres restricciones: contrato con arma solo para armados, `num_miembros` coherente y condena no negativa.
 
 {{% /details %}}
 
@@ -3343,7 +3371,7 @@ Los expertos aconsejan un vino **distinto según la temporada** (invierno o vera
 
 ## Bloque 5 · Consolidación
 
-Cinco ejercicios muy difíciles que combinan **todo lo explicado en la unidad**: entidades débiles encadenadas, relaciones reflexivas, ternarias, agregación, especializaciones, atributos compuestos, multivaluados y derivados, y restricciones que el diagrama no recoge. Están pensados para cerrar la unidad: sin guías ni indicaciones, con el diccionario de datos, las restricciones y las tablas previstas.
+Cinco ejercicios muy difíciles que combinan **todo lo explicado en la unidad**: {{< g "entidad" "entidades" >}} débiles encadenadas, relaciones reflexivas, ternarias, agregación, especializaciones, {{< g "atributo" "atributos" >}} compuestos, multivaluados y derivados, y restricciones que el diagrama no recoge. Están pensados para cerrar la unidad: sin guías ni indicaciones, con el {{< g "diccionario" "diccionario de datos" >}}, las restricciones y las tablas previstas.
 
 ### Ejercicio 31 · Aerolínea: rutas, vuelos y tripulación
 
@@ -3352,7 +3380,7 @@ Cinco ejercicios muy difíciles que combinan **todo lo explicado en la unidad**:
 {{% details title="Objetivo de aprendizaje (léelo al terminar)" %}}
 
 
-Modelar un caso con entidades débiles encadenadas con dos discriminadores, dos relaciones entre las mismas entidades, una reflexiva con roles, dos ternarias con cardinalidades distintas y una especialización parcial y solapada.
+Modelar un caso con entidades débiles encadenadas con dos discriminadores, dos relaciones entre las mismas entidades, una reflexiva con roles, dos ternarias con {{< g "cardinalidad" "cardinalidades" >}} distintas y una especialización parcial y solapada.
 
 {{% /details %}}
 
@@ -3373,7 +3401,7 @@ Una aerolínea regional quiere sustituir sus hojas de cálculo de operaciones po
 {{% details title="Tareas (despliégalas tras leer el enunciado)" %}}
 
 
-1. Dibuja el diagrama EER en notación de Chen.
+1. Dibuja el diagrama {{< g "eer" "EER" >}} en notación de Chen.
 2. Escribe el identificador completo de `VUELO` y de `TRAMO` y explica qué cambiaría si el número de vuelo bastara para identificar un vuelo.
 3. Calcula las cardinalidades de las dos ternarias fijando, por turnos, dos de sus entidades.
 4. Clasifica la especialización del personal y justifica cada una de las dos propiedades con una frase del texto.

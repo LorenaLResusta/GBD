@@ -16,7 +16,7 @@ bookToc: true
 
 > [!IMPORTANT]
 > - Trabaja como `EDUGEST` sobre los datos originales (scripts 01 y 02).
-> - Activa la salida en cada sesión: `SET SERVEROUTPUT ON` (en SQL Developer, también *Ver → Salida de DBMS* y el botón **+** para la conexión).
+> - Activa la salida en cada sesión: `SET SERVEROUTPUT ON` (en {{< g "sql" "SQL" >}} Developer, también *Ver → Salida de DBMS* y el botón **+** para la conexión).
 > - Guarda **cada** guion en su propio fichero `.sql`: así lo puedes repetir y versionar.
 
 ---
@@ -24,6 +24,8 @@ bookToc: true
 ## Práctica 5.7 · Primeros bloques: el expediente de un alumno
 
 {{< practica num="5.7" tipo="Guiada" duracion="2 sesiones" nivel="1" ra="RA5: e" sgbd="Oracle 26ai · SQL Developer y SQLcl" entrega="p9_1.sql + salida" >}}
+
+{{< teoria "5.7" >}}
 
 #### Objetivo
 
@@ -150,7 +152,7 @@ Antes del desarrollo completo, construye el bloque **poco a poco**. En cada paso
 
     SQLcl preguntará `Enter value for id_alumno:`. Escribe **20**.
 
-3. **Añade estadísticas** con `SELECT INTO` de funciones de agregado y una condición:
+3. **Añade estadísticas** con `SELECT INTO` de {{< g "agregado" "funciones de agregado" >}} y una condición:
 
     ```sql
         -- (dentro del bloque anterior; declara v_media NUMBER y v_horas NUMBER)
@@ -173,7 +175,7 @@ Antes del desarrollo completo, construye el bloque **poco a poco**. En cada paso
         END IF;
     ```
 
-4. **Ejecuta el guion desde SQLcl** con `@p9_1.sql` y compara con la ejecución en SQL Developer.
+4. **Ejecuta el guion desde SQLcl** con `@p9_1.sql` y compara con la ejecución en {{< g "sql" "SQL" >}} Developer.
 
 {{% /steps %}}
 
@@ -209,15 +211,17 @@ Tiene faltas registradas
 
 {{< practica num="5.8" tipo="Guiada" duracion="2 sesiones" nivel="2" ra="RA5: e" sgbd="Oracle 26ai" entrega="matricula_bloque.sql + batería de pruebas" >}}
 
+{{< teoria "5.8" >}}
+
 #### Objetivo
 
-Escribir un bloque PL/SQL que valida reglas de negocio y comunica los errores de forma controlada.
+Escribir un bloque PL/{{< g "sql" "SQL" >}} que valida reglas de negocio y comunica los errores de forma controlada.
 
 #### Paso a paso: qué hace una sección EXCEPTION
 
 {{% steps %}}
 
-1. **Sin `EXCEPTION`, el bloque se para y muestra el error de Oracle.** Con `EXCEPTION`, tú decides qué mensaje sale:
+1. **Sin `EXCEPTION`, el bloque se para y muestra el error de {{< g "oracle" "Oracle" >}}.** Con `EXCEPTION`, tú decides qué mensaje sale:
 
     ```mermaid
     flowchart LR
@@ -323,6 +327,8 @@ Añade una variable `v_forzar BOOLEAN := FALSE` que permita saltarse la regla de
 ## Práctica 5.9 · Reto: guion de promoción de curso
 
 {{< practica num="5.9" tipo="Reto" duracion="3 sesiones" nivel="3" ra="RA5: d, e, f, g" sgbd="Oracle 26ai · SQLcl" entrega="promocion_2026_27.sql + salida (SPOOL) + defensa oral" >}}
+
+{{< teoria "5.9" >}}
 
 #### Objetivo
 
