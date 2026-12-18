@@ -317,6 +317,33 @@ Un **sistema gestor de bases de datos (SGBD / DBMS)** es un conjunto complejo de
 4. **Comercio electrónico global:**
    Permite gestionar catálogos con millones de referencias, carritos de compra persistentes, pagos a través de pasarelas externas y recomendaciones personalizadas en tiempo real.
 
+{{< animacion titulo="El SGBD: nadie toca los datos directamente" alto="230" >}}
+nodos:
+  - {id: a1, x: 80, y: 55, t: "App web", w: 110, h: 40, c: 1}
+  - {id: a2, x: 80, y: 115, t: "App móvil", w: 110, h: 40, c: 1}
+  - {id: a3, x: 80, y: 175, t: "Informes", w: 110, h: 40, c: 1}
+  - {id: sg, x: 320, y: 115, t: "SGBD", sub: "seguridad · integridad · concurrencia", w: 190, h: 80, c: 5}
+  - {id: bd, x: 560, y: 115, t: "Base de datos", sub: "ficheros en disco", forma: cilindro, w: 130, h: 80, c: 3}
+flechas:
+  - {id: f1, de: a1, a: sg}
+  - {id: f2, de: a2, a: sg}
+  - {id: f3, de: a3, a: sg}
+  - {id: f4, de: sg, a: bd}
+pasos:
+  - texto: "Varias aplicaciones necesitan los mismos datos. Si cada una abriera los ficheros por su cuenta, habría **duplicados, errores y conflictos**."
+    mostrar: [a1, a2, a3, bd]
+  - texto: "El **SGBD** se coloca en medio: es el único que habla con los ficheros. Las aplicaciones le piden lo que quieren en SQL."
+    mostrar: [sg, f1, f2, f3, f4]
+    resaltar: [sg]
+    viaje: [{de: a1, a: sg, t: "SELECT", c: 1}]
+  - texto: "Antes de dar nada, el SGBD **comprueba permisos**: la app de informes solo puede leer."
+    resaltar: [a3, sg]
+    viaje: [{de: a3, a: sg, t: "UPDATE", c: 6, dur: 800}]
+  - texto: "Si dos apps escriben a la vez, el SGBD las ordena (concurrencia) y mantiene las reglas (integridad). Si hay un fallo, **recupera** la base de datos."
+    resaltar: [sg, bd]
+    viaje: [{de: a1, a: sg, t: "INSERT", c: 1}, {de: a2, a: sg, t: "INSERT", c: 2, tras: 200}, {de: sg, a: bd, t: "ok", c: 3, tras: 900}]
+{{< /animacion >}}
+
 ---
 
 ## 5. Arquitectura y componentes de un SGBD

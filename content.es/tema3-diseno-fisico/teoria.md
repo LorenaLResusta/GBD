@@ -473,6 +473,36 @@ En Oracle, cada sentencia DDL (`CREATE`, `ALTER`, `DROP`) hace un `COMMIT` impl�
 
 {{< sesion n="6" h="1" tipo="t" >}}Modificar y eliminar la estructura (ALTER, DROP){{< /sesion >}}
 
+{{< animacion titulo="Las restricciones deciden qué filas entran" alto="240" >}}
+nodos:
+  - {id: ins, x: 90, y: 120, t: "INSERT", sub: "una fila nueva", w: 120, h: 50, c: 4}
+  - {id: pk, x: 270, y: 50, t: "PRIMARY KEY", sub: "¿el id ya existe?", w: 140, h: 44, c: 3}
+  - {id: fk, x: 270, y: 120, t: "FOREIGN KEY", sub: "¿existe ese cliente?", w: 150, h: 44, c: 3}
+  - {id: ck, x: 270, y: 190, t: "CHECK / NOT NULL", sub: "¿valor válido?", w: 150, h: 44, c: 3}
+  - {id: tab, x: 540, y: 120, t: "Tabla pedido", forma: cilindro, w: 130, h: 80, c: 2}
+  - {id: err, x: 520, y: 208, t: "", forma: etiqueta, w: 250, h: 26, c: 6}
+pasos:
+  - texto: "Quieres insertar una fila. Antes de guardarla, Oracle pasa por todas las restricciones de la tabla."
+    mostrar: [ins, pk, fk, ck, tab]
+  - texto: "Primer intento: el `id` ya existe. **PRIMARY KEY lo rechaza** (ORA-00001). Nada se guarda."
+    mostrar: [err]
+    cambiar: {err: "ORA-00001 clave duplicada"}
+    resaltar: [pk]
+    viaje: [{de: ins, a: pk, t: "id=7", c: 6}]
+  - texto: "Segundo intento: el `id` es nuevo, pero el cliente no existe. **FOREIGN KEY lo rechaza** (ORA-02291)."
+    cambiar: {err: "ORA-02291 no existe el cliente"}
+    resaltar: [fk]
+    viaje: [{de: ins, a: fk, t: "dni=99", c: 6}]
+  - texto: "Tercer intento: la cantidad es −3. **CHECK (cantidad > 0)** lo rechaza (ORA-02290)."
+    cambiar: {err: "ORA-02290 cantidad no válida"}
+    resaltar: [ck]
+    viaje: [{de: ins, a: ck, t: "cant=-3", c: 6}]
+  - texto: "Cuarto intento: todo es correcto. La fila **entra**. La base de datos se defiende sola, sin depender de cada programa."
+    ocultar: [err]
+    resaltar: [tab]
+    viaje: [{de: ins, a: tab, t: "fila OK", c: 2, dur: 1400}]
+{{< /animacion >}}
+
 ## 6. Modificar y eliminar la estructura
 
 ### 6.1 `ALTER TABLE`
