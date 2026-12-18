@@ -8,9 +8,9 @@ bookToc: true
 
 ## Resumen del tema
 
-Hasta ahora hemos construido, consultado y programado una base de datos. Falta la pregunta que más se acuerda el día que algo falla: **¿qué pasa si perdemos los datos?** Un disco que se estropea, un `DELETE` sin `WHERE`, un ransomware o un contenedor borrado por error tienen el mismo efecto: la información desaparece. La única defensa es haber hecho **copias de seguridad** y **haber comprobado que se pueden restaurar**.
+Hasta ahora hemos construido, consultado y programado una base de datos. Falta la pregunta que más se acuerda el día que algo falla: **¿qué pasa si perdemos los datos?** Un disco que se estropea, un `DELETE` sin `WHERE`, un ransomware o un contenedor borrado por error tienen el mismo efecto: la información desaparece. La única defensa es haber hecho **{{< g "copia" "copias de seguridad" >}}** y **haber comprobado que se pueden restaurar**.
 
-Este tema cubre el **RA6** del módulo: *ejecutar tareas de aseguramiento de la información, analizándolas y aplicando mecanismos de salvaguarda y transferencia*. Trabajaremos sobre EduGest con las herramientas de **Oracle AI Database 26ai Free** (Data Pump, SQL\*Loader, SQLcl, SQL Developer). Para la transferencia entre gestores usaremos **PostgreSQL 17** como destino.
+Este tema cubre el **RA6** del módulo: *ejecutar tareas de aseguramiento de la información, analizándolas y aplicando mecanismos de salvaguarda y transferencia*. Trabajaremos sobre EduGest con las herramientas de **{{< g "oracle" "Oracle" >}} AI Database 26ai Free** ({{< g "datapump" "Data Pump" >}}, {{< g "sql" "SQL" >}}\*Loader, SQLcl, SQL Developer). Para la transferencia entre gestores usaremos **PostgreSQL 17** como destino.
 
 {{< ra "RA6:a,b,c,d,e,f,g,h" >}}
 
@@ -116,6 +116,8 @@ pasos:
     mostrar: [bd2]
     resaltar: [bd2]
 {{< /animacion >}}
+
+{{< practicas "tema6-aseguramiento/teoria#1" >}}
 
 ## 2. Herramientas de copia
 
@@ -234,6 +236,8 @@ SELECT * FROM edugest_copia.alumno;
 
 {{< sesion n="4" h="3" tipo="t" >}}Importar y exportar datos{{< /sesion >}}
 
+{{< practicas "tema6-aseguramiento/teoria#3" >}}
+
 ## 4. Importar y exportar datos
 
 Una copia sirve para restaurar el **mismo** gestor. La **exportación** y la **importación** de datos sirve para intercambiar información con otras aplicaciones y con otros gestores, usando formatos de texto.
@@ -297,6 +301,8 @@ sqlldr userid=edugest/Edugest_2026@//localhost:1521/FREEPDB1 \
 
 {{< sesion n="7" h="3" tipo="t" >}}Transferencia entre gestores y registros de error{{< /sesion >}}
 
+{{< practicas "tema6-aseguramiento/teoria#4" >}}
+
 ## 5. Transferir información entre gestores
 
 Pasar datos de Oracle a otro gestor (PostgreSQL, MariaDB, SQL Server) o a una hoja de cálculo es una tarea habitual. El proceso siempre tiene los mismos pasos:
@@ -315,6 +321,8 @@ Pasar datos de Oracle a otro gestor (PostgreSQL, MariaDB, SQL Server) o a una ho
 | **Nulos** | Una cadena vacía no es lo mismo que `NULL` | Decidir cómo se representan y comprobar al importar |
 | **Tipos de datos** | `NUMBER`, `VARCHAR2` o `DATE` no existen con ese nombre en el destino | Mapear los tipos antes (`NUMBER`→`NUMERIC`, `VARCHAR2`→`VARCHAR`, `DATE`→`DATE` o `TIMESTAMP`) |
 | **Claves ajenas** | El destino no valida la integridad | Validar con consultas después de importar |
+
+{{< practicas "tema6-aseguramiento/teoria#5" >}}
 
 ## 6. Mensajes de error y ficheros de registro
 

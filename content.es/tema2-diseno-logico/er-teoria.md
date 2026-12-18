@@ -11,9 +11,9 @@ math: true
 ## Resumen del Tema
 
 **Visión General:**
-El **Modelo Entidad-Relación Extendido (EER)**, introducido originalmente por Peter Chen en 1976 y refinado posteriormente con potentes mecanismos semánticos de abstracción de datos, constituye el estándar de industria indiscutible para el **diseño conceptual de bases de datos**.
+El **Modelo Entidad-Relación Extendido ({{< g "eer" "EER" >}})**, introducido originalmente por Peter Chen en 1976 y refinado posteriormente con potentes mecanismos semánticos de abstracción de datos, constituye el estándar de industria indiscutible para el **diseño conceptual de bases de datos**.
 
-Su objetivo prioritario es modelar y estructurar la semántica de la información del mundo real de forma completamente abstracta e independiente del software informático o Sistema Gestor de Bases de Datos (SGBD) que se utilice en la fase de implementación. En este tema se analiza de forma exhaustiva el flujo de trabajo del diseño de datos, los componentes elementales del modelo (**entidades fuertes y débiles, atributos clasificatorios y relaciones**), las reglas minuciosas de **cardinalidad e integridad**, las jerarquías de **generalización y especialización** con herencia de atributos, el concepto de **agregación**, el cálculo formal de cardinalidades en **relaciones ternarias** y una metodología estructurada en 5 pasos respaldada por casos prácticos reales completos.
+Su objetivo prioritario es modelar y estructurar la semántica de la información del mundo real de forma completamente abstracta e independiente del software informático o Sistema Gestor de Bases de Datos ({{< g "sgbd" "SGBD" >}}) que se utilice en la fase de implementación. En este tema se analiza de forma exhaustiva el flujo de trabajo del diseño de datos, los componentes elementales del modelo (**{{< g "entidad" "entidades" >}} fuertes y débiles, {{< g "atributo" "atributos" >}} clasificatorios y relaciones**), las reglas minuciosas de **{{< g "cardinalidad" "cardinalidad" >}} e integridad**, las jerarquías de **generalización y especialización** con herencia de atributos, el concepto de **agregación**, el cálculo formal de cardinalidades en **{{< g "ternaria" "relaciones ternarias" >}}** y una metodología estructurada en 5 pasos respaldada por casos prácticos reales completos.
 
 {{< ra "RA2:a,b,e,f,i" >}}
 
@@ -88,10 +88,10 @@ graph TD
    Se sintetizan las especificaciones del mundo real en un diagrama gráfico normalizado (Diagrama Entidad-Relación Extendido). Este esquema representa la estructura semántica de los datos de forma totalmente **independiente del SGBD** y del soporte tecnológico que se vaya a utilizar.
 
 3. **Modelo Lógico (Esquema Lógico / Relacional):**
-   Se transforma el esquema conceptual EER a las estructuras propias del paradigma del SGBD elegido. En las bases de datos relacionales, esto implica aplicar reglas formales de paso de E/R a tablas, claves primarias (`PK`), claves foráneas (`FK`) y procesos de **normalización** (1FN, 2FN, 3FN).
+   Se transforma el esquema conceptual EER a las estructuras propias del paradigma del SGBD elegido. En las bases de datos relacionales, esto implica aplicar reglas formales de paso de {{< g "er" "E/R" >}} a tablas, claves primarias (`PK`), claves foráneas (`FK`) y procesos de **normalización** (1FN, 2FN, 3FN).
 
 4. **Modelo Físico (Esquema Físico SQL):**
-   Se traducen las tablas lógicas a código ejecutable en el SGBD destino (sentencias SQL DDL) definiendo los tipos de datos físicos concretos (`VARCHAR`, `NUMERIC`), métodos de almacenamiento, factor de empaquetamiento, particionamiento e índices B-Tree/Hash.
+   Se traducen las tablas lógicas a código ejecutable en el SGBD destino (sentencias SQL {{< g "ddl" "DDL" >}}) definiendo los tipos de datos físicos concretos (`VARCHAR`, `NUMERIC`), métodos de almacenamiento, factor de empaquetamiento, particionamiento e índices B-Tree/Hash.
 
 ---
 
@@ -111,7 +111,7 @@ Una **entidad** es cualquier objeto, persona, lugar, concepto abstracto o evento
 #### Clasificación de Entidades por su Dependencia de Existencia
 
 - **Entidad Fuerte (Regular o Principal):**
-  Posee existencia propia e independiente en el sistema. Sus instancias se identifican unívocamente mediante sus propios atributos identificadores (clave primaria) sin requerir la presencia de otras entidades (ej. `CLIENTE`, `PRODUCTO`, `LIBRO`).
+  Posee existencia propia e independiente en el sistema. Sus instancias se identifican unívocamente mediante sus propios atributos identificadores ({{< g "pk" "clave primaria" >}}) sin requerir la presencia de otras entidades (ej. `CLIENTE`, `PRODUCTO`, `LIBRO`).
 
 - **Entidad Débil:**
   No puede existir de forma autónoma en la base de datos. Su presencia depende de la existencia previa de una entidad fuerte principal (denominada *Entidad Propietaria* o *Padre*). Si una instancia de la entidad fuerte es eliminada, todas las instancias de la entidad débil vinculadas a ella carecen de sentido y deben ser eliminadas en cascada. Se representa gráficamente mediante un **doble recuadro**.
@@ -269,6 +269,8 @@ pasos:
     resaltar: [c1, c2]
 {{< /animacion >}}
 
+{{< practicas "tema2-diseno-logico/er-teoria#2" >}}
+
 ## 3. Restricciones Avanzadas sobre Relaciones
 
 En modelos conceptuales complejos donde existen múltiples relaciones cruzadas entre entidades, se pueden especificar restricciones semánticas avanzadas:
@@ -399,6 +401,8 @@ Fijamos una instancia de $A$ y una instancia de $B$ simultáneamente, y nos preg
 
 {{< sesion n="8" h="1" tipo="t" >}}Metodología, ejemplos y notaciones{{< /sesion >}}
 
+{{< practicas "tema2-diseno-logico/er-teoria#4" >}}
+
 ## 5. Fases en la Construcción del Esquema Conceptual
 
 Para elaborar un esquema conceptual EER profesional a partir de un texto de requisitos, se debe aplicar una metodología en 5 pasos:
@@ -440,6 +444,8 @@ Un autor escribe (0,N) libros y un libro lo escriben (1,N) autores → **N:M**. 
 ¿Cada entidad tiene identificador? ¿Hay atributos que en realidad son entidades? ¿Falta alguna relación? Compáralo con el diagrama de la biblioteca de más arriba.
 {{% /etapa %}}
 {{% /paso-a-paso %}}
+
+{{< practicas "tema2-diseno-logico/er-teoria#5" >}}
 
 ## 6. Ejemplos Prácticos Completos Resueltos
 
@@ -521,11 +527,13 @@ Un congreso científico necesita organizar sus actividades. Se registran los `PA
 3. **CLIENTE y PEDIDO:** Un `CLIENTE` realiza múltiples `PEDIDO`. Cada pedido incluye varias líneas de detalle solicitando unidades específicas de un producto en un formato determinado.
 4. **COMPETIDORES:** Relación de seguimiento de productos similares lanzados por marcas rivales en el mercado.
 
+{{< practicas "tema2-diseno-logico/er-teoria#6" >}}
+
 ---
 
 ## 7. Notaciones y Herramientas de Modelado
 
-El modelo E/R es **uno**, pero hay varias formas de dibujarlo. Es importante reconocerlas porque cada herramienta usa la suya (RA2.b).
+El {{< g "er" "modelo E/R" >}} es **uno**, pero hay varias formas de dibujarlo. Es importante reconocerlas porque cada herramienta usa la suya (RA2.b).
 
 | Notación | Cómo representa las relaciones | Cardinalidad | Dónde la encontrarás |
 |---|---|---|---|
@@ -536,7 +544,7 @@ El modelo E/R es **uno**, pero hay varias formas de dibujarlo. Es importante rec
 
 ### 7.1 Equivalencia entre la notación de Chen y la pata de gallo
 
-Lee siempre la cardinalidad **desde una entidad hacia la otra**. En la notación de pata de gallo, el símbolo que está **junto a una entidad** indica cuántas instancias de **esa** entidad se relacionan con una instancia de la entidad del otro extremo.
+Lee siempre la {{< g "cardinalidad" "cardinalidad" >}} **desde una {{< g "entidad" "entidad" >}} hacia la otra**. En la notación de pata de gallo, el símbolo que está **junto a una entidad** indica cuántas instancias de **esa** entidad se relacionan con una instancia de la entidad del otro extremo.
 
 | Chen (participación de la entidad opuesta) | Pata de gallo | Lectura |
 |---|---|---|
@@ -582,6 +590,8 @@ erDiagram
 {{< sesion n="9" h="1" tipo="p" practica="2.3" >}}Plataforma de streaming{{< /sesion >}}
 
 {{< sesion n="10" h="1" tipo="p" practica="EduGest-2" >}}Modelo conceptual de EduGest{{< /sesion >}}
+
+{{< practicas "tema2-diseno-logico/er-teoria#7" >}}
 
 ## 8. Caso Guiado: el Modelo E/R de EduGest
 
@@ -641,7 +651,7 @@ erDiagram
 ```
 
 > [!NOTE]
-> La notación de pata de gallo no tiene rombos, así que la relación N:M *se matricula*, que tiene atributos, se dibuja como una entidad intermedia `MATRICULA`. En notación de Chen sería un rombo con los cuatro atributos. Las dos representan lo mismo.
+> La notación de pata de gallo no tiene rombos, así que la relación N:M *se matricula*, que tiene {{< g "atributo" "atributos" >}}, se dibuja como una entidad intermedia `MATRICULA`. En notación de Chen sería un rombo con los cuatro atributos. Las dos representan lo mismo.
 
 ---
 
@@ -657,7 +667,7 @@ erDiagram
 | Atributos calculados (`edad`) guardados como atributos normales | Quedan desactualizados | Guarda `fecha_nacimiento` y calcula la edad |
 | Inventar requisitos | El diseño deja de responder al cliente | Anota las dudas como **supuestos** y valídalos con el cliente |
 
-**Buenas prácticas:** nombres de entidades en singular y en mayúsculas, relaciones con verbos, un diccionario de datos con el significado de cada atributo y una lista de **supuestos semánticos** que explique las decisiones que el enunciado no aclara.
+**Buenas prácticas:** nombres de entidades en singular y en mayúsculas, relaciones con verbos, un {{< g "diccionario" "diccionario de datos" >}} con el significado de cada atributo y una lista de **supuestos semánticos** que explique las decisiones que el enunciado no aclara.
 
 ---
 
@@ -678,10 +688,10 @@ erDiagram
 
 ## 10. Resumen y Conclusiones
 
-- El **Modelo EER** es el lenguaje gráfico conceptual estándar para abstraer los requisitos del mundo real hacia un esquema de base de datos riguroso.
+- El **Modelo {{< g "eer" "EER" >}}** es el lenguaje gráfico conceptual estándar para abstraer los requisitos del mundo real hacia un esquema de base de datos riguroso.
 - Las **entidades débiles** dependen de una entidad fuerte y forman claves compuestas para garantizar la integridad existencial.
 - Las **jerarquías de generalización/especialización** evitan la duplicación de código mediante el principio de **herencia de atributos**.
-- La **agregación** y las **relaciones ternarias** permiten resolver semánticas de asociación complejas sin distorsionar las cardinalidades.
+- La **agregación** y las **{{< g "ternaria" "relaciones ternarias" >}}** permiten resolver semánticas de asociación complejas sin distorsionar las cardinalidades.
 - Una metodología rigurosa en 5 pasos garantiza que la posterior traducción al **modelo relacional** produzca tablas bien estructuradas y normalizadas.
 - El mismo modelo se puede dibujar en notación de **Chen**, **pata de gallo**, Barker o UML. Las herramientas gráficas ayudan a representarlo, pero las decisiones de diseño se razonan sobre el enunciado.
 - Las reglas que el diagrama no puede expresar se documentan como **restricciones textuales** para implementarlas más adelante.
@@ -695,7 +705,7 @@ erDiagram
 **Pregunta:** Explique la diferencia entre dependencia de existencia y dependencia de identificación en una entidad débil.
 {{% details title="Solución Explicada" %}}
 - *Dependencia de Existencia:* Ocurre cuando las instancias de la entidad débil no pueden sobrevivir en la base de datos si se elimina la instancia de la entidad fuerte relacionada (ej. si se elimina un `CONTRATO`, desaparecen sus `PAGOS` asociados).
-- *Dependencia de Identificación:* Ocurre cuando la entidad débil no posee un atributo identificador propio suficiente para ser clave primaria, por lo que necesita combinar su identificador parcial (discriminador) con la clave primaria de la entidad fuerte propietaria.
+- *Dependencia de Identificación:* Ocurre cuando la entidad débil no posee un atributo identificador propio suficiente para ser {{< g "pk" "clave primaria" >}}, por lo que necesita combinar su identificador parcial (discriminador) con la clave primaria de la entidad fuerte propietaria.
 {{% /details %}}
 
 ---

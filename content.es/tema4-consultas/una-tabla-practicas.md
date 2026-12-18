@@ -31,6 +31,8 @@ bookToc: true
 
 {{< practica num="4.1" tipo="Guiada" duracion="1 sesión" nivel="1" ra="RA4: a, b" sgbd="Oracle 26ai · SQL Developer (o extensión de VS Code)" entrega="p6_1.sql + captura del generador de consultas" >}}
 
+{{< teoria "4.1" >}}
+
 #### Objetivo
 
 Conocer las herramientas de consulta (hoja de trabajo, generador de consultas, pestaña de datos) y escribir las primeras consultas sobre una tabla.
@@ -39,7 +41,7 @@ Conocer las herramientas de consulta (hoja de trabajo, generador de consultas, p
 
 {{% steps %}}
 
-1. **Lee la consulta en el orden en que la ejecuta Oracle**, no en el que se escribe:
+1. **Lee la consulta en el orden en que la ejecuta {{< g "oracle" "Oracle" >}}**, no en el que se escribe:
 
     ```mermaid
     flowchart LR
@@ -68,7 +70,7 @@ Conocer las herramientas de consulta (hoja de trabajo, generador de consultas, p
     | Bases de datos | 160 |
     | Lenguajes de marcas | 96 |
 
-3. **Haz lo mismo con el filtro de SQL Developer** (paso 1 de la práctica) y comprueba que salen las mismas filas.
+3. **Haz lo mismo con el filtro de {{< g "sql" "SQL" >}} Developer** (paso 1 de la práctica) y comprueba que salen las mismas filas.
 
 4. **Fíjate en el contador de filas** al pie del resultado: es la forma más rápida de saber si la consulta está bien.
 
@@ -117,6 +119,8 @@ Conocer las herramientas de consulta (hoja de trabajo, generador de consultas, p
 ## Práctica 4.2 · Consultas para secretaría
 
 {{< practica num="4.2" tipo="Autónoma" duracion="3 sesiones" nivel="2" ra="RA4: b" sgbd="Oracle 26ai · esquema EDUGEST" entrega="p6_2.sql comentado" >}}
+
+{{< teoria "4.2" >}}
 
 #### Objetivo
 
@@ -259,6 +263,8 @@ Escribe B5 de dos formas distintas (con `UPPER` y con `LOWER`) y comprueba que d
 
 {{< practica num="4.3" tipo="Guiada" duracion="1 sesión" nivel="2" ra="RA4: b" sgbd="Oracle 26ai · esquema EDUGEST" entrega="Tabla de predicciones + resultados reales" >}}
 
+{{< teoria "4.3" >}}
+
 #### Objetivo
 
 Comprender la lógica de tres valores **prediciendo** el resultado de consultas con `NULL` antes de ejecutarlas.
@@ -329,9 +335,11 @@ Datos de partida: `ALUMNO` tiene 32 filas; 3 sin grupo, 4 sin DNI, 3 sin email y
 
 {{< practica num="4.4" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA4: b" sgbd="Oracle 26ai · esquema EDUGEST" entrega="p6_4.sql comentado" >}}
 
+{{< teoria "4.4" >}}
+
 #### Objetivo
 
-Usar las funciones de fila de Oracle para transformar y presentar los datos.
+Usar las funciones de fila de {{< g "oracle" "Oracle" >}} para transformar y presentar los datos.
 
 #### Enunciado
 
@@ -417,9 +425,11 @@ Usar las funciones de fila de Oracle para transformar y presentar los datos.
 
 {{< practica num="4.5" tipo="Reto" duracion="1 sesión" nivel="3" ra="RA4: b" sgbd="Oracle 26ai · esquema EDUGEST" entrega="p6_5.sql + informe de calidad de datos" >}}
 
+{{< teoria "4.5" >}}
+
 #### Objetivo
 
-Usar consultas y funciones del SGBD para auditar la **calidad de los datos**, una tarea profesional habitual antes de migrar o explotar una base de datos.
+Usar consultas y funciones del {{< g "sgbd" "SGBD" >}} para auditar la **calidad de los datos**, una tarea profesional habitual antes de migrar o explotar una base de datos.
 
 #### Contexto
 
@@ -494,7 +504,7 @@ Entrevista (o imagina) a tres perfiles de EduGest: secretaría, tutoría y jefat
 2. Usar al menos una de estas técnicas: `CASE`, una función de fecha, una función de texto, `NVL`/`COALESCE`, `FETCH FIRST`, `LIKE`, `IN` o `BETWEEN`.
 3. Estar ordenada cuando devuelva un listado.
 
-Incluye también una consulta creada con el **generador de consultas** de SQL Developer y explica qué ha generado.
+Incluye también una consulta creada con el **generador de consultas** de {{< g "sql" "SQL" >}} Developer y explica qué ha generado.
 
 #### Paso a paso: formato de cada consulta
 

@@ -9,9 +9,9 @@ math: true
 
 ## Resumen del tema
 
-Un esquema relacional puede ser **correcto** (guarda toda la información) y aun así estar **mal diseñado**: repetir datos, permitir contradicciones y obligar a inventar valores para poder insertar una fila. La **normalización** es una técnica formal, basada en las **dependencias funcionales**, que detecta estos problemas y los corrige descomponiendo las tablas sin perder información.
+Un esquema relacional puede ser **correcto** (guarda toda la información) y aun así estar **mal diseñado**: repetir datos, permitir contradicciones y obligar a inventar valores para poder insertar una fila. La **normalización** es una técnica formal, basada en las **{{< g "dependencia" "dependencias funcionales" >}}**, que detecta estos problemas y los corrige descomponiendo las tablas sin perder información.
 
-En este tema aprenderás a reconocer las anomalías de un mal diseño, a identificar dependencias funcionales y claves candidatas, y a llevar un esquema hasta la **tercera forma normal (3FN)** y la **forma normal de Boyce-Codd (FNBC)**. También verás cuándo tiene sentido **desnormalizar** y cómo documentar las reglas que la normalización no resuelve.
+En este tema aprenderás a reconocer las {{< g "anomalia" "anomalías" >}} de un mal diseño, a identificar dependencias funcionales y {{< g "candidata" "claves candidatas" >}}, y a llevar un esquema hasta la **tercera forma normal (3FN)** y la **forma normal de Boyce-Codd (FNBC)**. También verás cuándo tiene sentido **{{< g "desnormalizacion" "desnormalizar" >}}** y cómo documentar las reglas que la normalización no resuelve.
 
 {{< ra "RA2:c,d,f,h,i" >}}
 ### Temporalización
@@ -46,7 +46,7 @@ Al terminar este tema serás capaz de:
 - Justificar una desnormalización y documentar las restricciones que no se pueden expresar en el diseño.
 
 > [!NOTE]
-> El diseño E/R bien hecho (Tema 2) y su transformación correcta (Tema 2) suelen producir tablas ya normalizadas. La normalización sirve para **verificar** ese resultado y para **arreglar** diseños heredados: hojas de cálculo, ficheros CSV o bases de datos antiguas.
+> El diseño {{< g "er" "E/R" >}} bien hecho (Tema 2) y su transformación correcta (Tema 2) suelen producir tablas ya normalizadas. La normalización sirve para **verificar** ese resultado y para **arreglar** diseños heredados: hojas de cálculo, ficheros CSV o bases de datos antiguas.
 
 ---
 
@@ -102,6 +102,8 @@ pasos:
     resaltar: [a, b]
     viaje: [{de: a, a: b, t: "dni", c: 1}]
 {{< /animacion >}}
+
+{{< practicas "tema2-diseno-logico/normalizacion-teoria#1" >}}
 
 ---
 
@@ -194,9 +196,11 @@ De ellas se derivan la **unión** (si $X \rightarrow Y$ y $X \rightarrow Z$, ent
 Es la frase que se usa para recordar la 3FN: cada atributo depende de **la clave** (1FN), **toda la clave** (2FN) y **nada más que la clave** (3FN). A menudo se completa con «…, así me ayude Codd».
 {{% /curiosidad %}}
 
+{{< practicas "tema2-diseno-logico/normalizacion-teoria#2" >}}
+
 ## 3. Las formas normales
 
-Las **formas normales** son niveles de calidad de un esquema. Cada una incluye a la anterior: una relación en 3FN también está en 2FN y en 1FN.
+Las **{{< g "fn" "formas normales" >}}** son niveles de calidad de un esquema. Cada una incluye a la anterior: una relación en 3FN también está en 2FN y en 1FN.
 
 ```mermaid
 flowchart LR
@@ -218,7 +222,7 @@ La columna `telefonos` contiene una **lista** («611111111, 622222222»). Con el
 - MATRICULA_HOJA_1FN(<u>nia, cod_modulo, curso_acad</u>, alumno, cod_grupo, tutor, cod_ciclo, nombre_ciclo, nombre_modulo, horas, nota)
 
 > [!NOTE]
-> Atómico depende del uso. Una fecha `2025-09-15` es atómica aunque tenga día, mes y año, porque el SGBD la trata como un único valor. Un nombre completo «Adrián Ferri Baeza» puede considerarse atómico o no según si se necesita ordenar por apellidos.
+> Atómico depende del uso. Una fecha `2025-09-15` es atómica aunque tenga día, mes y año, porque el {{< g "sgbd" "SGBD" >}} la trata como un único valor. Un nombre completo «Adrián Ferri Baeza» puede considerarse atómico o no según si se necesita ordenar por apellidos.
 
 ### 3.2 Segunda forma normal (2FN)
 
@@ -323,6 +327,8 @@ En `PEDIDO`, `nombre_cliente` depende de `id_cliente`, que no es clave (dependen
 {{% /etapa %}}
 {{% /paso-a-paso %}}
 
+{{< practicas "tema2-diseno-logico/normalizacion-teoria#3" >}}
+
 ## 4. Descomposición sin pérdida
 
 Normalizar es **descomponer** una tabla en varias. Una descomposición correcta cumple dos propiedades:
@@ -337,7 +343,7 @@ Normalizar es **descomponer** una tabla en varias. Una descomposición correcta 
 | ALUMNO(nia, alumno, cod_grupo) + GRUPO(cod_grupo, tutor, cod_ciclo...) | cod_grupo | Sí, de GRUPO | ✅ |
 | A(nia, alumno, tutor) + B(alumno, cod_grupo) | alumno | No | ❌ Si dos alumnos se llaman igual, el `JOIN` mezcla sus grupos y genera filas falsas |
 
-Cuando lleguemos a el tema 4 podrás comprobarlo en Oracle: la consulta que reconstruye la hoja original es un `JOIN` de todas las tablas normalizadas.
+Cuando lleguemos a el tema 4 podrás comprobarlo en {{< g "oracle" "Oracle" >}}: la consulta que reconstruye la hoja original es un `JOIN` de todas las tablas normalizadas.
 
 ---
 
@@ -354,6 +360,8 @@ Cuando lleguemos a el tema 4 podrás comprobarlo en Oracle: la consulta que reco
 
 > [!CAUTION]
 > Desnormalizar «porque los JOIN son lentos» sin haberlo medido es un error frecuente. Con índices adecuados (Tema 3 y Tema 4), un esquema normalizado responde rápido en la mayoría de los sistemas transaccionales.
+
+{{< practicas "tema2-diseno-logico/normalizacion-teoria#5" >}}
 
 ---
 
@@ -396,6 +404,8 @@ La normalización elimina las redundancias, pero **no** resuelve todas las regla
 - t: "Descomposición sin pérdida"
   d: "Dividir una relación de modo que el join de las partes recupere la original."
 {{< /tarjetas >}}
+
+{{< practicas "tema2-diseno-logico/normalizacion-teoria#7" >}}
 
 ## 8. Errores frecuentes
 

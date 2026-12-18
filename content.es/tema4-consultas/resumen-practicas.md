@@ -26,15 +26,17 @@ bookToc: true
 
 {{< practica num="4.6" tipo="Guiada" duracion="2 sesiones" nivel="1" ra="RA4: c" sgbd="Oracle 26ai · EDUGEST" entrega="p7_1.sql" >}}
 
+{{< teoria "4.6" >}}
+
 #### Objetivo
 
-Usar funciones de agregado, `GROUP BY` y `HAVING`, y entender cómo influyen los valores nulos en los resultados.
+Usar {{< g "agregado" "funciones de agregado" >}}, `GROUP BY` y `HAVING`, y entender cómo influyen los valores nulos en los resultados.
 
 #### Paso a paso: cómo agrupa Oracle
 
 {{% steps %}}
 
-1. **Imagina que Oracle hace montones.** Con `GROUP BY localidad`, cada localidad es un montón y las funciones de agregado se calculan dentro de cada montón:
+1. **Imagina que {{< g "oracle" "Oracle" >}} hace montones.** Con `GROUP BY localidad`, cada localidad es un montón y las funciones de agregado se calculan dentro de cada montón:
 
     ```mermaid
     flowchart LR
@@ -212,6 +214,8 @@ Usar funciones de agregado, `GROUP BY` y `HAVING`, y entender cómo influyen los
 
 {{< practica num="4.7" tipo="Guiada" duracion="2 sesiones" nivel="2" ra="RA4: d, e" sgbd="Oracle 26ai · EDUGEST" entrega="p7_2.sql + respuestas" >}}
 
+{{< teoria "4.7" >}}
+
 #### Objetivo
 
 Construir composiciones de varias tablas siguiendo el camino de claves ajenas, y decidir cuándo hace falta una composición externa.
@@ -220,7 +224,7 @@ Construir composiciones de varias tablas siguiendo el camino de claves ajenas, y
 
 {{% steps %}}
 
-1. **Dibuja el camino entre las tablas** antes de escribir SQL. Cada flecha es una condición `ON`:
+1. **Dibuja el camino entre las tablas** antes de escribir {{< g "sql" "SQL" >}}. Cada flecha es una condición `ON`:
 
     ```mermaid
     flowchart LR
@@ -273,7 +277,7 @@ Construir composiciones de varias tablas siguiendo el camino de claves ajenas, y
         MO -- cod_ciclo --> C[CICLO]
     ```
 
-2. **Añade las tablas una a una** y comprueba el número de filas en cada paso. Si el número **aumenta** de forma inesperada, falta una condición o la composición no sigue una clave ajena.
+2. **Añade las tablas una a una** y comprueba el número de filas en cada paso. Si el número **aumenta** de forma inesperada, falta una condición o la composición no sigue una {{< g "fk" "clave ajena" >}}.
 
     ```sql
     -- Paso a: solo faltas
@@ -318,7 +322,7 @@ Construir composiciones de varias tablas siguiendo el camino de claves ajenas, y
     *10 filas*
 
 
-4. **Provoca un producto cartesiano** quitando la condición `ON` de `MODULO` (en Oracle, sustituye `JOIN modulo mo ON ...` por `CROSS JOIN modulo mo`). ¿Cuántas filas salen ahora en el paso c? ¿Por qué?
+4. **Provoca un producto cartesiano** quitando la condición `ON` de `MODULO` (en {{< g "oracle" "Oracle" >}}, sustituye `JOIN modulo mo ON ...` por `CROSS JOIN modulo mo`). ¿Cuántas filas salen ahora en el paso c? ¿Por qué?
 
 5. **Interna frente a externa.** Ejecuta las dos consultas y explica la diferencia:
 
@@ -392,6 +396,8 @@ Construir composiciones de varias tablas siguiendo el camino de claves ajenas, y
 
 {{< practica num="4.8" tipo="Autónoma" duracion="3 sesiones" nivel="2" ra="RA4: c, d, e" sgbd="Oracle 26ai · EDUGEST" entrega="p7_3.sql comentado" >}}
 
+{{< teoria "4.8" >}}
+
 #### Objetivo
 
 Resolver de forma autónoma consultas de varias tablas, decidiendo el tipo de composición y combinándolas con agrupamientos.
@@ -435,7 +441,7 @@ Resolver de forma autónoma consultas de varias tablas, decidiendo el tipo de co
 {{% steps %}}
 
 1. **Primera vuelta: las filas.** Escribe la composición y comprueba que salen las filas correctas, sin agrupar.
-2. **Segunda vuelta: el resumen.** Añade `GROUP BY` y las funciones de agregado.
+2. **Segunda vuelta: el resumen.** Añade `GROUP BY` y las {{< g "agregado" "funciones de agregado" >}}.
 3. **Tercera vuelta: la presentación.** Alias, `ROUND`, `ORDER BY` y `NVL` para que el informe se lea bien.
 
 Ejemplo: *nota media por módulo de 1DAW*.
@@ -475,6 +481,8 @@ ORDER  BY nota_media DESC;
 ## Práctica 4.9 · Subconsultas
 
 {{< practica num="4.9" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA4: f" sgbd="Oracle 26ai · EDUGEST" entrega="p7_4.sql" >}}
+
+{{< teoria "4.9" >}}
 
 #### Enunciado
 
@@ -551,6 +559,8 @@ SELECT nombre FROM profesor WHERE id_profesor NOT IN (SELECT id_tutor FROM grupo
 
 {{< practica num="4.10" tipo="Guiada" duracion="2 sesiones" nivel="3" ra="RA4: g" sgbd="Oracle 26ai · SQL Developer (Explicar plan, Autotrace) o SQLcl" entrega="p7_6.sql + tabla de mediciones + capturas de los planes" >}}
 
+{{< teoria "4.10" >}}
+
 #### Objetivo
 
 Comprobar con mediciones reales cómo afectan los índices y la forma de escribir una consulta a su plan de ejecución y a su rendimiento.
@@ -563,7 +573,7 @@ EduGest tiene muy pocos datos para notar diferencias. Simularemos el **históric
 
 {{% steps %}}
 
-1. **Activa la medición en SQLcl o SQL\*Plus:**
+1. **Activa la medición en SQLcl o {{< g "sql" "SQL" >}}\*Plus:**
 
     ```sql
     SET AUTOTRACE TRACEONLY STATISTICS
@@ -599,7 +609,7 @@ EduGest tiene muy pocos datos para notar diferencias. Simularemos el **históric
 
 {{% steps %}}
 
-1. **Crea y llena la tabla** (conectado como `EDUGEST`). `CONNECT BY LEVEL` es un truco de Oracle para generar filas:
+1. **Crea y llena la tabla** (conectado como `EDUGEST`). `CONNECT BY LEVEL` es un truco de {{< g "oracle" "Oracle" >}} para generar filas:
 
     ```sql
     CREATE TABLE acceso_portal (
@@ -697,6 +707,8 @@ Añade `/*+ FULL(ap) */` justo después de `SELECT` en la consulta 1 con índice
 ## Práctica 4.11 · Reto: el cuadro de mando
 
 {{< practica num="4.11" tipo="Reto" duracion="2 sesiones" nivel="3" ra="RA4: c, d, e, f, g" sgbd="Oracle 26ai · EDUGEST" entrega="p7_7.sql + defensa oral" >}}
+
+{{< teoria "4.11" >}}
 
 #### Enunciado
 

@@ -8,11 +8,11 @@ bookToc: true
 
 ## Resumen del tema
 
-En el tema 4 aprendiste a consultar **una** tabla. Pero una base de datos bien diseñada reparte la información entre muchas tablas: el nombre del alumno está en `ALUMNO`, su nota en `MATRICULA` y el nombre del módulo en `MODULO`. Casi ninguna pregunta real del centro se responde con una sola tabla. Este tema enseña a **volver a juntar** lo que el diseño separó (composiciones o *joins*), a **resumir** muchas filas en pocas (funciones de agregado y `GROUP BY`) y a **encadenar consultas** unas dentro de otras (subconsultas).
+En el tema 4 aprendiste a consultar **una** tabla. Pero una base de datos bien diseñada reparte la información entre muchas tablas: el nombre del alumno está en `ALUMNO`, su nota en `MATRICULA` y el nombre del módulo en `MODULO`. Casi ninguna pregunta real del centro se responde con una sola tabla. Este tema enseña a **volver a juntar** lo que el diseño separó ({{< g "join" "composiciones" >}} o *joins*), a **resumir** muchas filas en pocas ({{< g "agregado" "funciones de agregado" >}} y `GROUP BY`) y a **encadenar consultas** unas dentro de otras ({{< g "subconsulta" "subconsultas" >}}).
 
 El recorrido es acumulativo. Primero se resume una sola tabla, porque agrupar es más fácil de entender sin composiciones de por medio. Después se combinan tablas, primero de forma interna (solo las filas que emparejan) y luego externa (conservando también las que no emparejan: el grupo sin tutor, el ciclo sin grupos). A continuación se usan subconsultas para preguntas que necesitan dos pasos («quién está por encima de la media de su módulo»). Por último se estudia la **optimización** de consultas con el plan de ejecución.
 
-Esta es la unidad que convierte el SQL en una herramienta profesional: al terminarla serás capaz de contestar prácticamente cualquier pregunta que secretaría, jefatura de estudios o el equipo docente le puedan hacer a EduGest. En el tema 5 reutilizarás casi todo lo de aquí, porque `UPDATE` y `DELETE` admiten subconsultas,.
+Esta es la unidad que convierte el {{< g "sql" "SQL" >}} en una herramienta profesional: al terminarla serás capaz de contestar prácticamente cualquier pregunta que secretaría, jefatura de estudios o el equipo docente le puedan hacer a EduGest. En el tema 5 reutilizarás casi todo lo de aquí, porque `UPDATE` y `DELETE` admiten subconsultas,.
 
 Todos los ejemplos se ejecutan sobre el esquema de referencia **EDUGEST** con los datos del curso **2025-26** cargados con los [scripts del proyecto](/guia/proyecto-edugest#4-scripts-descargables): 5 departamentos, 12 profesores, 4 ciclos, 24 módulos, 6 grupos, 32 alumnos, 143 matrículas, 24 asignaciones docentes y 46 faltas de asistencia.
 
@@ -61,7 +61,7 @@ autonomo:
 > 1. Escribe en castellano la pregunta que quieres responder.
 > 2. Decide **qué tablas** la contienen y **por qué claves** se enlazan.
 > 3. **Predice** cuántas filas debe devolver y de qué tipo.
-> 4. Ejecuta y compara con tu predicción. Si no coincide, el error está en tu modelo mental, no en Oracle: averigua dónde.
+> 4. Ejecuta y compara con tu predicción. Si no coincide, el error está en tu modelo mental, no en {{< g "oracle" "Oracle" >}}: averigua dónde.
 >
 > Si una consulta devuelve muchas más filas de las esperadas, casi siempre falta una condición de composición. Si devuelve menos, casi siempre sobra un filtro o falta una composición externa.
 
@@ -97,7 +97,7 @@ flowchart LR
 | `LISTAGG(expr, sep)` | Concatena los valores del grupo en una cadena | Sí | texto |
 
 > [!NOTE]
-> `COUNT`, `SUM`, `AVG`, `MIN` y `MAX` son SQL estándar y existen en todos los SGBD. `STDDEV`, `VARIANCE`, `MEDIAN` y `LISTAGG` son extensiones de Oracle (algunas están también en PostgreSQL con otro nombre). `MEDIAN` y `LISTAGG` se tratan como ampliación: lo evaluable del RA4.c son las cinco primeras.
+> `COUNT`, `SUM`, `AVG`, `MIN` y `MAX` son SQL estándar y existen en todos los {{< g "sgbd" "SGBD" >}}. `STDDEV`, `VARIANCE`, `MEDIAN` y `LISTAGG` son extensiones de Oracle (algunas están también en PostgreSQL con otro nombre). `MEDIAN` y `LISTAGG` se tratan como ampliación: lo evaluable del RA4.c son las cinco primeras.
 
 ### 1.2 Ejemplo sencillo: contar
 
@@ -213,6 +213,8 @@ SELECT MAX(AVG(nota_final)) FROM matricula;
 ```
 
 El error (a) es el más frecuente: si pides una columna normal junto a un agregado, Oracle no sabe **qué** localidad poner al lado de un recuento de 32 alumnos. La solución es el `GROUP BY` del apartado siguiente.
+
+{{< practicas "tema4-consultas/resumen-teoria#1" >}}
 
 ---
 
@@ -474,13 +476,15 @@ Presta atención especialmente a dos experimentos:
 
 {{< sesion n="3" h="2" tipo="t" >}}Composiciones internas: INNER JOIN y varias tablas{{< /sesion >}}
 
+{{< practicas "tema4-consultas/resumen-teoria#2" >}}
+
 ## 3. Composiciones internas: INNER JOIN
 
 ### 3.1 Qué problema resuelven
 
 La normalización (Tema 2) reparte la información para no repetirla: en `MATRICULA` no se guarda el nombre del alumno, sino su `id_alumno`. Es el diseño correcto, pero deja un problema práctico: el acta de evaluación necesita el **nombre**, no el identificador.
 
-Una **composición** (*join*) es la operación que vuelve a unir esa información: combina filas de dos o más tablas emparejándolas por una condición, normalmente la igualdad entre una clave ajena y la clave primaria a la que apunta.
+Una **composición** (*join*) es la operación que vuelve a unir esa información: combina filas de dos o más tablas emparejándolas por una condición, normalmente la igualdad entre una {{< g "fk" "clave ajena" >}} y la {{< g "pk" "clave primaria" >}} a la que apunta.
 
 ```mermaid
 flowchart LR
@@ -769,6 +773,8 @@ Antes de tocar nada, predice los números: ¿cuántas filas debería devolver ca
 
 {{< sesion n="5" h="1" tipo="t" >}}Composiciones externas y autocomposición{{< /sesion >}}
 
+{{< practicas "tema4-consultas/resumen-teoria#3" >}}
+
 ## 4. Composiciones externas: LEFT, RIGHT y FULL JOIN
 
 ### 4.1 Qué problema resuelven
@@ -922,7 +928,7 @@ ORDER  BY a.id_alumno;
 Son los tres alumnos que ni tienen grupo ni están matriculados: un dato de calidad de datos que secretaría debe revisar antes de cerrar la matrícula.
 
 > [!TIP]
-> Elige para el `IS NULL` una columna de la tabla opcional **que no admita nulos** en su tabla (normalmente su clave primaria). Si eligieras una columna que sí admite nulos, no podrías distinguir «no hay pareja» de «hay pareja con ese valor nulo».
+> Elige para el `IS NULL` una columna de la tabla opcional **que no admita nulos** en su tabla (normalmente su {{< g "pk" "clave primaria" >}}). Si eligieras una columna que sí admite nulos, no podrías distinguir «no hay pareja» de «hay pareja con ese valor nulo».
 
 ### 4.6 `FULL OUTER JOIN`
 
@@ -987,13 +993,15 @@ pasos:
     resaltar: [r4, c3]
 {{< /animacion >}}
 
+{{< practicas "tema4-consultas/resumen-teoria#4" >}}
+
 ## 5. Autocomposición y otras composiciones
 
 ### 5.1 Autocomposición (*self join*)
 
 Una tabla también se puede componer **consigo misma**. Ocurre siempre que una relación se establece entre filas de la misma tabla: el jefe de un empleado, el prerrequisito de un módulo, el profesor que dirige un departamento del que forma parte.
 
-La clave técnica es que **hacen falta dos alias distintos** para que Oracle (y el lector) sepa de qué «copia» de la tabla se habla.
+La clave técnica es que **hacen falta dos alias distintos** para que {{< g "oracle" "Oracle" >}} (y el lector) sepa de qué «copia» de la tabla se habla.
 
 En EduGest, cada profesor pertenece a un departamento y cada departamento tiene un jefe que es, a su vez, un profesor. Para poner al lado de cada docente el nombre de su jefatura de departamento, `PROFESOR` aparece **dos veces**:
 
@@ -1062,7 +1070,7 @@ Dos detalles imprescindibles:
 
 ### 6.1 Qué problema resuelven
 
-Hay preguntas que no se pueden responder de una vez porque necesitan **un dato que a su vez hay que calcular**: «los módulos con más horas que la media» exige calcular primero la media. Una **subconsulta** es una consulta `SELECT` escrita dentro de otra, entre paréntesis, cuyo resultado usa la consulta exterior.
+Hay preguntas que no se pueden responder de una vez porque necesitan **un dato que a su vez hay que calcular**: «los módulos con más horas que la media» exige calcular primero la media. Una **{{< g "subconsulta" "subconsulta" >}}** es una consulta `SELECT` escrita dentro de otra, entre paréntesis, cuyo resultado usa la consulta exterior.
 
 Según **dónde** se escriba y **cuántas filas** devuelva, se comporta de forma distinta:
 
@@ -1236,7 +1244,7 @@ ORDER  BY p.id_profesor;
 *7 filas*
 
 > [!CAUTION]
-> **`NOT IN` sobre una subconsulta que pueda devolver `NULL` es un error de diseño esperando a ocurrir.** El día en que alguien deje una clave ajena a nulo, la consulta dejará de devolver filas sin dar ningún error. Usa `NOT EXISTS` o añade `IS NOT NULL` en la subconsulta. `IN` (afirmativo) no sufre este problema: con nulos simplemente no empareja.
+> **`NOT IN` sobre una subconsulta que pueda devolver `NULL` es un error de diseño esperando a ocurrir.** El día en que alguien deje una {{< g "fk" "clave ajena" >}} a nulo, la consulta dejará de devolver filas sin dar ningún error. Usa `NOT EXISTS` o añade `IS NOT NULL` en la subconsulta. `IN` (afirmativo) no sufre este problema: con nulos simplemente no empareja.
 
 ### 6.5 Subconsultas correlacionadas y EXISTS
 
@@ -1313,13 +1321,15 @@ FETCH FIRST 6 ROWS ONLY;
 
 {{< sesion n="9" h="1" tipo="t" >}}Optimización de consultas: plan de ejecución{{< /sesion >}}
 
+{{< practicas "tema4-consultas/resumen-teoria#6" >}}
+
 ## 7. Optimización de consultas y plan de ejecución
 
 ### 7.1 Qué significa optimizar
 
-El criterio RA4.g pide aplicar criterios de optimización. Optimizar **no** es escribir la consulta más corta: es conseguir que el SGBD lea **menos datos** para responder a la misma pregunta, y comprobarlo con mediciones.
+El criterio RA4.g pide aplicar criterios de optimización. Optimizar **no** es escribir la consulta más corta: es conseguir que el {{< g "sgbd" "SGBD" >}} lea **menos datos** para responder a la misma pregunta, y comprobarlo con mediciones.
 
-En Oracle, quien decide **cómo** se ejecuta una consulta es el **optimizador basado en costes** (CBO). Tú escribes *qué* quieres (SQL es declarativo) y él elige el plan: qué tabla leer primero, si usar un índice y qué algoritmo de composición aplicar. Sus decisiones se basan en las **estadísticas** de las tablas (número de filas, valores distintos, distribución). Si las estadísticas están obsoletas, el plan puede ser malísimo.
+En {{< g "oracle" "Oracle" >}}, quien decide **cómo** se ejecuta una consulta es el **optimizador basado en costes** (CBO). Tú escribes *qué* quieres ({{< g "sql" "SQL" >}} es declarativo) y él elige el plan: qué tabla leer primero, si usar un índice y qué algoritmo de composición aplicar. Sus decisiones se basan en las **estadísticas** de las tablas (número de filas, valores distintos, distribución). Si las estadísticas están obsoletas, el plan puede ser malísimo.
 
 ### 7.2 Obtener el plan de ejecución
 
@@ -1482,7 +1492,7 @@ Probar el modelo con otros tamaños:
 
 - [ ] Devuelve el número de filas que había predicho.
 - [ ] Todas las tablas del `FROM` tienen su condición de emparejamiento: ningún producto cartesiano involuntario.
-- [ ] Las composiciones externas no están anuladas por un filtro en el `WHERE`.
+- [ ] Las {{< g "join" "composiciones" >}} externas no están anuladas por un filtro en el `WHERE`.
 - [ ] Los `COUNT` y `SUM` sobre tablas opcionales usan una columna de esa tabla y están protegidos con `NVL` si procede.
 - [ ] Solo se piden las columnas necesarias; nada de `SELECT *` en un informe.
 - [ ] Los filtros se aplican lo antes posible (en el `WHERE`, no en el `HAVING`).
@@ -1490,6 +1500,8 @@ Probar el modelo con otros tamaños:
 - [ ] Hay índices sobre las claves ajenas que participan en las composiciones.
 - [ ] Se ha mirado el plan de ejecución y se entiende cada operación.
 - [ ] La consulta lleva un comentario con la pregunta que responde y el número de filas esperado.
+
+{{< practicas "tema4-consultas/resumen-teoria#7" >}}
 
 ---
 
@@ -1521,7 +1533,7 @@ Probar el modelo con otros tamaños:
 - **En el `ON`, lo que empareja; en el `WHERE`, lo que filtra.** En composiciones externas esta separación no es estilo: cambia el resultado.
 - **Filtra lo antes posible:** en el `WHERE`, no en el `HAVING`; y no filtres en la aplicación lo que puede filtrar el SGBD.
 - **Cuidado con los nulos en los agregados.** Decide y documenta si un no presentado cuenta como cero o no cuenta.
-- **Prefiere `NOT EXISTS` a `NOT IN`** cuando la subconsulta pueda devolver nulos.
+- **Prefiere `NOT EXISTS` a `NOT IN`** cuando la {{< g "subconsulta" "subconsulta" >}} pueda devolver nulos.
 - **Nombra las columnas calculadas** con alias comprensibles: es lo que verá quien lea el informe.
 - **Mira el plan de ejecución** de cualquier consulta que vaya a ejecutarse de forma habitual, y guárdalo como evidencia cuando optimices.
 - **Comenta las consultas que entregues**: qué responden, qué decisiones has tomado y cuántas filas devuelven.

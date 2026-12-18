@@ -8,7 +8,7 @@ bookToc: true
 
 ## Resumen del tema
 
-Consultar es la operación más frecuente en cualquier base de datos. En este tema aprenderás la sentencia `SELECT` aplicada a **una sola tabla**: elegir columnas (proyección), filtrar filas (selección), ordenar, eliminar duplicados, tratar los valores nulos y transformar los datos con las **funciones** que proporciona Oracle. En el tema 4 combinaremos varias tablas y agruparemos resultados.
+Consultar es la operación más frecuente en cualquier base de datos. En este tema aprenderás la sentencia `SELECT` aplicada a **una sola tabla**: elegir columnas (proyección), filtrar filas (selección), ordenar, eliminar duplicados, tratar los {{< g "nulo" "valores nulos" >}} y transformar los datos con las **funciones** que proporciona {{< g "oracle" "Oracle" >}}. En el tema 4 combinaremos varias tablas y agruparemos resultados.
 
 Todos los ejemplos se ejecutan sobre el esquema de referencia **EDUGEST** cargado con los [scripts del proyecto](/guia/proyecto-edugest#4-scripts-descargables), y muestran el resultado que debes obtener.
 
@@ -35,7 +35,7 @@ autonomo:
 {{< /sesiones >}}
 
 > [!IMPORTANT]
-> Las consultas **se aprenden escribiéndolas**. Antes de ejecutar cada una, predice cuántas filas devolverá y por qué; después compruébalo. Los laboratorios interactivos simulan el comportamiento de Oracle sobre los datos reales de EduGest, pero no sustituyen a un SGBD.
+> Las consultas **se aprenden escribiéndolas**. Antes de ejecutar cada una, predice cuántas filas devolverá y por qué; después compruébalo. Los laboratorios interactivos simulan el comportamiento de Oracle sobre los datos reales de EduGest, pero no sustituyen a un {{< g "sgbd" "SGBD" >}}.
 
 ### Objetivos de aprendizaje
 
@@ -88,6 +88,8 @@ FETCH FIRST n ROWS ONLY;                         -- 7. cuántas filas
 
 > [!IMPORTANT]
 > El **orden en que se escribe** una consulta no es el **orden en que se evalúa**. El SGBD procesa primero `FROM`, después `WHERE`, `GROUP BY`, `HAVING`, `SELECT` y finalmente `ORDER BY`. Por eso un alias definido en el `SELECT` **se puede usar en `ORDER BY`** pero **no en `WHERE`**.
+
+{{< practicas "tema4-consultas/una-tabla-teoria#1" >}}
 
 ---
 
@@ -252,7 +254,7 @@ ORDER  BY horas DESC, codigo;
 - En Oracle, los `NULL` van **al final** en orden ascendente y **al principio** en descendente. Puedes cambiarlo con `NULLS FIRST` o `NULLS LAST`.
 
 > [!WARNING]
-> **Sin `ORDER BY`, el orden de las filas no está garantizado.** Aunque hoy salgan ordenadas por la clave primaria, mañana pueden salir en otro orden.
+> **Sin `ORDER BY`, el orden de las filas no está garantizado.** Aunque hoy salgan ordenadas por la {{< g "pk" "clave primaria" >}}, mañana pueden salir en otro orden.
 >
 > Además, la ordenación de textos con tildes depende del parámetro de sesión `NLS_SORT`. Con el valor por defecto (`BINARY`), «Álex» se ordena **después** de «Zoe». Con `ALTER SESSION SET NLS_SORT = SPANISH;` se ordena como en un diccionario. Si tus resultados aparecen en otro orden que en los apuntes, revisa este parámetro.
 
@@ -272,7 +274,7 @@ Calcula las expresiones y los alias de las columnas que se muestran: `SELECT nom
 Ordena el resultado. Es la **única** cláusula que puede usar los alias del SELECT.
 {{% /etapa %}}
 {{% etapa titulo="5. Límite de filas" %}}
-Por último se recorta con `FETCH FIRST n ROWS ONLY`. En el tema 4 se añadirán `GROUP BY` y `HAVING` entre el WHERE y el SELECT.
+Por último se recorta con `FETCH FIRST n ROWS ONLY`. En el tema 4 se añadirán `GROUP BY` y `HAVING` entre el {{< g "where" "WHERE" >}} y el SELECT.
 {{% /etapa %}}
 {{% /paso-a-paso %}}
 
@@ -391,10 +393,12 @@ Construye una consulta sobre la tabla `ALUMNO` eligiendo columnas, condiciones y
 
 
 {{% curiosidad titulo="NULL no es cero ni «vacío»" %}}
-`NULL` significa «valor desconocido». Por eso `NULL = NULL` no es verdadero, sino desconocido, y por eso SQL usa una lógica de **tres valores**: verdadero, falso y desconocido.
+`NULL` significa «valor desconocido». Por eso `NULL = NULL` no es verdadero, sino desconocido, y por eso {{< g "sql" "SQL" >}} usa una lógica de **tres valores**: verdadero, falso y desconocido.
 {{% /curiosidad %}}
 
 {{< sesion n="5" h="1" tipo="t" >}}El valor NULL y limitar el número de filas{{< /sesion >}}
+
+{{< practicas "tema4-consultas/una-tabla-teoria#4" >}}
 
 ## 5. El valor NULL
 
@@ -486,6 +490,8 @@ ORDER  BY id_alumno;
 
 > [!CAUTION]
 > Cualquier operación aritmética con `NULL` da `NULL`: `nota_final + 1` es `NULL` si no hay nota. Y en Oracle, `''` **es** `NULL`. Compruébalo con `SELECT NVL('', 'era nulo') FROM dual;`.
+
+{{< practicas "tema4-consultas/una-tabla-teoria#5" >}}
 
 ---
 
@@ -604,7 +610,7 @@ ORDER  BY id_matricula;
 
 ### 7.3 Funciones de fecha
 
-En Oracle, restar dos fechas da el número de **días** entre ellas, y sumar un número a una fecha añade días.
+En {{< g "oracle" "Oracle" >}}, restar dos fechas da el número de **días** entre ellas, y sumar un número a una fecha añade días.
 
 | Función | Resultado |
 |---|---|
@@ -634,7 +640,7 @@ ORDER  BY fecha_nacimiento;
 | 21 | Elena | 21/06/2005 | 21 |
 
 > [!TIP]
-> En una aplicación real se usaría `SYSDATE` en lugar de `DATE '2026-10-06'`. Aquí se fija la fecha para que el resultado no cambie según el día en que ejecutes la consulta. Los **literales de fecha** `DATE 'AAAA-MM-DD'` son SQL estándar y no dependen de la configuración de la sesión: úsalos siempre en lugar de cadenas como `'15/09/2025'`.
+> En una aplicación real se usaría `SYSDATE` en lugar de `DATE '2026-10-06'`. Aquí se fija la fecha para que el resultado no cambie según el día en que ejecutes la consulta. Los **literales de fecha** `DATE 'AAAA-MM-DD'` son {{< g "sql" "SQL" >}} estándar y no dependen de la configuración de la sesión: úsalos siempre en lugar de cadenas como `'15/09/2025'`.
 
 **Comparar fechas que tienen hora.** Como `DATE` guarda la hora, para buscar «lo del día 15» compara con un intervalo semiabierto:
 
@@ -730,6 +736,8 @@ ORDER  BY cod_grupo;
 
 *6 filas*
 
+{{< practicas "tema4-consultas/una-tabla-teoria#7" >}}
+
 
 ## 8. Errores frecuentes
 
@@ -771,7 +779,7 @@ ORDER  BY cod_grupo;
 ## 10. Resumen
 
 - `SELECT` elige columnas (**proyección**), `WHERE` filtra filas (**selección**) y `ORDER BY` ordena.
-- El SGBD evalúa `FROM` → `WHERE` → `SELECT` → `ORDER BY`.
+- El {{< g "sgbd" "SGBD" >}} evalúa `FROM` → `WHERE` → `SELECT` → `ORDER BY`.
 - `NULL` introduce una lógica de tres valores: se compara con `IS NULL` y se trata con `NVL`, `COALESCE` o `NVL2`.
 - `FETCH FIRST n ROWS ONLY` limita el número de filas.
 - Oracle proporciona funciones de texto, numéricas, de fecha, de conversión y condicionales (`CASE`, `DECODE`).

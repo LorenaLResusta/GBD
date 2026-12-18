@@ -26,6 +26,8 @@ bookToc: true
 
 {{< practica num="6.1" tipo="Guiada" duracion="2 sesiones" nivel="2" ra="RA6: a, b, c" sgbd="Oracle 26ai · Data Pump · Docker" entrega="edugest_exp.log + edugest_imp.log + capturas de la comprobación" >}}
 
+{{< teoria "6.1" >}}
+
 #### Objetivo
 
 Hacer una copia lógica del esquema `EDUGEST`, sacarla del contenedor y restaurarla en un esquema de pruebas, comprobando que no se ha perdido nada.
@@ -76,7 +78,7 @@ Hacer una copia lógica del esquema `EDUGEST`, sacarla del contenedor y restaura
 
 {{% steps %}}
 
-1. **Localiza el directorio de Data Pump.** Como `SYSTEM` en `FREEPDB1`:
+1. **Localiza el directorio de {{< g "datapump" "Data Pump" >}}.** Como `SYSTEM` en `FREEPDB1`:
 
     ```sql
     SELECT directory_path FROM dba_directories WHERE directory_name = 'DATA_PUMP_DIR';
@@ -158,6 +160,8 @@ Repite la exportación con `content=metadata_only` y con `tables=ALUMNO query=AL
 
 {{< practica num="6.2" tipo="Guiada" duracion="1 sesión" nivel="1" ra="RA6: d, e" sgbd="Oracle 26ai · SQLcl · SQL Developer" entrega="alumnado.csv + alumnado.json + alumnado_insert.sql" >}}
 
+{{< teoria "6.2" >}}
+
 #### Objetivo
 
 Exportar el mismo resultado a distintos formatos con herramientas de línea de comandos y con el asistente gráfico.
@@ -229,7 +233,7 @@ Exportar el mismo resultado a distintos formatos con herramientas de línea de c
     SET SQLFORMAT default
     ```
 
-3. **Asistente gráfico.** En SQL Developer: clic derecho sobre la tabla `GRUPO` → *Exportar*. Elige formato *CSV*, marca *Cabecera* y guarda el fichero. Repite con formato *insert*.
+3. **Asistente gráfico.** En {{< g "sql" "SQL" >}} Developer: clic derecho sobre la tabla `GRUPO` → *Exportar*. Elige formato *CSV*, marca *Cabecera* y guarda el fichero. Repite con formato *insert*.
 
 4. **Compara las tres salidas** en una tabla: formato, tamaño del fichero y qué pasa con una columna que contenga una coma o un valor nulo.
 
@@ -253,6 +257,8 @@ Exportar el mismo resultado a distintos formatos con herramientas de línea de c
 ## Práctica 6.3 · Importar con SQL\*Loader y leer los errores
 
 {{< practica num="6.3" tipo="Autónoma" duracion="1 sesión" nivel="2" ra="RA6: f, g" sgbd="Oracle 26ai · SQL*Loader" entrega="carga_alumnos.ctl + carga.log + carga.bad + informe" >}}
+
+{{< teoria "6.3" >}}
 
 #### Objetivo
 
@@ -346,7 +352,7 @@ Necesitas `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TABL
 
 {{% comprobacion %}}
 - [ ] Tras la primera carga, `SELECT COUNT(*) FROM alumno_carga;` devuelve **5** y el log indica 3 filas rechazadas.
-- [ ] Has identificado una violación de clave primaria (`ORA-00001`), un valor nulo en columna obligatoria (`ORA-01400`) y una violación de `CHECK` (`ORA-02290`).
+- [ ] Has identificado una violación de {{< g "pk" "clave primaria" >}} (`ORA-00001`), un valor nulo en columna obligatoria (`ORA-01400`) y una violación de `CHECK` (`ORA-02290`).
 - [ ] Tras la corrección, la tabla tiene 8 filas sin duplicados.
 {{% /comprobacion %}}
 
@@ -362,6 +368,8 @@ Necesitas `OPTIONS`, `LOAD DATA`, `CHARACTERSET`, `INFILE`, `APPEND`, `INTO TABL
 ## Práctica 6.4 · De Oracle a PostgreSQL
 
 {{< practica num="6.4" tipo="Guiada" duracion="1 sesión" nivel="2" ra="RA6: e, f, h" sgbd="Oracle 26ai · SQLcl · PostgreSQL 17" entrega="alumnado.csv + capturas de la verificación" >}}
+
+{{< teoria "6.4" >}}
 
 #### Objetivo
 
@@ -405,7 +413,7 @@ Transferir información entre dos sistemas gestores distintos y comprobar que no
 
 {{% steps %}}
 
-1. **Exporta el alumnado desde Oracle** a CSV, con las fechas en ISO 8601:
+1. **Exporta el alumnado desde {{< g "oracle" "Oracle" >}}** a CSV, con las fechas en ISO 8601:
 
     ```sql
     SET SQLFORMAT csv
@@ -474,12 +482,14 @@ Transferir información entre dos sistemas gestores distintos y comprobar que no
 
 {{< practica num="6.5" tipo="Reto" duracion="2 sesiones" nivel="3" ra="RA6: a, b, c, g" sgbd="Oracle 26ai · Data Pump · Docker" entrega="plan_copias.md + copia_edugest.sh + registro del simulacro" >}}
 
+{{< teoria "6.5" >}}
+
 #### Enunciado
 
 El instituto te pide que protejas EduGest. Tienes que entregar:
 
 1. **Un plan de copias** (una página) con: qué se copia, tipo de copia, frecuencia, dónde se guarda (regla 3-2-1), quién puede restaurar, cuánto se conserva, RPO y RTO justificados para la secretaría durante el periodo de evaluaciones.
-2. **Un guion** `copia_edugest.sh` que exporte el esquema con Data Pump, ponga la fecha en el nombre del fichero, saque el `.dmp` y el `.log` del contenedor, **compruebe** que el log contiene `successfully completed` y avise si no es así.
+2. **Un guion** `copia_edugest.sh` que exporte el esquema con {{< g "datapump" "Data Pump" >}}, ponga la fecha en el nombre del fichero, saque el `.dmp` y el `.log` del contenedor, **compruebe** que el log contiene `successfully completed` y avise si no es así.
 3. **Un simulacro de desastre** sobre `EDUGEST_COPIA`: toma una copia, borra datos con un `DELETE` sin `WHERE`, restáuralos con `impdp` (`table_exists_action=REPLACE`) y demuestra con recuentos que has vuelto al estado anterior. Registra la hora de inicio y de fin: ese es tu RTO real.
 
 {{% details title="Pista: comprobar el log en un guion" %}}
@@ -535,7 +545,7 @@ El instituto te pide que protejas EduGest. Tienes que entregar:
 
 #### Enunciado
 
-1. **Procedimiento de copia y restauración** de Oracle, con los comandos exactos, los usuarios necesarios y la ubicación de los ficheros.
+1. **Procedimiento de copia y restauración** de {{< g "oracle" "Oracle" >}}, con los comandos exactos, los usuarios necesarios y la ubicación de los ficheros.
 2. **Guion de exportación** del listado de alumnado de un grupo en CSV y JSON.
 3. **Guion de importación** de un fichero de alumnado nuevo con control de rechazados y un informe de la carga.
 4. **Transferencia** del alumnado de EduGest a PostgreSQL con verificación de recuentos.

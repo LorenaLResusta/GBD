@@ -35,6 +35,8 @@ math: true
 
 {{< practica num="2.15" tipo="Guiada" duracion="2 sesiones" nivel="1" ra="RA2: c, d, e, f" sgbd="Papel o herramienta de modelado" entrega="Esquema relacional + diagrama relacional" >}}
 
+{{< teoria "2.15" >}}
+
 #### Objetivo
 
 Aplicar una a una las reglas de transformación al modelo conceptual de la práctica 2.1 y obtener un esquema relacional completo y justificado.
@@ -53,7 +55,7 @@ Transformamos la **ludoteca** de la práctica 2.1. Así verás cada regla aplica
 
 {{% steps %}}
 
-1. **Cada entidad fuerte da una tabla** y su identificador es la clave primaria (subrayada):
+1. **Cada entidad fuerte da una tabla** y su identificador es la {{< g "pk" "clave primaria" >}} (subrayada):
 
     | Entidad | Tabla |
     |---|---|
@@ -106,7 +108,7 @@ Transformamos la **ludoteca** de la práctica 2.1. Así verás cada regla aplica
     - LIBRO(<u>isbn</u>, titulo, anio, editorial)
     - SOCIO(<u>num_socio</u>, dni, nombre, telefono) · `dni` UK
 
-2. **Entidad débil → tabla con la clave del propietario.** La clave primaria de `EJEMPLAR` combina la clave de `LIBRO` y su discriminador. Esa parte de la clave también es clave ajena.
+2. **Entidad débil → tabla con la clave del propietario.** La clave primaria de `EJEMPLAR` combina la clave de `LIBRO` y su discriminador. Esa parte de la clave también es {{< g "fk" "clave ajena" >}}.
 
     - EJEMPLAR(<u>*isbn*, num_ejemplar</u>, estado) · FK isbn → LIBRO
 
@@ -152,9 +154,11 @@ Sustituye la clave compuesta de `PRESTAMO` por un identificador artificial `id_p
 
 {{< practica num="2.16" tipo="Guiada" duracion="1 sesión" nivel="2" ra="RA2: g · RA3: e" sgbd="Papel" entrega="Hoja de respuestas" >}}
 
+{{< teoria "2.16" >}}
+
 #### Objetivo
 
-Predecir el efecto de las operaciones de borrado y modificación según la política de integridad referencial de cada clave ajena.
+Predecir el efecto de las operaciones de borrado y modificación según la política de {{< g "integridad" "integridad referencial" >}} de cada {{< g "fk" "clave ajena" >}}.
 
 #### Contexto
 
@@ -245,6 +249,8 @@ Para cada escenario, indica si la operación **se ejecuta o se rechaza** y, si s
 
 {{< practica num="2.17" tipo="Autónoma" duracion="2 sesiones" nivel="2" ra="RA2: c, e, f" sgbd="Papel o Data Modeler" entrega="Tres esquemas + tabla comparativa" >}}
 
+{{< teoria "2.17" >}}
+
 #### Objetivo
 
 Comparar las alternativas de transformación de una jerarquía y elegir la más adecuada según el caso.
@@ -256,7 +262,7 @@ Usa la jerarquía de empleados de la clínica veterinaria de la [práctica 2.4](
 {{< diagrama src="chen-jerarquia-empleados.svg" caption="Jerarquía de especialización en notación de Chen" >}}
 
 1. **Opción 1. Una sola tabla** con todos los atributos y un discriminador `tipo`.
-2. **Opción 2. Una tabla para la superclase y una por subclase**, cada una con la clave primaria de la superclase como clave ajena.
+2. **Opción 2. Una tabla para la superclase y una por subclase**, cada una con la {{< g "pk" "clave primaria" >}} de la superclase como {{< g "fk" "clave ajena" >}}.
 3. **Opción 3. Solo tablas para las subclases**, cada una con los atributos comunes repetidos.
 
 Para cada opción, escribe el esquema relacional y responde:
@@ -317,7 +323,7 @@ Partimos de la jerarquía del **taller**: VEHICULO (matrícula, marca, modelo) c
 - [ ] En la opción 3 detectas que la relación con `CONSULTA` solo afecta a `VETERINARIO` y que el DNI podría repetirse entre subclases.
 
 {{% details title="Pista: la regla de fila de la opción 1" %}}
-Hazte tres preguntas por cada opción: ¿qué atributos son obligatorios **solo** para un tipo de empleado? ¿Cómo sabe el SGBD qué tipo es cada fila? ¿Qué combinaciones de «tipo» y «atributos rellenos» son válidas? La regla de fila de la opción 1 debe aceptar solo esas combinaciones: veterinario con número de colegiado, auxiliar con titulación y administrativo sin ninguno de los dos.
+Hazte tres preguntas por cada opción: ¿qué atributos son obligatorios **solo** para un tipo de empleado? ¿Cómo sabe el {{< g "sgbd" "SGBD" >}} qué tipo es cada fila? ¿Qué combinaciones de «tipo» y «atributos rellenos» son válidas? La regla de fila de la opción 1 debe aceptar solo esas combinaciones: veterinario con número de colegiado, auxiliar con titulación y administrativo sin ninguno de los dos.
 {{% /details %}}
 
 ---
@@ -325,6 +331,8 @@ Hazte tres preguntas por cada opción: ¿qué atributos son obligatorios **solo*
 ## Práctica 2.18 · Ingeniería inversa de un esquema
 
 {{< practica num="2.18" tipo="Reto" duracion="1 sesión" nivel="3" ra="RA2: b, e" sgbd="Papel o draw.io" entrega="Diagrama E/R reconstruido + informe" >}}
+
+{{< teoria "2.18" >}}
 
 #### Objetivo
 
@@ -350,19 +358,19 @@ INSCRIPCION(id_torneo*, id_jugador1*, id_jugador2*, categoria)
 #### Enunciado
 
 1. Subraya las claves primarias que deduces y justifícalas.
-2. Dibuja el diagrama E/R del que procede: entidades, relaciones (incluida la reflexiva), cardinalidades y entidades débiles.
+2. Dibuja el diagrama {{< g "er" "E/R" >}} del que procede: entidades, relaciones (incluida la reflexiva), cardinalidades y entidades débiles.
 3. ¿Qué significa `RESERVA.id_jugador` y qué significa `PARTICIPA`? ¿Son redundantes?
 4. Detecta al menos **dos problemas**. Por ejemplo, ¿qué impide inscribir la misma pareja dos veces cambiando el orden de los jugadores?
 5. Propón las restricciones (clave alternativa, regla de fila o textuales) que los resuelven.
 
 {{% details title="Pista para el punto 4" %}}
-Con `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` como clave, las filas (T1, 5, 8) y (T1, 8, 5) son distintas para el SGBD pero representan la misma pareja. Una regla de fila («`id_jugador1` menor que `id_jugador2`») obliga a guardar siempre la pareja en el mismo orden. ¿Qué impide que un jugador se inscriba con él mismo?
+Con `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` como clave, las filas (T1, 5, 8) y (T1, 8, 5) son distintas para el {{< g "sgbd" "SGBD" >}} pero representan la misma pareja. Una regla de fila («`id_jugador1` menor que `id_jugador2`») obliga a guardar siempre la pareja en el mismo orden. ¿Qué impide que un jugador se inscriba con él mismo?
 {{% /details %}}
 #### Paso a paso: del esquema al E/R
 
 {{% steps %}}
 
-1. **Clasifica cada tabla** por su clave primaria. Ejemplo con un esquema pequeño:
+1. **Clasifica cada tabla** por su {{< g "pk" "clave primaria" >}}. Ejemplo con un esquema pequeño:
 
     | Tabla | Clave primaria | ¿Qué es en el E/R? |
     |---|---|---|
@@ -371,7 +379,7 @@ Con `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` como clave, las filas (T1
     | LINEA(<u>*id_pedido*, num_linea</u>, cantidad) | Clave ajena + número | Entidad **débil** de PEDIDO |
     | SUMINISTRA(<u>*id_prov*, *id_producto*</u>) | Solo claves ajenas | Relación **N:M** |
 
-2. **Una clave ajena dentro de una tabla fuerte** es una relación 1:N. Si apunta a la misma tabla, es **reflexiva** (por ejemplo, `EMPLEADO.id_jefe → EMPLEADO`).
+2. **Una {{< g "fk" "clave ajena" >}} dentro de una tabla fuerte** es una relación 1:N. Si apunta a la misma tabla, es **reflexiva** (por ejemplo, `EMPLEADO.id_jefe → EMPLEADO`).
 
 3. **Dibuja lo que has deducido:**
 
@@ -393,6 +401,8 @@ Con `INSCRIPCION(id_torneo, id_jugador1, id_jugador2)` como clave, las filas (T1
 ## Práctica 2.19 · Catálogo de restricciones de un hotel
 
 {{< practica num="2.19" tipo="Autónoma" duracion="1 sesión" nivel="2" ra="RA2: i · RA3: e" sgbd="Documento de texto" entrega="Catálogo de restricciones" >}}
+
+{{< teoria "2.19" >}}
 
 #### Objetivo
 
@@ -466,11 +476,11 @@ Clasifica cada regla en una de estas categorías: **PK / clave alternativa**, **
 
 #### Enunciado
 
-Transforma **tu** modelo E/R de EduGest (práctica EduGest-2) en un modelo relacional:
+Transforma **tu** {{< g "er" "modelo E/R" >}} de EduGest (práctica EduGest-2) en un modelo relacional:
 
 1. Esquema relacional completo con claves primarias, ajenas y alternativas, y las columnas que admiten nulos.
 2. Tabla de trazabilidad: elemento del E/R → regla aplicada → tabla o columna resultante (como la del [caso guiado](/tema2-diseno-logico/relacional-teoria#8-caso-guiado-edugest-del-modelo-er-al-relacional)).
-3. Política de borrado de cada clave ajena, justificada.
+3. Política de borrado de cada {{< g "fk" "clave ajena" >}}, justificada.
 4. Diagrama relacional hecho con una herramienta gráfica.
 5. Catálogo de restricciones no representables (como mínimo las cinco del enunciado del proyecto).
 
@@ -507,7 +517,7 @@ Transforma **tu** modelo E/R de EduGest (práctica EduGest-2) en un modelo relac
 
 Las tareas de este apartado parten de un **diagrama EER ya hecho**, dibujado con la misma notación que el [banco de ejercicios del tema 2](/tema2-diseno-logico/er-practicas#banco-de-ejercicios). Hay que obtener el **esquema relacional** y anotar las **pérdidas semánticas**: lo que el diagrama dice y las tablas no pueden garantizar por sí solas.
 
-A diferencia del diagrama E/R, donde caben varias soluciones, la transformación de un diagrama dado es casi única. Los nombres de las claves ajenas pueden variar (`cod_emp`, `codigo_empleado`…), pero las **PK, FK, UK y VNN** tienen que ser las mismas.
+A diferencia del diagrama {{< g "er" "E/R" >}}, donde caben varias soluciones, la transformación de un diagrama dado es casi única. Los nombres de las claves ajenas pueden variar (`cod_emp`, `codigo_empleado`…), pero las **PK, FK, UK y VNN** tienen que ser las mismas.
 
 ### Notación del esquema
 
@@ -562,6 +572,8 @@ CONTENEDOR (cod_contenedor, descripcion, dni_capitan, cod_puerto)
 
 {{< practica num="2.20" tipo="Guiada" duracion="1 sesión" nivel="1" ra="RA2: c, d, e" sgbd="Papel" entrega="Hoja de respuestas" >}}
 
+{{< teoria "2.20" >}}
+
 #### Objetivo
 
 Hacer el camino inverso: a partir de unas tablas con sus restricciones, **deducir las cardinalidades** de la relación que representan.
@@ -574,14 +586,14 @@ Antes de transformar diagramas conviene saber «leer» un esquema. Cada restricc
 
 {{% steps %}}
 
-1. **Mira la clave primaria de la tabla intermedia.** Ejemplo: MATRICULA(<u>*id_alumno*, *cod_asig*</u>).
+1. **Mira la {{< g "pk" "clave primaria" >}} de la tabla intermedia.** Ejemplo: MATRICULA(<u>*id_alumno*, *cod_asig*</u>).
 
     | Si la PK es… | Entonces… |
     |---|---|
     | (id_alumno, cod_asig) | Un alumno, muchas asignaturas y al revés: **N:M** |
     | solo id_alumno | Cada alumno, una sola asignatura: **1:N** |
 
-2. **Mira si la clave ajena admite nulos** (VNN o no):
+2. **Mira si la {{< g "fk" "clave ajena" >}} admite nulos** (VNN o no):
 
     | Columna | ¿Admite NULL? | Mínimo |
     |---|:-:|:-:|
@@ -849,7 +861,7 @@ Obtén el esquema relacional de los dos diagramas.
 
 #### Ampliación
 
-Un cliente quiere reservar **varias habitaciones** con una sola reserva (número de reserva, fecha y forma de pago). Rediseña la parte del E/R afectada y transfórmala.
+Un cliente quiere reservar **varias habitaciones** con una sola reserva (número de reserva, fecha y forma de pago). Rediseña la parte del {{< g "er" "E/R" >}} afectada y transfórmala.
 
 ---
 
@@ -962,7 +974,7 @@ Obtén el esquema lógico relacional y enuncia las pérdidas semánticas. En *R1
 Un cliente realiza varios pedidos en una tienda online, pero cada pedido es realizado por un único cliente. De los clientes se conoce su `id_cliente`, `nombre`, `email` y `telefono`. De los pedidos se conoce `num_pedido`, `fecha_pedido` e `importe_total`.
 
 - a) Exprese el **Esquema Relacional Formal** derivado de esta relación $1:N$.
-- b) Indique las **restricciones** que acompañan al esquema (claves alternativas, atributos obligatorios, reglas de dominio) y la **política de borrado** de cada clave foránea, justificándola.
+- b) Indique las **restricciones** que acompañan al esquema (claves alternativas, atributos obligatorios, reglas de dominio) y la **política de borrado** de cada {{< g "fk" "clave foránea" >}}, justificándola.
 
 ---
 
@@ -991,7 +1003,7 @@ Una empresa asigna un coche de empresa a ciertos empleados clave. Un empleado so
 **Enunciado:**
 Un campus universitario organiza sus aulas dentro de edificios. De cada edificio se conoce `cod_edificio` y `nombre_edificio`. De las aulas se conoce `num_aula` (101, 102, 201...) y `capacidad_puestos`. El número de aula no es único en todo el campus, sino únicamente dentro de cada edificio determinado.
 
-- a) Exprese el **Esquema Relacional Formal** especificando la clave primaria compuesta de la tabla `AULA`.
+- a) Exprese el **Esquema Relacional Formal** especificando la {{< g "pk" "clave primaria" >}} compuesta de la tabla `AULA`.
 - b) Indique las **restricciones** que acompañan al esquema (claves alternativas, atributos obligatorios, reglas de dominio) y la **política de borrado** de cada clave foránea, justificándola.
 
 ---

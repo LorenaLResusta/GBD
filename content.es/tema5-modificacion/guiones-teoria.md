@@ -10,7 +10,7 @@ bookToc: true
 
 Hasta ahora, cada modificación se ha escrito como una sentencia suelta. Pero las tareas reales del centro (dar de alta al alumnado nuevo, pasar de curso, cargar notas) son **secuencias de sentencias** que hay que ejecutar en orden, que no deben dejar la base de datos a medias si algo falla y que se repiten cada curso. Esas tareas se escriben como **guiones** (*scripts*): ficheros que se pueden leer, revisar, repetir y auditar.
 
-Cuando el guion necesita **decidir** (¿tiene el alumno faltas suficientes para perder la evaluación continua?), **repetir** (recorrer todos los alumnos de un grupo) o **reaccionar a un error** (¿qué hago si el módulo no existe?), SQL por sí solo no basta. Oracle ofrece para ello **PL/SQL** (*Procedural Language / SQL*): SQL más variables, condiciones, bucles y excepciones, organizado en **bloques** que se incluyen dentro del guion.
+Cuando el guion necesita **decidir** (¿tiene el alumno faltas suficientes para perder la evaluación continua?), **repetir** (recorrer todos los alumnos de un grupo) o **reaccionar a un error** (¿qué hago si el módulo no existe?), {{< g "sql" "SQL" >}} por sí solo no basta. {{< g "oracle" "Oracle" >}} ofrece para ello **{{< g "plsql" "PL/SQL" >}}** (*Procedural Language / SQL*): SQL más variables, condiciones, bucles y {{< g "excepcion" "excepciones" >}}, organizado en **bloques** que se incluyen dentro del guion.
 
 El tema avanza en cuatro pasos: primero qué formas hay de automatizar y con qué herramientas se trabaja (§1 y §2); después el bloque PL/SQL, las variables y el control de flujo (§3 a §5); a continuación el tratamiento de errores con excepciones (§6); y por último cómo se diseña un **guion de mantenimiento** profesional: transaccional, repetible y comprobable (§7).
 
@@ -109,7 +109,7 @@ PL/SQL es propio de Oracle. Cada gestor tiene su lenguaje: PostgreSQL usa **PL/p
 
 ### 2.1 Herramientas para editar guiones
 
-El criterio RA5.e pide identificar las herramientas disponibles. Un guion PL/SQL es texto: se puede escribir en cualquier editor, pero las herramientas especializadas aportan resaltado, ejecución directa y acceso al diccionario de datos.
+El criterio RA5.e pide identificar las herramientas disponibles. Un guion PL/SQL es texto: se puede escribir en cualquier editor, pero las herramientas especializadas aportan resaltado, ejecución directa y acceso al {{< g "diccionario" "diccionario de datos" >}}.
 
 | Herramienta | Tipo | Qué aporta | Cuándo usarla |
 |---|---|---|---|
@@ -342,6 +342,8 @@ Un prefijo en cada nombre evita el error más común: que una variable se llame 
 | Excepción propia | `e_` | `e_sin_grupo` |
 | Tipo definido por el usuario | `t_` | `t_grupos` |
 
+{{< practicas "tema5-modificacion/guiones-teoria#3" >}}
+
 ---
 
 ## 4. Variables, constantes y tipos
@@ -561,9 +563,11 @@ Estas funciones son las que permiten registrar **quién** hizo un cambio y **des
 
 {{< sesion n="3" h="1" tipo="t" >}}Estructuras de control de flujo{{< /sesion >}}
 
+{{< practicas "tema5-modificacion/guiones-teoria#4" >}}
+
 ## 5. Estructuras de control de flujo
 
-El criterio RA5.e pide utilizar estructuras de control. PL/SQL tiene las tres familias habituales: **condicionales** (`IF`, `CASE`), **repetitivas** (`LOOP`, `WHILE`, `FOR`) y de **salto** (`EXIT`, `CONTINUE`, `GOTO`).
+El criterio RA5.e pide utilizar estructuras de control. {{< g "plsql" "PL/SQL" >}} tiene las tres familias habituales: **condicionales** (`IF`, `CASE`), **repetitivas** (`LOOP`, `WHILE`, `FOR`) y de **salto** (`EXIT`, `CONTINUE`, `GOTO`).
 
 ### 5.1 `IF`, `ELSIF` y `ELSE`
 
@@ -657,7 +661,7 @@ Hora de entrada: 15:00
 ```
 
 > [!CAUTION]
-> Si ninguna rama de una **sentencia** `CASE` se cumple y no hay `ELSE`, Oracle lanza `CASE_NOT_FOUND` (`ORA-06592`). La **expresión** `CASE` sin `ELSE` devuelve `NULL` en silencio. Escribe siempre el `ELSE`.
+> Si ninguna rama de una **sentencia** `CASE` se cumple y no hay `ELSE`, {{< g "oracle" "Oracle" >}} lanza `CASE_NOT_FOUND` (`ORA-06592`). La **expresión** `CASE` sin `ELSE` devuelve `NULL` en silencio. Escribe siempre el `ELSE`.
 
 ### 5.3 Bucles
 
@@ -802,7 +806,7 @@ El `CASE` es una **expresión**: devuelve el prefijo que se concatena al texto.
 
 ### 6.1 Qué es una excepción
 
-Una **excepción** es un error que ocurre durante la ejecución de un bloque. Cuando se produce, el flujo normal se **interrumpe**: Oracle abandona las instrucciones restantes de la sección `BEGIN` y busca un **manejador** en la sección `EXCEPTION`.
+Una **{{< g "excepcion" "excepción" >}}** es un error que ocurre durante la ejecución de un bloque. Cuando se produce, el flujo normal se **interrumpe**: Oracle abandona las instrucciones restantes de la sección `BEGIN` y busca un **manejador** en la sección `EXCEPTION`.
 
 ```text
 BEGIN
@@ -874,7 +878,7 @@ END;
 2ASIR no tiene alumnado: no se puede calcular la media
 ```
 
-Y un `INSERT` que viola la clave primaria de `CICLO`:
+Y un `INSERT` que viola la {{< g "pk" "clave primaria" >}} de `CICLO`:
 
 ```sql
 BEGIN
@@ -921,7 +925,7 @@ SQLERRM = ORA-01476: divisor is equal to zero
 ```
 
 > [!CAUTION]
-> **`WHEN OTHERS THEN NULL;` es el peor código que se puede escribir en PL/SQL.** Traga cualquier error, incluso uno inesperado, y deja la base de datos en un estado incierto sin dejar rastro. Un manejador `OTHERS` solo es aceptable si **registra** el error y lo **vuelve a lanzar** con `RAISE;`:
+> **`WHEN OTHERS THEN NULL;` es el peor código que se puede escribir en PL/{{< g "sql" "SQL" >}}.** Traga cualquier error, incluso uno inesperado, y deja la base de datos en un estado incierto sin dejar rastro. Un manejador `OTHERS` solo es aceptable si **registra** el error y lo **vuelve a lanzar** con `RAISE;`:
 >
 > ```sql
 > EXCEPTION
@@ -934,7 +938,7 @@ SQLERRM = ORA-01476: divisor is equal to zero
 
 ### 6.4 Excepciones definidas por el usuario
 
-Cuando la «anomalía» es de negocio y no del gestor, se declara una excepción propia en la sección `DECLARE`, se lanza con `RAISE` y se trata como las demás:
+Cuando la «{{< g "anomalia" "anomalía" >}}» es de negocio y no del gestor, se declara una excepción propia en la sección `DECLARE`, se lanza con `RAISE` y se trata como las demás:
 
 ```sql
 DECLARE
@@ -962,7 +966,7 @@ Una excepción declarada así solo existe dentro de su bloque. Si no se trata, a
 
 ### 6.5 `PRAGMA EXCEPTION_INIT`: ponerle nombre a un error de Oracle
 
-Hay muchos errores `ORA-` que no tienen nombre predefinido. `PRAGMA EXCEPTION_INIT` asocia un nombre propio a un código, para poder tratarlo en un `WHEN`. Un caso típico de EduGest: borrar un profesor que todavía imparte módulos (`ORA-02292`, clave ajena sin `ON DELETE`):
+Hay muchos errores `ORA-` que no tienen nombre predefinido. `PRAGMA EXCEPTION_INIT` asocia un nombre propio a un código, para poder tratarlo en un `WHEN`. Un caso típico de EduGest: borrar un profesor que todavía imparte módulos (`ORA-02292`, {{< g "fk" "clave ajena" >}} sin `ON DELETE`):
 
 ```sql
 DECLARE
@@ -1230,6 +1234,8 @@ Los números de línea de `ORA-06512` cuentan desde la línea `DECLARE` y te lle
 
 {{< sesion n="6" h="1" tipo="t" >}}Guiones de mantenimiento: estructura, idempotencia y pruebas{{< /sesion >}}
 
+{{< practicas "tema5-modificacion/guiones-teoria#6" >}}
+
 ## 7. Guiones de mantenimiento
 
 El criterio RA5.e pide **diseñar guiones de sentencias para llevar a cabo tareas complejas**. Un guion de mantenimiento es un fichero `.sql` que una persona ejecuta en un servidor real: debe poderse **leer, revisar, repetir y auditar**.
@@ -1314,7 +1320,7 @@ CREATE TABLE log_mantenimiento (
 ```
 
 > [!WARNING]
-> El `CREATE TABLE` del paso 1 es **DDL**: lleva `COMMIT` implícito. Por eso está **antes** de la transacción y nunca en medio. Si lo colocaras entre el `UPDATE` y el `COMMIT`, confirmarías el `UPDATE` sin querer y el `WHENEVER SQLERROR ... ROLLBACK` ya no podría deshacerlo.
+> El `CREATE TABLE` del paso 1 es **{{< g "ddl" "DDL" >}}**: lleva `COMMIT` implícito. Por eso está **antes** de la transacción y nunca en medio. Si lo colocaras entre el `UPDATE` y el `COMMIT`, confirmarías el `UPDATE` sin querer y el `WHENEVER SQLERROR ... ROLLBACK` ya no podría deshacerlo.
 
 ### 7.2 Idempotencia
 
@@ -1351,6 +1357,8 @@ END;
 - [ ] Se revisa que no haya DDL dentro de la transacción.
 - [ ] Se ejecuta en producción con `SPOOL` activo, y el `.log` se archiva junto al guion.
 
+{{< practicas "tema5-modificacion/guiones-teoria#7" >}}
+
 
 ---
 
@@ -1383,7 +1391,7 @@ END;
 - **Un guion confirma una sola vez, al final,** y solo si las comprobaciones han salido bien.
 - **Registra lo que haces** en una tabla de auditoría: fecha, usuario, guion y filas afectadas.
 - **Si tienes que deshacer una parte, usa `SAVEPOINT`** de forma explícita; no dependas de lo que ocurra de forma implícita.
-- **Marca en la documentación lo específico de Oracle** si el código tiene que portarse a otro gestor.
+- **Marca en la documentación lo específico de {{< g "oracle" "Oracle" >}}** si el código tiene que portarse a otro gestor.
 
 ---
 
@@ -1408,7 +1416,7 @@ END;
 Ideas que conviene llevarse grabadas:
 
 1. **Un `&` lo resuelve el cliente; un `v_` lo resuelve el servidor.**
-2. **La excepción más peligrosa es la que se traga en silencio.**
+2. **La {{< g "excepcion" "excepción" >}} más peligrosa es la que se traga en silencio.**
 3. **Un guion bien hecho se puede ejecutar dos veces sin romper nada.**
 4. **Se prueba antes en un entorno de pruebas, con copia previa y con `SPOOL` activo.**
 

@@ -47,9 +47,9 @@ autonomo:
 Al terminar este tema serás capaz de:
 
 - Describir los elementos del modelo relacional: relación, atributo, dominio, tupla, grado y cardinalidad.
-- Identificar claves candidatas, primarias, alternativas y ajenas, y la semántica del valor `NULL`.
+- Identificar {{< g "candidata" "claves candidatas" >}}, primarias, alternativas y ajenas, y la semántica del valor `NULL`.
 - Aplicar las reglas de integridad de entidad, referencial y de dominio, y elegir la política de borrado adecuada.
-- Transformar un diagrama E/R extendido en un esquema relacional aplicando reglas sistemáticas.
+- Transformar un diagrama {{< g "er" "E/R" >}} extendido en un esquema relacional aplicando reglas sistemáticas.
 - Documentar las restricciones que el modelo lógico no puede expresar.
 
 {{< diagrama src="relational-table-anatomy.svg" caption="Anatomía de una Relación en el Modelo Relacional" >}}
@@ -95,7 +95,7 @@ El propio Codd propuso más tarde distinguir entre un valor **ausente pero aplic
 ---
 
 {{% curiosidad titulo="Las reglas de Codd" %}}
-En 1985 Codd publicó una lista de 12 reglas (numeradas de la 1 a la 12, más una «regla 0») que un sistema debía cumplir para llamarse realmente relacional. Casi ningún SGBD comercial las cumple todas, pero siguen siendo el listón de referencia.
+En 1985 Codd publicó una lista de 12 reglas (numeradas de la 1 a la 12, más una «regla 0») que un sistema debía cumplir para llamarse realmente relacional. Casi ningún {{< g "sgbd" "SGBD" >}} comercial las cumple todas, pero siguen siendo el listón de referencia.
 {{% /curiosidad %}}
 
 ## 2. Estudio Exhaustivo de Claves
@@ -107,7 +107,7 @@ Las claves constituyen el pilar fundamental para garantizar la unicidad de las f
 ### 2.1 Clave Candidata y Clave Primaria (Primary Key - PK)
 
 - **Clave Candidata:** Es un atributo o conjunto mínimo de atributos cuyos valores identifican de forma única e unívoca cada tupla de una relación, sin que ningún subconjunto propio de dichos atributos pueda identificarla.
-- **Clave Primaria (Primary Key - PK):** Es la clave candidata elegida explícitamente por el diseñador de la base de datos como el identificador principal de las tuplas de la tabla. Por regla absoluta del modelo relacional, **ningún atributo de la clave primaria puede contener valores nulos (`NOT NULL`) ni duplicados**.
+- **Clave Primaria (Primary Key - PK):** Es la clave candidata elegida explícitamente por el diseñador de la base de datos como el identificador principal de las tuplas de la tabla. Por regla absoluta del modelo relacional, **ningún atributo de la {{< g "pk" "clave primaria" >}} puede contener valores nulos (`NOT NULL`) ni duplicados**.
 
 ---
 
@@ -160,6 +160,8 @@ Con datos reales de la tabla `ALUMNO` de EduGest, prueba qué conjuntos de colum
 
 {{< sesion n="2" h="2" tipo="t" >}}Restricciones e integridad referencial{{< /sesion >}}
 
+{{< practicas "tema2-diseno-logico/relacional-teoria#2" >}}
+
 ## 3. Restricciones del Modelo Relacional
 
 ### 3.1 Restricciones Inherentes al Modelo
@@ -186,9 +188,9 @@ Son reglas de negocio definidas explícitamente por el diseñador de la base de 
 
 ### 3.3 Integridad Referencial y Políticas de Borrado/Modificación
 
-La **Integridad Referencial** exige que los valores almacenados en una clave foránea (`FK`) existan previamente en la clave primaria (`PK`) de la tabla referenciada.
+La **Integridad Referencial** exige que los valores almacenados en una {{< g "fk" "clave foránea" >}} (`FK`) existan previamente en la clave primaria (`PK`) de la tabla referenciada.
 
-Cuando se intenta eliminar o actualizar una fila en la tabla padre (la tabla que contiene la `PK`), el SGBD puede aplicar una de las siguientes 4 **políticas de integridad referencial**:
+Cuando se intenta eliminar o actualizar una fila en la tabla padre (la tabla que contiene la `PK`), el SGBD puede aplicar una de las siguientes 4 **políticas de {{< g "integridad" "integridad referencial" >}}**:
 
 1. **En Cascada:**
    Al borrar o modificar una tupla en la tabla padre, el SGBD borra o actualiza automáticamente todas las tuplas de la tabla hija que contenían esa clave foránea.
@@ -239,6 +241,8 @@ La práctica 2.16 se hace en la [página de prácticas](/tema2-diseno-logico/rel
 ---
 
 {{< sesion n="4" h="1" tipo="t" >}}Reglas de transformación (I){{< /sesion >}}
+
+{{< practicas "tema2-diseno-logico/relacional-teoria#3" >}}
 
 ## 4. Reglas de Transformación del Modelo EER al Modelo Relacional
 
@@ -402,6 +406,8 @@ pasos:
     resaltar: [fk, f1]
     viaje: [{de: pk, a: fk, t: "dni", c: 1}]
 {{< /animacion >}}
+
+{{< practicas "tema2-diseno-logico/relacional-teoria#4" >}}
 
 ---
 
@@ -579,9 +585,11 @@ Un concesionario vende `COCHE` (`matricula`, `modelo`, `precio`) a `CLIENTE` (`i
 
 {{< sesion n="7" h="1" tipo="t" >}}Restricciones no representables y herramientas{{< /sesion >}}
 
+{{< practicas "tema2-diseno-logico/relacional-teoria#5" >}}
+
 ## 6. Restricciones que el Modelo Lógico no Puede Expresar
 
-El modelo relacional expresa muy bien las restricciones **de una fila** (atributo obligatorio, regla de fila) y **de clave** (clave primaria, clave alternativa, clave ajena). Pero muchas reglas de negocio afectan a **varias filas o varias tablas** y no se pueden declarar así. El criterio RA2.i exige **analizarlas y documentarlas** para que no se pierdan entre el diseño y la implementación.
+El modelo relacional expresa muy bien las restricciones **de una fila** (atributo obligatorio, regla de fila) y **de clave** ({{< g "pk" "clave primaria" >}}, clave alternativa, {{< g "fk" "clave ajena" >}}). Pero muchas reglas de negocio afectan a **varias filas o varias tablas** y no se pueden declarar así. El criterio RA2.i exige **analizarlas y documentarlas** para que no se pierdan entre el diseño y la implementación.
 
 | Regla de negocio (EduGest) | ¿Por qué no basta con una restricción declarativa? | Dónde se implementará |
 |---|---|---|
@@ -605,6 +613,8 @@ R1. Jefe de departamento
 
 > [!IMPORTANT]
 > Una regla que solo se comprueba en la aplicación (en el código Java, Kotlin o PHP) puede saltarse insertando datos directamente en la base de datos o desde otra aplicación. Siempre que sea posible, las reglas de integridad deben vivir **en la base de datos**.
+
+{{< practicas "tema2-diseno-logico/relacional-teoria#6" >}}
 
 ---
 
@@ -690,8 +700,8 @@ erDiagram
 ## 9. Resumen y Conclusiones
 
 - El **Modelo Relacional** estructura lógicamente la información mediante relaciones (tablas), tuplas (filas) y atributos (columnas), basándose en la teoría matemática de conjuntos.
-- Las **claves primarias (PK)** y **claves alternativas (UK)** garantizan la unicidad de las tuplas, mientras que las **claves foráneas (FK)** representan los vínculos e imponen integridad referencial.
-- Las políticas de integridad referencial (`CASCADE`, `RESTRICT`, `SET NULL`) determinan la respuesta del SGBD ante borrados o modificaciones de claves primarias.
+- Las **claves primarias (PK)** y **claves alternativas (UK)** garantizan la unicidad de las tuplas, mientras que las **claves foráneas (FK)** representan los vínculos e imponen {{< g "integridad" "integridad referencial" >}}.
+- Las políticas de integridad referencial (`CASCADE`, `RESTRICT`, `SET NULL`) determinan la respuesta del {{< g "sgbd" "SGBD" >}} ante borrados o modificaciones de claves primarias.
 - El paso de EER a Relacional se rige por un catálogo estricto de reglas de transformación que mapea entidades a tablas, relaciones $1:N$ a propagaciones de clave, relaciones $N:M$ a tablas intermedias de enlace y entidades débiles a claves compuestas.
 
 ---
@@ -700,7 +710,7 @@ erDiagram
 
 ### 1. Pregunta Teórica: Claves en el Modelo Relacional
 
-**Pregunta:** ¿Cuál es la diferencia entre una clave candidata, una clave primaria y una clave foránea?
+**Pregunta:** ¿Cuál es la diferencia entre una {{< g "candidata" "clave candidata" >}}, una clave primaria y una clave foránea?
 {{% details title="Solución Explicada" %}}
 - *Clave Candidata:* Cualquier conjunto mínimo de atributos que identifica de forma única a cada tupla de una tabla.
 - *Clave Primaria (PK):* La clave candidata elegida por el diseñador como identificador principal. No admite valores nulos ni repetidos.
