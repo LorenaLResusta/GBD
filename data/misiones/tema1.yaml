@@ -1,0 +1,47 @@
+quiz:
+- q: "¿Qué diferencia hay entre un dato y una información?"
+  o: ["El dato es un valor suelto y la información es ese valor con un contexto", "Son lo mismo", "El dato es siempre un número y la información siempre es texto", "La información se guarda en ficheros y los datos no"]
+  e: "«38» es un dato. «El paciente tiene 38 de fiebre» es información."
+  ref: "teoria#1-datos-información-y-representación"
+- q: "Una secretaría guarda el teléfono del alumnado en tres ficheros distintos y ya no coinciden. ¿Cómo se llama el problema?"
+  o: ["Redundancia que acaba en inconsistencia", "Falta de cifrado", "Interbloqueo", "Independencia física"]
+  e: "Repetir un dato obliga a cambiarlo en todos los sitios. Si se olvida uno, aparecen dos versiones."
+  ref: "teoria#3-sistemas-tradicionales-basados-en-ficheros"
+- q: "¿Qué es un SGBD?"
+  o: ["El programa que crea, gestiona y protege las bases de datos", "El conjunto de los datos guardados", "El ordenador donde están los datos", "Un lenguaje de consulta"]
+  e: "Oracle, MySQL y PostgreSQL son SGBD. La base de datos es lo que ellos gestionan."
+  ref: "teoria#4-bases-de-datos-y-sistemas-gestores-sgbd"
+- q: "Cambias los ficheros de disco y las aplicaciones siguen funcionando sin tocarlas. ¿Qué propiedad lo permite?"
+  o: ["La independencia física", "La independencia lógica", "La atomicidad", "La redundancia"]
+  e: "El nivel interno puede cambiar sin afectar al esquema conceptual."
+  ref: "teoria#5-arquitectura-y-componentes-de-un-sgbd"
+- q: "Una transferencia resta dinero de una cuenta y se corta la luz antes de sumarlo en la otra. ¿Qué propiedad ACID evita el desastre?"
+  o: ["Atomicidad: o se hace todo o no se hace nada", "Aislamiento", "Durabilidad", "Consistencia eventual"]
+  e: "Al arrancar, el gestor deshace la operación que quedó a medias."
+  ref: "teoria#6-integridad-concurrencia-y-transacciones"
+- q: "¿Cómo hay que guardar las contraseñas en una base de datos?"
+  o: ["Como un hash con sal", "En texto claro, pero en una tabla oculta", "Cifradas con la misma clave para todas", "En mayúsculas para que no se confundan"]
+  e: "El hash no se puede deshacer y la sal evita que dos contraseñas iguales den el mismo resultado."
+  ref: "teoria#7-seguridad-recuperación-y-administración"
+- q: "¿A qué parte de SQL pertenece `CREATE TABLE`?"
+  o: ["DDL, definición de datos", "DML, manipulación de datos", "DCL, control de datos", "No es SQL"]
+  e: "DDL crea la estructura, DML trabaja con las filas y DCL reparte permisos."
+  ref: "teoria#8-modelos-de-datos-arquitecturas-y-lenguajes"
+parejas:
+- ["Nivel externo", "Lo que ve cada tipo de usuario"]
+- ["Nivel conceptual", "La estructura completa de los datos"]
+- ["Nivel interno", "Cómo se guardan en el disco"]
+- ["Durabilidad", "Lo confirmado no se pierde"]
+- ["DCL", "Dar y quitar permisos"]
+- ["Integridad referencial", "No hay referencias a filas que no existen"]
+caza:
+  titulo: "Un informe para el instituto con tres afirmaciones falsas"
+  lineas:
+  - ["Propuesta: pasar las hojas de cálculo a una base de datos."]
+  - ["1. Cada dato se guardará una sola vez."]
+  - ["2. Solo podrá usarla una persona a la vez.", "Un SGBD controla la concurrencia: muchas personas trabajan a la vez."]
+  - ["3. Cada perfil verá solo lo que necesita."]
+  - ["4. Las contraseñas se guardarán tal cual para poder recordarlas.", "Se guarda un hash con sal. Si alguien olvida la suya, se crea otra."]
+  - ["5. Se podrán deshacer las operaciones a medias."]
+  - ["6. Con un SGBD ya no hacen falta copias de seguridad.", "Un disco roto o un borrado por error siguen siendo posibles."]
+  - ["7. Las consultas se harán con SQL."]

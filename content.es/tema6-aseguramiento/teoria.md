@@ -117,6 +117,9 @@ pasos:
     resaltar: [bd2]
 {{< /animacion >}}
 
+> [!WARNING]
+> **Error típico:** creer que un RAID o una réplica son una copia de seguridad. Si alguien borra una tabla por error, el borrado se copia al momento en todos los discos. La copia es la que te permite volver a ayer.
+
 {{< practicas "tema6-aseguramiento/teoria#1" >}}
 
 ## 2. Herramientas de copia
@@ -301,6 +304,9 @@ sqlldr userid=edugest/Edugest_2026@//localhost:1521/FREEPDB1 \
 
 {{< sesion n="7" h="3" tipo="t" >}}Transferencia entre gestores y registros de error{{< /sesion >}}
 
+> [!WARNING]
+> **Error típico:** abrir un CSV con doble clic en la hoja de cálculo. Convierte `0123` en `123` y algunos códigos en fechas. Usa la opción de importar y marca esas columnas como texto.
+
 {{< practicas "tema6-aseguramiento/teoria#4" >}}
 
 ## 5. Transferir información entre gestores
@@ -409,6 +415,9 @@ Aprender a leer los registros es la diferencia entre resolver un fallo en cinco 
   answer: 2
   explain: "Una copia física copia los ficheros de la base de datos; las otras son lógicas (objetos y datos)."
 {{< /quiz >}}
+
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema6-aseguramiento/tema6-juego/): quiz, parejas y caza de errores.
 
 ## Referencias
 

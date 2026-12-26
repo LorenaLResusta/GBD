@@ -1451,6 +1451,9 @@ Ideas que conviene llevarse grabadas:
   explain: "Cada sentencia DDL lleva un `COMMIT` implícito. Las copias y los cambios de estructura se hacen antes de abrir la transacción."
 {{< /quiz >}}
 
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema5-modificacion/tema5-juego/): quiz, parejas y caza de errores.
+
 ## Referencias
 
 - [Oracle AI Database 26ai: Database PL/SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/lnpls/) — bloques, variables, control de flujo, excepciones y disparadores (incluidos los compuestos y la restricción de la tabla mutante).

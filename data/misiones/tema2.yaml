@@ -1,0 +1,48 @@
+quiz:
+- q: "Un aula se identifica por su número dentro de un edificio. Sin el edificio no se sabe cuál es. ¿Qué es el aula?"
+  o: ["Una entidad débil", "Una entidad fuerte", "Un atributo multivaluado", "Una relación"]
+  e: "Necesita la clave del edificio para identificarse."
+  ref: "er-teoria#2-el-modelo-conceptual-entidad-relación-er"
+- q: "Un alumno cursa varios módulos y cada módulo tiene muchos alumnos. ¿Cómo pasa al modelo relacional?"
+  o: ["Con una tabla nueva que tiene las dos claves", "Con una clave ajena en alumno", "Con una clave ajena en módulo", "Con una lista de módulos en una columna de alumno"]
+  e: "Toda relación N:M se convierte en una tabla intermedia."
+  ref: "relacional-teoria#4-reglas-de-transformación-del-modelo-eer-al-modelo-relacional"
+- q: "Un departamento tiene muchos empleados y cada empleado, un solo departamento. ¿Dónde va la clave ajena?"
+  o: ["En la tabla de empleados", "En la tabla de departamentos", "En las dos tablas", "En una tabla intermedia"]
+  e: "En una relación 1:N la clave viaja al lado N."
+  ref: "relacional-teoria#4-reglas-de-transformación-del-modelo-eer-al-modelo-relacional"
+- q: "¿Qué es una clave candidata?"
+  o: ["Un conjunto mínimo de atributos que identifica cada fila", "Cualquier columna sin repetidos hoy", "La clave que apunta a otra tabla", "La primera columna de la tabla"]
+  e: "De todas las candidatas se elige una como primaria. Las demás son alternativas."
+  ref: "relacional-teoria#2-estudio-exhaustivo-de-claves"
+- q: "Una columna guarda «600111222, 600333444». ¿Qué forma normal incumple?"
+  o: ["La primera (1FN)", "La segunda (2FN)", "La tercera (3FN)", "Ninguna"]
+  e: "En 1FN cada celda tiene un solo valor."
+  ref: "normalizacion-teoria#3-las-formas-normales"
+- q: "Una tabla tiene de clave (pedido, producto) y guarda el nombre del producto. ¿Qué problema hay?"
+  o: ["Una dependencia parcial: incumple 2FN", "Una dependencia transitiva: incumple 3FN", "Incumple 1FN", "Ninguno, está bien"]
+  e: "El nombre depende solo de producto, que es una parte de la clave."
+  ref: "normalizacion-teoria#3-las-formas-normales"
+- q: "En `alumno(nia, nombre, cp, ciudad)`, la ciudad depende del código postal. ¿Qué se incumple?"
+  o: ["3FN, por una dependencia transitiva", "1FN, por un valor repetido", "2FN, por una dependencia parcial", "Nada, si hay clave primaria"]
+  e: "nia determina cp y cp determina ciudad. La ciudad va a otra tabla."
+  ref: "normalizacion-teoria#3-las-formas-normales"
+parejas:
+- ["Entidad débil", "Necesita a otra para identificarse"]
+- ["Atributo multivaluado", "Puede tener varios valores a la vez"]
+- ["Clave ajena", "Apunta a la clave de otra tabla"]
+- ["2FN", "Sin dependencias de una parte de la clave"]
+- ["3FN", "Sin dependencias entre columnas que no son clave"]
+- ["Anomalía de borrado", "Al quitar una fila se pierde otro dato"]
+caza:
+  titulo: "Este diseño de una biblioteca tiene tres fallos"
+  lineas:
+  - ["EDITORIAL (id_editorial, nombre)"]
+  - ["  PK: id_editorial"]
+  - ["LIBRO (isbn, titulo, id_editorial, nombre_editorial)", "El nombre de la editorial depende de id_editorial: incumple 3FN y se repite."]
+  - ["  PK: isbn · FK: id_editorial → EDITORIAL"]
+  - ["SOCIO (nif, nombre, telefonos)", "Varios teléfonos en una columna incumplen 1FN. Hace falta otra tabla."]
+  - ["  PK: nif"]
+  - ["PRESTAMO (isbn, nif, fecha_salida, fecha_devolucion)"]
+  - ["  PK: isbn", "Con esa clave un libro solo se presta una vez. Hace falta al menos la fecha."]
+  - ["  FK: isbn → LIBRO · nif → SOCIO"]

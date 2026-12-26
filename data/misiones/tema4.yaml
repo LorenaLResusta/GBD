@@ -1,0 +1,48 @@
+quiz:
+- q: "¿Por qué `WHERE telefono = NULL` no devuelve nada?"
+  o: ["Comparar con `NULL` nunca es verdadero: se usa `IS NULL`", "Porque falta poner comillas", "Porque el teléfono es numérico", "Porque hay que usar `HAVING`"]
+  e: "NULL significa «desconocido». Ni siquiera es igual a otro NULL."
+  ref: "una-tabla-teoria#5-el-valor-null"
+- q: "¿Qué busca `WHERE nombre LIKE '_a%'`?"
+  o: ["Nombres con una «a» en segunda posición", "Nombres que empiezan por «a»", "Nombres que contienen «_a»", "Nombres de dos letras"]
+  e: "El guion bajo es un carácter cualquiera y el % es cualquier cantidad de ellos."
+  ref: "una-tabla-teoria#4-selección-filtrar-filas-con-where"
+- q: "Quieres los grupos con más de 20 alumnos. ¿Dónde pones `COUNT(*) > 20`?"
+  o: ["En `HAVING`", "En `WHERE`", "En `ORDER BY`", "En `SELECT`"]
+  e: "`WHERE` filtra filas antes de agrupar. `HAVING` filtra los grupos ya hechos."
+  ref: "resumen-teoria#2-agrupamiento-group-by-y-having"
+- q: "Necesitas todos los módulos, también los que no tienen matrículas. ¿Qué usas?"
+  o: ["`LEFT JOIN` desde módulo", "`INNER JOIN`", "Un producto cartesiano", "`DISTINCT`"]
+  e: "La composición externa conserva las filas sin pareja y rellena con nulos."
+  ref: "resumen-teoria#4-composiciones-externas-left-right-y-full-join"
+- q: "Cruzas una tabla de 30 filas con otra de 10 y olvidas la condición de unión. ¿Cuántas filas salen?"
+  o: ["300", "40", "30", "10"]
+  e: "Es el producto cartesiano: cada fila con todas las de la otra tabla."
+  ref: "resumen-teoria#3-composiciones-internas-inner-join"
+- q: "`COUNT(*)` da 30 y `COUNT(email)` da 27. ¿Por qué?"
+  o: ["Hay 3 filas con el correo a nulo", "Hay 3 correos repetidos", "Hay 3 filas borradas", "Uno de los dos está mal"]
+  e: "`COUNT(columna)` no cuenta los nulos. `COUNT(*)` cuenta filas."
+  ref: "resumen-teoria#1-funciones-de-agregado"
+- q: "Una subconsulta dentro de `NOT IN` devuelve un nulo. ¿Qué pasa?"
+  o: ["La consulta no devuelve ninguna fila", "Se ignora el nulo", "Da un error de sintaxis", "Devuelve todas las filas"]
+  e: "Con un nulo, `NOT IN` nunca puede ser verdadero. `NOT EXISTS` no tiene ese problema."
+  ref: "resumen-teoria#6-subconsultas"
+parejas:
+- ["`DISTINCT`", "Quita filas repetidas"]
+- ["`NVL`", "Cambia un nulo por otro valor"]
+- ["`GROUP BY`", "Junta filas para resumirlas"]
+- ["`EXISTS`", "Comprueba si hay alguna fila"]
+- ["`INNER JOIN`", "Solo las filas con pareja"]
+- ["`FULL JOIN`", "Todas las filas de los dos lados"]
+caza:
+  titulo: "Esta consulta con la nota media por ciclo tiene tres errores"
+  lineas:
+  - ["-- Ciclos con nota media de 6 o más, de mayor a menor"]
+  - ["SELECT c.nombre, c.turno, AVG(m.nota) AS media", "c.turno no está en el GROUP BY ni dentro de una función de agregado."]
+  - ["FROM   ciclo c"]
+  - ["JOIN   alumno a    ON a.id_ciclo = c.id_ciclo"]
+  - ["JOIN   matricula m ON m.id_alumno = a.id_alumno"]
+  - ["WHERE  m.nota <> NULL", "Se escribe IS NOT NULL: comparar con NULL nunca es verdadero."]
+  - ["GROUP  BY c.nombre"]
+  - ["HAVING AVG(m.nota) >= 6"]
+  - ["ORDER  BY media;", "Sin DESC ordena de menor a mayor, y se pedía al revés."]

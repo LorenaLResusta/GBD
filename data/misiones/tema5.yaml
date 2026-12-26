@@ -1,0 +1,54 @@
+quiz:
+- q: "Ejecutas `UPDATE alumno SET grupo = '1A';` y te das cuenta de que faltaba el `WHERE`. ¿Qué haces?"
+  o: ["`ROLLBACK`, porque aún no has confirmado", "`COMMIT` cuanto antes", "Cerrar la ventana y esperar", "`DROP TABLE alumno`"]
+  e: "Mientras no confirmes, puedes deshacer. Por eso conviene probar antes con un `SELECT`."
+  ref: "dml-teoria#7-control-de-la-transacción-commit-rollback-y-savepoint"
+- q: "¿Qué diferencia importante hay entre `DELETE` y `TRUNCATE` en Oracle?"
+  o: ["`TRUNCATE` confirma solo y no se puede deshacer con `ROLLBACK`", "`DELETE` borra también la tabla", "`TRUNCATE` admite `WHERE`", "Ninguna"]
+  e: "`TRUNCATE` es DDL: lleva un `COMMIT` implícito."
+  ref: "dml-teoria#4-borrar-filas-delete-y-truncate"
+- q: "¿Para qué sirve `MERGE`?"
+  o: ["Para insertar o actualizar según si la fila ya existe", "Para unir dos tablas en una consulta", "Para juntar dos bases de datos", "Para confirmar varias transacciones"]
+  e: "`WHEN MATCHED` actualiza y `WHEN NOT MATCHED` inserta."
+  ref: "dml-teoria#5-insertar-desde-consultas-y-merge"
+- q: "Marta modifica una fila sin confirmar. ¿Qué ve Pau en Oracle al consultarla?"
+  o: ["El valor anterior, el último confirmado", "El valor nuevo de Marta", "Un error", "Nada: se queda esperando"]
+  e: "En Oracle las lecturas no esperan a las escrituras y nunca ven datos sin confirmar."
+  ref: "dml-teoria#8-concurrencia-y-bloqueos"
+- q: "Dos sesiones esperan cada una una fila que tiene bloqueada la otra. ¿Cómo se llama?"
+  o: ["Interbloqueo", "Lectura sucia", "Punto de guardado", "Restricción diferida"]
+  e: "Oracle lo detecta y cancela la sentencia de una de ellas. Se evita accediendo a las filas siempre en el mismo orden."
+  ref: "dml-teoria#9-interbloqueos"
+- q: "Un `SELECT ... INTO` no encuentra ninguna fila. ¿Qué ocurre en PL/SQL?"
+  o: ["Salta la excepción `NO_DATA_FOUND`", "La variable queda a nulo y sigue", "Salta `TOO_MANY_ROWS`", "No ocurre nada"]
+  e: "`TOO_MANY_ROWS` salta en el caso contrario, cuando hay más de una."
+  ref: "guiones-teoria#6-excepciones"
+- q: "¿Qué ventaja tiene declarar `v_nombre alumno.nombre%TYPE`?"
+  o: ["Si cambia el tipo de la columna, la variable se adapta", "Ocupa menos memoria", "La variable ya trae el valor de la tabla", "Impide que la columna sea nula"]
+  e: "El tipo se copia de la tabla, así no hay que mantenerlo en dos sitios."
+  ref: "guiones-teoria#4-variables-constantes-y-tipos"
+parejas:
+- ["`COMMIT`", "Confirma los cambios"]
+- ["`ROLLBACK`", "Deshace lo no confirmado"]
+- ["`SAVEPOINT`", "Marca un punto al que volver"]
+- ["`FOR UPDATE`", "Bloquea las filas que lee"]
+- ["`EXCEPTION`", "Sección que trata los errores"]
+- ["Idempotente", "Se puede ejecutar dos veces sin estropear nada"]
+caza:
+  titulo: "Este bloque PL/SQL sube una nota y tiene tres errores"
+  lineas:
+  - ["DECLARE"]
+  - ["  v_nota matricula.nota%TIPO;", "El atributo se llama %TYPE."]
+  - ["BEGIN"]
+  - ["  SELECT nota INTO v_nota"]
+  - ["  FROM   matricula"]
+  - ["  WHERE  id_matricula = 10;"]
+  - ["  IF v_nota = 10 THEN v_nota = 9.5; END IF;", "En PL/SQL se asigna con :=. El signo = solo compara."]
+  - ["  UPDATE matricula"]
+  - ["  SET    nota = v_nota + 0.5;", "Falta el WHERE: subiría la nota a todo el mundo."]
+  - ["  COMMIT;"]
+  - ["EXCEPTION"]
+  - ["  WHEN NO_DATA_FOUND THEN"]
+  - ["    DBMS_OUTPUT.PUT_LINE('No existe esa matrícula');"]
+  - ["END;"]
+  - ["/"]

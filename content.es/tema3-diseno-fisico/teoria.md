@@ -768,6 +768,9 @@ El criterio RA3.g y RA3.h piden usar **asistentes, herramientas gráficas y el l
   explain: "Oracle indexa automáticamente PK y UNIQUE, pero no las FK. Sin índice, cada borrado en la tabla padre recorre la tabla hija completa y bloquea más de lo necesario."
 {{< /quiz >}}
 
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema3-diseno-fisico/tema3-juego/): quiz, parejas y caza de errores.
+
 ## Referencias
 
 - [Oracle AI Database 26ai: SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/).

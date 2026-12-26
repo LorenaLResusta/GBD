@@ -1,0 +1,48 @@
+quiz:
+- q: "¿Qué valores caben en `NUMBER(5,2)`?"
+  o: ["Hasta 999.99", "Hasta 99999.99", "Hasta 5.2", "Solo enteros de 5 cifras"]
+  e: "5 cifras en total, de las que 2 son decimales: quedan 3 para la parte entera."
+  ref: "teoria#3-tipos-de-datos"
+- q: "¿Qué diferencia hay entre `PRIMARY KEY` y `UNIQUE`?"
+  o: ["`UNIQUE` admite nulos y puede haber varias por tabla", "`UNIQUE` no crea índice", "Ninguna, son sinónimos", "`PRIMARY KEY` admite un nulo"]
+  e: "La clave primaria equivale a `UNIQUE` más `NOT NULL`, y solo hay una por tabla."
+  ref: "teoria#5-restricciones-de-integridad"
+- q: "Al borrar un departamento quieres que sus empleados se queden sin departamento. ¿Qué pones en la clave ajena?"
+  o: ["`ON DELETE SET NULL`", "`ON DELETE CASCADE`", "Nada, es lo que ocurre por defecto", "`ON UPDATE CASCADE`"]
+  e: "`CASCADE` borraría también a los empleados. Sin nada, Oracle impide el borrado."
+  ref: "teoria#5-restricciones-de-integridad"
+- q: "La tabla ya tiene filas y añades una columna `NOT NULL` sin valor por defecto. ¿Qué ocurre?"
+  o: ["Oracle da un error", "Se rellena con ceros", "Se rellena con cadenas vacías", "Se borran las filas"]
+  e: "Las filas que ya existen quedarían a nulo. Añade un `DEFAULT` o rellénala antes."
+  ref: "teoria#6-modificar-y-eliminar-la-estructura"
+- q: "¿Para qué sirve una secuencia?"
+  o: ["Para generar números únicos, por ejemplo claves", "Para ordenar las filas", "Para ejecutar varias sentencias seguidas", "Para guardar el historial de cambios"]
+  e: "Se usa con `NEXTVAL`. Una columna identidad lo hace de forma automática."
+  ref: "teoria#7-secuencias-y-columnas-identidad"
+- q: "¿Cuál es el precio de tener muchos índices?"
+  o: ["Las inserciones y los cambios son más lentos", "Las consultas son siempre más lentas", "Se pierden filas", "No se puede usar `ORDER BY`"]
+  e: "Cada cambio en la tabla obliga a actualizar también sus índices."
+  ref: "teoria#8-índices"
+- q: "¿Dónde consultas qué tablas tiene tu usuario en Oracle?"
+  o: ["En la vista `USER_TABLES`", "En la tabla `DUAL`", "En un fichero de texto", "Con `SHOW TABLES`"]
+  e: "El diccionario de datos son vistas que describen la propia base de datos."
+  ref: "teoria#9-diccionario-de-datos"
+parejas:
+- ["`VARCHAR2(50)`", "Texto de longitud variable, 50 como máximo"]
+- ["`CHECK`", "Regla que debe cumplir cada fila"]
+- ["`TRUNCATE`", "Vacía la tabla y conserva su estructura"]
+- ["`DROP TABLE`", "Elimina la tabla entera"]
+- ["`ALTER TABLE`", "Cambia una tabla que ya existe"]
+- ["`DEFAULT`", "Valor si no se indica ninguno"]
+caza:
+  titulo: "Este CREATE TABLE no funciona en Oracle"
+  lineas:
+  - ["CREATE TABLE modulo ("]
+  - ["  id_modulo  NUMBER(4)     PRIMARY KEY,"]
+  - ["  nombre     VARCHAR2      NOT NULL,", "VARCHAR2 necesita la longitud: VARCHAR2(60)."]
+  - ["  curso      NUMBER(1)     CHECK (curso IN (1, 2)),"]
+  - ["  horas      NUMBER(3)     CHECK horas > 0,", "La condición del CHECK va entre paréntesis: CHECK (horas > 0)."]
+  - ["  id_ciclo   NUMBER(4)     NOT NULL,"]
+  - ["  CONSTRAINT uk_modulo UNIQUE (nombre, id_ciclo),"]
+  - ["  CONSTRAINT fk_modulo_ciclo FOREIGN KEY (id_ciclo) ciclo (id_ciclo)", "Falta REFERENCES antes del nombre de la tabla a la que apunta."]
+  - [");"]
