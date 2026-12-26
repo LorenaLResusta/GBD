@@ -244,6 +244,7 @@
   background: transparent; color: var(--color-link);
 }
 .bd-chip.on { background: var(--color-link); color: #fff; }
+.bd-w button.bd-chip:not(.on) { background: var(--body-background); color: var(--color-link); }
 .bd-w-note { font-size: var(--font-size-smaller); opacity: .85; margin: .4rem 0 0; }
 .bd-w svg text { fill: currentColor; font-family: inherit; }
 .bd-w-log { max-height: 11rem; overflow-y: auto; font-family: ui-monospace, monospace; font-size: .78rem; }
