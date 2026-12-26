@@ -496,6 +496,9 @@ Claves candidatas: **AC, BC, CD y CE**. Todos los atributos son primos, así que
   explain: "El precio de PRODUCTO cambia con el tiempo; el de la factura no debe cambiar. Son **hechos distintos**, así que no hay redundancia."
 {{< /quiz >}}
 
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema2-diseno-logico/tema2-juego/): quiz, parejas y caza de errores.
+
 ## Referencias
 
 - Codd, E. F. (1972). «Further Normalization of the Data Base Relational Model». *Data Base Systems*, Prentice-Hall.

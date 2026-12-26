@@ -1609,6 +1609,9 @@ Ideas que conviene llevarse grabadas:
   explain: "Una función sobre la columna impide usar el índice: habría que evaluarla en todas las filas. Se corrige con un rango de fechas (`>= … AND < …`) o creando un índice basado en la función `TRUNC(fecha_hora)`."
 {{< /quiz >}}
 
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema4-consultas/tema4-juego/): quiz, parejas y caza de errores.
+
 ## Referencias
 
 - [Oracle AI Database 26ai: SQL Language Reference, *SELECT*](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/SELECT.html) — sintaxis completa de `JOIN`, `GROUP BY`, `HAVING`, subconsultas y operadores de conjuntos.

@@ -1,0 +1,48 @@
+quiz:
+- q: "La empresa acepta perder como mucho una hora de datos. ¿Qué dato te está dando?"
+  o: ["El RPO", "El RTO", "El RAID", "El tamaño de la copia"]
+  e: "El RPO dice cuántos datos se pueden perder. El RTO, cuánto tiempo se puede estar parado."
+  ref: "teoria#1-por-qué-y-cómo-se-hacen-copias"
+- q: "¿Qué pide la regla 3-2-1?"
+  o: ["3 copias, en 2 soportes distintos y 1 fuera del centro", "3 discos, 2 servidores y 1 administrador", "Copias a las 3, a las 2 y a la 1", "3 copias completas y 2 parciales al mes"]
+  e: "La copia de fuera te salva de un incendio, un robo o un ransomware."
+  ref: "teoria#1-por-qué-y-cómo-se-hacen-copias"
+- q: "¿Qué copia solo guarda lo que ha cambiado desde la última copia, sea del tipo que sea?"
+  o: ["La incremental", "La diferencial", "La completa", "La lógica"]
+  e: "La diferencial guarda lo cambiado desde la última completa."
+  ref: "teoria#1-por-qué-y-cómo-se-hacen-copias"
+- q: "¿Qué hace `expdp`?"
+  o: ["Exporta objetos y datos con Data Pump", "Importa un volcado", "Copia el disco entero", "Borra copias antiguas"]
+  e: "Su pareja es `impdp`, que importa. Los ficheros se guardan en un directorio de Oracle."
+  ref: "teoria#3-copia-lógica-con-data-pump-oracle"
+- q: "¿Cuándo sabes de verdad que una copia sirve?"
+  o: ["Cuando la has restaurado y comprobado", "Cuando el fichero existe", "Cuando ocupa lo mismo que la anterior", "Cuando el programa no da errores"]
+  e: "Una copia que no se ha probado es solo una esperanza."
+  ref: "teoria#3-copia-lógica-con-data-pump-oracle"
+- q: "Un CSV exportado sale con «EspaÃ±a». ¿Qué ha fallado?"
+  o: ["La codificación de caracteres", "El separador de campos", "El formato de las fechas", "Los permisos"]
+  e: "Se escribió en UTF-8 y se leyó con otra codificación. Indica la misma en los dos lados."
+  ref: "teoria#4-importar-y-exportar-datos"
+- q: "SQL*Loader termina y faltan 12 filas. ¿Dónde miras?"
+  o: ["En el fichero de registro y en el de filas rechazadas", "En la papelera de Oracle", "En la tabla `DUAL`", "Hay que repetir la carga sin mirar nada"]
+  e: "El `.log` explica el motivo y el `.bad` contiene las filas que no entraron."
+  ref: "teoria#6-mensajes-de-error-y-ficheros-de-registro"
+parejas:
+- ["RPO", "Datos que se acepta perder"]
+- ["RTO", "Tiempo que se acepta estar parado"]
+- ["`impdp`", "Importa un volcado de Data Pump"]
+- ["Copia en frío", "Se hace con la base de datos parada"]
+- ["Copia lógica", "Guarda objetos y filas, no ficheros de disco"]
+- ["Fichero de control", "Dice a SQL*Loader cómo leer los datos"]
+caza:
+  titulo: "Este plan de copias tiene tres decisiones peligrosas"
+  lineas:
+  - ["Plan de copias del centro"]
+  - ["- Domingo: copia completa."]
+  - ["- De lunes a sábado: copia incremental."]
+  - ["- Las copias se guardan en el mismo disco que la base de datos.", "Si se rompe el disco, se pierden los datos y las copias."]
+  - ["- Una copia semanal se envía cifrada a otro edificio."]
+  - ["- La contraseña del volcado se escribe en el nombre del fichero.", "Quien encuentre la copia podrá abrirla. Va en un gestor de contraseñas."]
+  - ["- El guion escribe un registro con la fecha y el resultado."]
+  - ["- No se prueba la restauración para no perder tiempo.", "Sin probarla no sabes si la copia sirve ni cuánto tardas en recuperarte."]
+  - ["- Se revisa el registro cada mañana."]

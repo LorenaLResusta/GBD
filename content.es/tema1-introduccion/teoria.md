@@ -826,6 +826,9 @@ Responde a las preguntas y pulsa el botón de comprobar. Cada respuesta incluye 
   explain: "Un SGBD **embebido** se ejecuta dentro del proceso de la aplicación. Es habitual en aplicaciones móviles y de escritorio."
 {{< /quiz >}}
 
+> [!TIP]
+> **Ponte a prueba.** ¿Has terminado el tema? Intenta ganar la medalla en el [juego](/tema1-introduccion/tema1-juego/): quiz, parejas y caza de errores.
+
 ## Referencias
 
 - Silberschatz, A., Korth, H. F. y Sudarshan, S. *Fundamentos de bases de datos*. McGraw-Hill.

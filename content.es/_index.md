@@ -24,13 +24,19 @@ Apuntes del módulo profesional **0372. Gestión de bases de datos**, de **prime
 Cada tema tiene páginas de **teoría** (conceptos, ejemplos y autoevaluación) y de **prácticas** (prácticas guiadas, autónomas, retos y la tarea del proyecto EduGest), numeradas con el número del tema (práctica 4.3 = tema 4).
 
 <div class="bd-cards">
-  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemas de almacenamiento y SGBD</h3><p>Ficheros frente a bases de datos, arquitectura y funciones de un SGBD, y clasificación de los sistemas gestores.</p><div class="bd-card-links"><a href="tema1-introduccion/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Diseño lógico de bases de datos</h3><p>Modelo Entidad/Relación, modelo relacional y normalización.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Diseño físico (DDL)</h3><p>DDL en Oracle: tablas, tipos, restricciones, secuencias, índices y diccionario de datos.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultas</h3><p>SELECT, funciones de fila, agrupamiento, composiciones, subconsultas y plan de ejecución.</p><div class="bd-card-links"><a href="tema4-consultas/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificación de la información</h3><p>INSERT, UPDATE, DELETE, MERGE, transacciones, bloqueos, integridad y guiones de sentencias.</p><div class="bd-card-links"><a href="tema5-modificacion/">Ver el tema</a></div></div>
-  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Aseguramiento de la información</h3><p>Copias de seguridad, importación y exportación de datos y transferencia entre gestores.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Ver el tema</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA1</span><h3>Tema 1 · Sistemas de almacenamiento y SGBD</h3><p>Ficheros frente a bases de datos, arquitectura y funciones de un SGBD, y clasificación de los sistemas gestores.</p><div class="bd-card-links"><a href="tema1-introduccion/">Ver el tema</a> · <a href="tema1-introduccion/tema1-juego/">Juego</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA2</span><h3>Tema 2 · Diseño lógico de bases de datos</h3><p>Modelo Entidad/Relación, modelo relacional y normalización.</p><div class="bd-card-links"><a href="tema2-diseno-logico/">Ver el tema</a> · <a href="tema2-diseno-logico/tema2-juego/">Juego</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA3</span><h3>Tema 3 · Diseño físico (DDL)</h3><p>DDL en Oracle: tablas, tipos, restricciones, secuencias, índices y diccionario de datos.</p><div class="bd-card-links"><a href="tema3-diseno-fisico/">Ver el tema</a> · <a href="tema3-diseno-fisico/tema3-juego/">Juego</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA4</span><h3>Tema 4 · Consultas</h3><p>SELECT, funciones de fila, agrupamiento, composiciones, subconsultas y plan de ejecución.</p><div class="bd-card-links"><a href="tema4-consultas/">Ver el tema</a> · <a href="tema4-consultas/tema4-juego/">Juego</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA5</span><h3>Tema 5 · Modificación de la información</h3><p>INSERT, UPDATE, DELETE, MERGE, transacciones, bloqueos, integridad y guiones de sentencias.</p><div class="bd-card-links"><a href="tema5-modificacion/">Ver el tema</a> · <a href="tema5-modificacion/tema5-juego/">Juego</a></div></div>
+  <div class="bd-card"><span class="bd-card-ra">RA6</span><h3>Tema 6 · Aseguramiento de la información</h3><p>Copias de seguridad, importación y exportación de datos y transferencia entre gestores.</p><div class="bd-card-links"><a href="tema6-aseguramiento/">Ver el tema</a> · <a href="tema6-aseguramiento/tema6-juego/">Juego</a></div></div>
 </div>
+
+## Tu progreso
+
+Cada tema tiene un **juego** con tres retos: quiz, parejas y caza de errores. Complétalos para ganar su medalla y subir de nivel. Las marcas se guardan solo en este navegador.
+
+{{< progreso >}}
 
 ## El ciclo de trabajo con una base de datos
 
