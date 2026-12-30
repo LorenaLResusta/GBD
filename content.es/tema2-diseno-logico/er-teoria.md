@@ -108,6 +108,8 @@ Una **entidad** es cualquier objeto, persona, lugar, concepto abstracto o evento
 - **Tipo de Entidad (Clase o Conjunto de Entidades):** Es la abstracción genérica que define la estructura común de un grupo de objetos homogéneos. Se representa gráficamente mediante un **rectángulo** con el nombre en letras mayúsculas, formato singular y sin abreviaturas (ej. `ALUMNO`, `EMPLEADO`, `FACTURA`).
 - **Instancia u Ocurrencia:** Es un elemento individual concreto que pertenece a dicho tipo de entidad (ej. dentro de la entidad `ALUMNO`, una instancia específica es el alumno con DNI `12345678A` llamado *Juan Pérez*).
 
+{{< ilustra id="entidad-debil" alt="El edificio A tiene las aulas 1 y 2, y el edificio B también tiene un aula 1. El número de aula no basta: hay que decir A-1 o B-1. Si se borra el edificio, sus aulas desaparecen." pie="¿El aula 1? Hay dos. Un aula solo se identifica junto con su edificio." >}}
+
 #### Clasificación de Entidades por su Dependencia de Existencia
 
 - **Entidad Fuerte (Regular o Principal):**
@@ -140,6 +142,8 @@ Una **entidad** es cualquier objeto, persona, lugar, concepto abstracto o evento
 Un **atributo** es cada una de las propiedades, características o cualidades cualitativas o cuantitativas que describen a un tipo de entidad o a una relación.
 
 El **dominio** de un atributo es el conjunto de todos los valores atómicos válidos que dicho atributo puede tomar legalmente (ej. el dominio de `fecha_nacimiento` es el conjunto de fechas válidas no futuras).
+
+{{< ilustra id="tipos-atributo" alt="Ficha de una persona con cuatro tipos de atributo. Simple: nombre, Ana. Compuesto: dirección, formada por calle, número y código postal. Multivaluado: teléfonos, con dos valores. Derivado: edad, que se calcula con la fecha de nacimiento." pie="Los mismos cuatro tipos en una sola ficha." >}}
 
 #### Clasificación Completa de Atributos
 
@@ -315,6 +319,8 @@ El Modelo Entidad-Relación Extendido (EER) incorpora conceptos orientados a obj
 ### 4.2 Clasificación de Jerarquías (Total/Parcial, Disjunta/Solapada)
 
 Atendiendo a las reglas de pertenencia de las instancias del supertipo a los subtipos, se definen dos dimensiones independientes:
+
+{{< ilustra id="jerarquias" alt="Cuatro casos. Total: toda persona de la caja está en algún subtipo. Parcial: hay elementos fuera de los subtipos. Disjunta: los subtipos no se tocan. Solapada: hay elementos que están en los dos a la vez." pie="Total o parcial: ¿queda alguien fuera? Disjunta o solapada: ¿puede alguien estar en los dos?" >}}
 
 #### Dimensión 1: Cobertura (Total o Parcial)
 

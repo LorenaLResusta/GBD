@@ -884,6 +884,8 @@ SELECT * FROM resumen_modulo WHERE id_modulo BETWEEN 16 AND 19 ORDER BY id_modul
 
 `MERGE` ({{< g "sql" "SQL" >}} estándar desde SQL:2003) resuelve el problema del **«inserta si no existe, actualiza si existe»**, conocido como *upsert*. Es la sentencia natural para **cargar datos que llegan de fuera**: un CSV de notas, un fichero de matrícula de la conselleria, una exportación de otra aplicación.
 
+{{< ilustra id="merge" alt="Un fichero con las notas de Ana y Eva se carga con MERGE en la tabla nota. Ana ya existe en la tabla y se actualiza. Eva no existe y se inserta." pie="Fila a fila: si ya está, UPDATE; si no está, INSERT." >}}
+
 ```text
 MERGE INTO tabla_destino alias
 USING  origen alias_origen            -- tabla o subconsulta
@@ -1236,6 +1238,8 @@ Reglas de los puntos de guardado:
 - `ROLLBACK TO SAVEPOINT s1` sobre un nombre que no existe da `ORA-01086: savepoint 's1' never established in this session or is invalid`.
 - {{< g "oracle" "Oracle" >}} **libera los {{< g "bloqueo" "bloqueos" >}} adquiridos después** del punto de guardado y **conserva los anteriores**. Pero una sesión que ya estaba esperando uno de esos bloqueos **sigue esperando** hasta que la transacción termine con `COMMIT` o `ROLLBACK`.
 
+{{< ilustra id="savepoint" alt="Línea de tiempo de una transacción: INSERT matrícula, SAVEPOINT tras_matricula, INSERT de un paso opcional que falla. ROLLBACK TO vuelve al punto guardado: se pierde el segundo paso y se conserva la matrícula, que se confirma con COMMIT." pie="Solo se deshace lo que hay después del punto de guardado." >}}
+
 #### Laboratorio de transacciones y concurrencia
 
 Este simulador reproduce **dos sesiones de Oracle** (A y B) trabajando sobre dos matrículas reales de EduGest: la `10110` (nota 7) y la `10109` (nota 4,5). Ejecuta las sentencias por turnos y observa en todo momento tres cosas distintas: el **valor comprometido** en la base de datos, lo que **ve cada sesión** y **quién tiene bloqueada** cada fila.
@@ -1384,6 +1388,8 @@ Además, la consistencia se garantiza a dos niveles:
 | **De transacción** | Los datos confirmados en el instante en que **la transacción** empezó | Con `SET TRANSACTION READ ONLY` o `ISOLATION LEVEL SERIALIZABLE` |
 
 Por eso una consulta que tarda cinco minutos devuelve un resultado **coherente**, no una mezcla de datos de instantes distintos.
+
+{{< ilustra id="multiversion" alt="La sesión 1 cambia un precio de 10 a 12 y aún no ha confirmado. La sesión 2 consulta y Oracle le da el 10, que reconstruye con los datos de undo. Después del COMMIT, la sesión 2 ya ve 12." pie="Quien lee no espera: recibe el último valor confirmado." >}}
 
 ### 8.3 Niveles de aislamiento
 

@@ -69,6 +69,8 @@ autonomo:
 - **RPO** (*Recovery Point Objective*): cuántos datos podemos permitirnos perder, medido en tiempo. Si hacemos copia cada noche, el RPO es de hasta 24 horas.
 - **RTO** (*Recovery Time Objective*): cuánto tiempo podemos estar sin servicio mientras restauramos.
 
+{{< ilustra id="rpo-rto" alt="Línea de tiempo. Última copia a las 2:00, el fallo a las 11:00 y el servicio vuelve a las 13:00. Entre la copia y el fallo se pierden datos: eso limita el RPO. Entre el fallo y la vuelta no hay servicio: eso limita el RTO." pie="RPO mira hacia atrás, a los datos perdidos. RTO mira hacia delante, al tiempo parados." >}}
+
 > [!TIP]
 > Antes de elegir herramientas, pregunta al "cliente" cuánto cuesta una hora parado y cuánta información puede perder. Una secretaría que graba notas durante la evaluación necesita un RPO mucho menor que el repositorio de programaciones.
 
@@ -81,6 +83,8 @@ autonomo:
 | **Cómo está el servicio** | En frío / En caliente | En **frío** la base de datos está parada. En **caliente** sigue funcionando mientras se copia. |
 
 Para restaurar una incremental necesitas la completa y **todas** las incrementales intermedias. Para una diferencial, la completa y la última diferencial. Por eso las incrementales ocupan menos pero tardan más en restaurarse.
+
+{{< ilustra id="tipos-copia" alt="Copia completa el domingo y copias de lunes a miércoles. Incremental: cada día guarda solo lo cambiado desde la copia anterior. Diferencial: cada día guarda todo lo cambiado desde la completa, y crece. Para restaurar el miércoles hacen falta cuatro copias en el primer caso y dos en el segundo." pie="Incremental ahorra espacio cada día; diferencial ahorra pasos el día que hay que restaurar." >}}
 
 ### 1.4 La regla 3-2-1
 

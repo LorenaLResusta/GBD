@@ -808,6 +808,8 @@ El `CASE` es una **expresión**: devuelve el prefijo que se concatena al texto.
 
 Una **{{< g "excepcion" "excepción" >}}** es un error que ocurre durante la ejecución de un bloque. Cuando se produce, el flujo normal se **interrumpe**: Oracle abandona las instrucciones restantes de la sección `BEGIN` y busca un **manejador** en la sección `EXCEPTION`.
 
+{{< ilustra id="excepcion" alt="Bloque PL/SQL con tres instrucciones. La segunda falla, la tercera no se ejecuta y el control salta a la sección EXCEPTION. Después el bloque termina." pie="Tras el error no se vuelve a la instrucción 3: se pasa a EXCEPTION y el bloque acaba." >}}
+
 ```text
 BEGIN
     instrucción 1;          ← se ejecuta

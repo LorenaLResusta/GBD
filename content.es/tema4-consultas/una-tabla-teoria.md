@@ -408,6 +408,8 @@ Construye una consulta sobre la tabla `ALUMNO` eligiendo columnas, condiciones y
 
 Cualquier comparación con `NULL` da como resultado **desconocido** (`UNKNOWN`), y `WHERE` solo devuelve las filas cuya condición es **verdadera**.
 
+{{< ilustra id="null-where" alt="Cuatro alumnos con notas 7, 3, nulo y 5 pasan por la condición nota mayor o igual que 5. El 7 y el 5 dan verdadero y salen. El 3 da falso. El nulo da desconocido y tampoco sale." pie="Desconocido no es verdadero: la fila con NULL se queda fuera." >}}
+
 | A | B | A AND B | A OR B | NOT A |
 |---|---|---|---|---|
 | V | V | V | V | F |

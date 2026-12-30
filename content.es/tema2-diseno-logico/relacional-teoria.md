@@ -86,6 +86,8 @@ Para caracterizar matemáticamente una tabla se utilizan los siguientes concepto
 El propio Codd propuso más tarde distinguir entre un valor **ausente pero aplicable** y otro **no aplicable**. Los gestores reales se quedaron con un único valor nulo (`NULL`), y de ahí vienen muchas sorpresas: dos nulos no pueden considerarse iguales entre sí.
 {{% /curiosidad %}}
 
+{{< ilustra id="anatomia-tabla" alt="Tabla ALUMNO con las columnas nia, nombre y ciudad, y cuatro filas. Cada columna es un atributo y cada fila una tupla. Tiene grado 3, porque hay tres columnas, y cardinalidad 4, porque hay cuatro filas." pie="Grado: cuántas columnas. Cardinalidad: cuántas filas, sin contar la cabecera." >}}
+
 ### 1.3 Tuplas (Filas) y Semántica de Valores Nulos (NULL)
 
 - **Tupla (Fila, Registro u Ocurrencia):** Cada fila individual de la tabla representa una instancia concreta de la entidad o relación del mundo real. Cada tupla está formada por una lista ordenada de valores, donde cada valor corresponde a un atributo específico.
@@ -125,6 +127,8 @@ Cualquier clave candidata que no haya sido elegida como clave primaria pasa a se
 Una **Clave Foránea (Foreign Key - FK)** es un atributo (o conjunto de atributos) en una tabla cuyos valores deben coincidir obligatoriamente con los valores de la clave primaria de otra tabla (o de la misma tabla en relaciones reflexivas), o bien ser nulos si la participación es opcional.
 
 Las claves foráneas representan las relaciones del modelo EER en el esquema relacional lógico.
+
+{{< ilustra id="clave-ajena" alt="La tabla ALUMNO tiene una columna cod_grupo que contiene valores de la clave primaria de la tabla GRUPO. Un alumno con 1DAW apunta a la fila 1DAW. Un valor 9XYZ, que no existe en GRUPO, se rechaza." pie="La clave ajena solo admite valores que ya existen en la otra tabla." >}}
 
 ---
 
@@ -332,6 +336,8 @@ Las dos claves ajenas forman juntas la PK compuesta `(id_alumno, id_asig)`. Así
   - Cada una de estas claves funciona por separado como clave foránea (`FK`) hacia su tabla correspondiente.
   - Los atributos propios de la relación $N:M$ se incorporan como columnas de esta nueva tabla.
 
+{{< ilustra id="tabla-intermedia" alt="Tres tablas: ALUMNO, MATRICULA y MODULO. Cada fila de MATRICULA une un alumno con un módulo. Ana está en dos módulos y Bases de datos tiene dos alumnos." pie="Cada fila de la tabla del centro es una pareja: un alumno en un módulo." >}}
+
 ---
 
 ### 4.6 Transformación de Relaciones Binarias 1:1
@@ -351,6 +357,8 @@ Existen 3 alternativas según las cardinalidades mínimas de participación:
 
 1. **Reflexiva 1:N:** Se añade una columna de clave foránea (`FK`) en la propia tabla que **apunta a la clave primaria de la misma tabla** (autorreferencia).
 2. **Reflexiva N:M:** Se crea una **tabla intermedia** cuya clave primaria se compone de dos columnas que hacen clave foránea hacia la clave primaria de la propia tabla (representando el rol origen y el rol destino).
+
+{{< ilustra id="reflexiva" alt="Tabla EMPLEADO con la columna jefe, que contiene el identificador de otro empleado de la misma tabla. Luis y Mar tienen como jefa a Ana, y Ana no tiene jefe: su valor es nulo. A la derecha, el mismo dato dibujado como organigrama." pie="La columna jefe apunta a la misma tabla. A la derecha, lo mismo en forma de organigrama." >}}
 
 ---
 

@@ -224,6 +224,8 @@ El error (a) es el más frecuente: si pides una columna normal junto a un agrega
 
 `GROUP BY` divide las filas en **grupos** que comparten el mismo valor en las columnas indicadas, y después aplica las funciones de agregado **a cada grupo por separado**. El resultado tiene **una fila por grupo**.
 
+{{< ilustra id="group-by" alt="Siete alumnos de los grupos 1DAM, 1DAW y sin grupo se reparten en tres montones según cod_grupo. COUNT cuenta cada montón y el resultado tiene una fila por grupo: 1DAM 3, 1DAW 2 y nulo 2." pie="Primero se hacen los montones y después se cuenta cada uno. Los nulos forman su propio montón." >}}
+
 ```sql
 SELECT cod_grupo, COUNT(*) AS alumnos
 FROM   alumno
@@ -380,6 +382,8 @@ No es posible escribirla tal cual: `HAVING nota_final < 5` da `ORA-00979`, porqu
 Regla práctica: **si la condición se puede decidir mirando una sola fila, va en el `WHERE`**. Si necesita ver el grupo entero, va en el `HAVING`. Además, filtrar en el `WHERE` es más eficiente, porque se descartan filas antes de agrupar.
 {{% /details %}}
 
+{{< ilustra id="orden-select" alt="Una consulta se escribe empezando por SELECT, pero se ejecuta en otro orden: 1 FROM, 2 WHERE, 3 GROUP BY, 4 HAVING, 5 SELECT y 6 ORDER BY." pie="Se escribe de arriba abajo, pero se ejecuta siguiendo los números. Por eso un alias del SELECT vale en ORDER BY y no en WHERE." >}}
+
 ### 2.4 Agrupar por varias columnas y por expresiones
 
 El `GROUP BY` puede contener varias columnas: entonces se forma un grupo por cada **combinación** de valores presente en los datos (nunca se inventan combinaciones que no existan).
@@ -506,6 +510,8 @@ SELECT (SELECT COUNT(*) FROM grupo) AS grupos,
        (SELECT COUNT(*) FROM grupo g CROSS JOIN ciclo c) AS producto
 FROM   dual;
 ```
+
+{{< ilustra id="producto-cartesiano" alt="Dos grupos y tres ciclos sin condición de unión: cada grupo se combina con los tres ciclos y salen 2 por 3, 6 filas. Solo dos de ellas tienen sentido, las que coinciden en el ciclo." pie="Sin condición salen las seis parejas. La condición del ON se queda solo con las verdes." >}}
 
 | GRUPOS | CICLOS | PRODUCTO |
 |---|---|---|
@@ -799,6 +805,8 @@ En todos estos casos, la fila «sin pareja» es justamente la que hay que detect
 
 La palabra `OUTER` es opcional: `LEFT JOIN` y `LEFT OUTER JOIN` son lo mismo.
 
+{{< ilustra id="joins" alt="La misma pareja de tablas, GRUPO y PROFESOR, unida de tres formas. INNER JOIN: solo los grupos con tutor. LEFT JOIN: todos los grupos, y los que no tienen tutor con nulos. FULL JOIN: además, los profesores que no son tutores de ningún grupo." pie="Lo que cambia es qué hacer con lo que no tiene pareja." >}}
+
 ### 4.2 `LEFT JOIN`: el caso habitual
 
 ```sql
@@ -1000,6 +1008,8 @@ pasos:
 ### 5.1 Autocomposición (*self join*)
 
 Una tabla también se puede componer **consigo misma**. Ocurre siempre que una relación se establece entre filas de la misma tabla: el jefe de un empleado, el prerrequisito de un módulo, el profesor que dirige un departamento del que forma parte.
+
+{{< ilustra id="self-join" alt="La tabla PROFESOR aparece dos veces con dos alias, p y j. La fila de Luis en p tiene como jefe el 1, y se une con la fila 1 de j, que es Ana. El resultado dice que la jefa de Luis es Ana." pie="Es una sola tabla, pero la consulta la usa como si fueran dos: p para el docente y j para su jefatura." >}}
 
 La clave técnica es que **hacen falta dos alias distintos** para que {{< g "oracle" "Oracle" >}} (y el lector) sepa de qué «copia» de la tabla se habla.
 
