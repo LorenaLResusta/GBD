@@ -202,6 +202,8 @@ Guardar en tablas el resultado de consultas: copias de seguridad rápidas, tabla
 
 #### Desarrollo
 
+{{< ilustra id="insert-select" alt="INSERT SELECT: de la tabla alumno se eligen con una consulta las filas de 2DAW y se copian en la tabla historico. Las originales siguen en alumno." pie="La consulta elige las filas y el INSERT las copia; no se mueven, se duplican." >}}
+
 {{% steps %}}
 
 1. **Copia de seguridad con CTAS** antes de un cambio delicado:
@@ -553,6 +555,8 @@ t2: error inmediato `ORA-00054: resource busy and acquire with NOWAIT specified 
 | 3 | `UPDATE cuenta SET saldo = saldo + 1 WHERE id_cuenta = 'B';` (espera) | |
 | 4 | | `UPDATE cuenta SET saldo = saldo + 1 WHERE id_cuenta = 'A';` |
 | 5 | → ¿? | |
+
+{{< ilustra id="interbloqueo" alt="La sesión 1 tiene bloqueada la fila A y pide la B. La sesión 2 tiene bloqueada la B y pide la A. Cada una espera a la otra y ninguna puede avanzar." pie="Un círculo de esperas: cada sesión tiene lo que necesita la otra." >}}
 
 {{% details title="Resultado" %}}
 A los pocos segundos, Oracle detecta el ciclo y una de las sesiones (normalmente la que esperaba primero, S1) recibe `ORA-00060: deadlock detected while waiting for resource`. Solo se deshace **esa sentencia**: la sesión sigue teniendo bloqueada la fila A y debe hacer `ROLLBACK`. Repite el experimento haciendo que **las dos** sesiones actualicen primero A y después B: el {{< g "interbloqueo" "interbloqueo" >}} desaparece (S2 simplemente espera).

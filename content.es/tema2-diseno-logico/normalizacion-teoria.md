@@ -240,6 +240,8 @@ Un **atributo primo** es el que forma parte de alguna clave candidata. Aquí la 
 - MATRICULA_2(<u>*nia*, *cod_modulo*, curso_acad</u>, nota)
 - TELEFONO_ALUMNO(<u>*nia*, telefono</u>)
 
+{{< ilustra id="dependencia-parcial" alt="La clave está formada por nia, cod_modulo y curso. La nota depende de las tres. El nombre del alumno depende solo de nia y el nombre del módulo solo de cod_modulo: son dependencias parciales y deben salir a otra tabla." pie="En naranja, lo que depende solo de un trozo de la clave: por eso la tabla no está en 2FN." >}}
+
 > [!TIP]
 > Una relación en 1FN cuya clave tiene **un solo atributo** está automáticamente en 2FN: no puede haber dependencias de una «parte» de la clave.
 
@@ -344,6 +346,8 @@ Normalizar es **descomponer** una tabla en varias. Una descomposición correcta 
 | A(nia, alumno, tutor) + B(alumno, cod_grupo) | alumno | No | ❌ Si dos alumnos se llaman igual, el `JOIN` mezcla sus grupos y genera filas falsas |
 
 Cuando lleguemos a el tema 4 podrás comprobarlo en {{< g "oracle" "Oracle" >}}: la consulta que reconstruye la hoja original es un `JOIN` de todas las tablas normalizadas.
+
+{{< ilustra id="sin-perdida" alt="Una tabla con alumno, grupo y tutor se parte de dos formas. Si las dos partes comparten el grupo, que es clave en una de ellas, al unirlas vuelven las mismas filas. Si comparten un dato que no es clave, como el turno, aparecen filas falsas." pie="La columna común debe ser clave en una de las dos tablas; si no, el JOIN inventa filas." >}}
 
 ---
 

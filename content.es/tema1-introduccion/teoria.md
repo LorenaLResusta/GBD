@@ -66,6 +66,8 @@ En el ámbito de las ciencias de la computación y de la gestión de bases de da
 - **Conocimiento (Knowledge):** Es la integración de varios flujos de información combinados con la experiencia, las reglas de negocio y las inferencias lógicas, que permite predecir comportamientos o automatizar acciones complejas.
   - *Ejemplo de conocimiento:* «El 85 % de los pacientes que piden cita a las 12:00 durante el mes de octubre llegan puntualmente si reciben un recordatorio por SMS 24 horas antes».
 
+{{< ilustra id="dato-informacion" alt="Tres pasos. Dato: 39,4. Información: Ana tiene 39,4 grados de temperatura. Conocimiento: Ana tiene fiebre y hay que avisar al médico." pie="El número es el mismo; lo que se le añade es contexto y después experiencia." >}}
+
 ---
 
 ### 1.2 Representación tabular y tipado de datos
@@ -515,6 +517,8 @@ Cuando decenas o cientos de usuarios leen y escriben a la vez en una misma base 
 - **Lectura fantasma (*Phantom Read*):**
   $T_1$ ejecuta una consulta que devuelve las filas que cumplen una condición (por ejemplo, `WHERE salario > 2000`). $T_2$ inserta una fila nueva que también la cumple y confirma los cambios. Si $T_1$ repite la consulta, aparece una fila «fantasma».
 
+{{< ilustra id="modificacion-perdida" alt="Dos usuarios leen el mismo saldo, 100. El primero suma 50 y guarda 150. El segundo resta 20 a los 100 que había leído y guarda 80. El cambio del primero se ha perdido: debería haber 130." pie="El segundo guarda un cálculo hecho con un dato viejo y pisa el cambio del primero." >}}
+
 ---
 
 ### 6.3 Transacciones y propiedades ACID
@@ -588,6 +592,8 @@ El {{< g "sgbd" "SGBD" >}} protege la confidencialidad, la disponibilidad y la i
 
 > [!CAUTION]
 > **Regla de oro de la seguridad de las bases de datos:** las contraseñas de los usuarios **NUNCA** deben guardarse en texto plano ni cifrarse con algoritmos simétricos reversibles (como AES o RSA), porque podrían descifrarse si se expusiera la clave maestra.
+
+{{< ilustra id="hash-sal" alt="Ana y Luis usan la misma contraseña, sol123. A cada uno se le añade una sal distinta antes de calcular el hash, y en la base de datos quedan dos hashes diferentes." pie="La contraseña es la misma, pero quien robe la tabla no puede saberlo." >}}
 
 #### La forma correcta de almacenar las contraseñas
 
